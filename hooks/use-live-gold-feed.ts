@@ -1,90 +1,84 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LiveGoldFeed, type FeedState } from "@/lib/live-gold-feed";
+import { usePageVisible } from "@/hooks/use-page-visible";
+import type { FeedState } from "@/lib/live-gold-feed";
+import { acquireLiveFeed, getLiveFeedState, subscribeLiveFeedState } from "@/lib/live-gold-feed-store";
+import { createPriceSync } from "@/lib/live-price-sync";
 import { updateGoldPriceFromLiveFeed } from "@/services/dashboard-api";
-import { useGlobalAppSettings } from "@/hooks/use-global-app-settings";
 
-const FRONTEND_PRICE_UPDATE_INTERVAL_MS = 15_000;
-const FRONTEND_PRICE_UPDATE_KEY = "helper-live-gold-price-update";
-let lastPriceUpdateRequestAt = 0;
+const DISCONNECTED: FeedState = { status: "connecting", price: null, updatedAt: null };
 
-function isPriceUpdateDue() {
-  let lastStoredAt = 0;
-  try {
-    lastStoredAt = Number(window.localStorage.getItem(FRONTEND_PRICE_UPDATE_KEY)) || 0;
-  } catch {
-    // The in-memory throttle still protects this tab when storage is unavailable.
-  }
-  return Date.now() - Math.max(lastPriceUpdateRequestAt, lastStoredAt) >= FRONTEND_PRICE_UPDATE_INTERVAL_MS;
+let priceSync: ReturnType<typeof createPriceSync> | undefined;
+
+/** One sync scheduler for the whole app, created on first use in the browser. */
+function getPriceSync() {
+  priceSync ??= createPriceSync({
+    post: updateGoldPriceFromLiveFeed,
+    storage: typeof window === "undefined" ? null : window.localStorage,
+    locks: typeof navigator === "undefined" ? undefined : navigator.locks,
+  });
+  return priceSync;
 }
 
-function claimPriceUpdateLocally() {
-  if (!isPriceUpdateDue()) return false;
-  const now = Date.now();
-  lastPriceUpdateRequestAt = now;
-  try {
-    window.localStorage.setItem(FRONTEND_PRICE_UPDATE_KEY, String(now));
-  } catch {
-    // The backend's shared database gate remains authoritative across clients.
-  }
-  return true;
+interface LiveGoldFeedOptions {
+  /**
+   * Also report the live price to the backend (only when the backend allows frontend updates).
+   * Leave off for the public landing page, which must not call the API.
+   */
+  syncToBackend?: boolean;
 }
 
-async function postClaimedPrice(price: number) {
-  const result = await updateGoldPriceFromLiveFeed(price);
-  if (!result.ok) console.error("Could not sync the live gold price to the backend:", result.message);
-}
-
-async function syncLivePriceAcrossTabs(price: number) {
-  if (!isPriceUpdateDue()) return;
-  if (navigator.locks) {
-    let claimed = false;
-    await navigator.locks.request(
-      "helper-live-gold-price-update",
-      { ifAvailable: true },
-      (lock) => {
-        if (lock) claimed = claimPriceUpdateLocally();
-      },
-    );
-    if (claimed) await postClaimedPrice(price);
-    return;
-  }
-  if (claimPriceUpdateLocally()) await postClaimedPrice(price);
-}
-
-/** Live gold price (USD per damlung) straight from the market feed while `enabled` is true. */
-export function useLiveGoldFeed(enabled: boolean, throttleMs = 250): FeedState {
-  const [state, setState] = useState<FeedState>({ status: "connecting", price: null, updatedAt: null });
-  const settings = useGlobalAppSettings();
+/**
+ * Live gold price (USD per damlung) from the shared market feed while `enabled` is true.
+ *
+ * Every screen using this hook shares one WebSocket (see `lib/live-gold-feed-store`). `throttleMs` only
+ * limits how often *this* screen re-renders, so a heavy screen can ask for one update a second while a
+ * chart screen takes four. The feed is released while the tab is in the background.
+ */
+export function useLiveGoldFeed(enabled: boolean, throttleMs = 250, { syncToBackend = false }: LiveGoldFeedOptions = {}): FeedState {
+  const pageVisible = usePageVisible();
+  const active = enabled && pageVisible;
+  const [state, setState] = useState<FeedState>(getLiveFeedState);
 
   useEffect(() => {
-    if (!enabled) {
-      setState({ status: "connecting", price: null, updatedAt: null });
-      return undefined;
-    }
-    const feed = new LiveGoldFeed(setState, { throttleMs });
-    feed.start();
-    return () => feed.stop();
-  }, [enabled, throttleMs]);
+    if (!active) return undefined;
+    const release = acquireLiveFeed();
+
+    let lastPushAt = 0;
+    let shownStatus = getLiveFeedState().status;
+    let timer: number | undefined;
+    const push = () => {
+      timer = undefined;
+      lastPushAt = Date.now();
+      const next = getLiveFeedState();
+      shownStatus = next.status;
+      setState(next);
+    };
+    const onChange = (next: FeedState) => {
+      const wait = lastPushAt + throttleMs - Date.now();
+      // A change of connection status is always shown straight away; price ticks are paced.
+      if (next.status !== shownStatus || wait <= 0) {
+        window.clearTimeout(timer);
+        push();
+      } else if (timer === undefined) {
+        timer = window.setTimeout(push, wait);
+      }
+    };
+
+    const unsubscribe = subscribeLiveFeedState(onChange);
+    push(); // the shared connection may already be live: show it immediately
+    return () => {
+      unsubscribe();
+      window.clearTimeout(timer);
+      release();
+    };
+  }, [active, throttleMs]);
 
   useEffect(() => {
-    if (
-      state.status !== "live" ||
-      state.price === null ||
-      !settings.data?.frontend_gold_price_updates_enabled ||
-      settings.data.github_gold_price_updates_enabled
-    ) return;
-    void syncLivePriceAcrossTabs(state.price).catch((error: unknown) => {
-      console.error("Could not coordinate a live gold price sync:", error);
-    });
-  }, [
-    settings.data?.frontend_gold_price_updates_enabled,
-    settings.data?.github_gold_price_updates_enabled,
-    state.price,
-    state.status,
-    state.updatedAt,
-  ]);
+    if (!syncToBackend || !active || state.status !== "live" || state.price === null) return;
+    void getPriceSync().offer(state.price);
+  }, [syncToBackend, active, state.status, state.price]);
 
-  return state;
+  return enabled ? state : DISCONNECTED;
 }

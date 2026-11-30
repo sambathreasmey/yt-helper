@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 export interface TickerPoint {
   t: number;
@@ -27,6 +27,10 @@ interface LiveTickerProps {
   chartClassName?: string;
   afterPrice?: ReactNode;
   footer?: ReactNode;
+  /** Lets the viewer hover or touch the chart to read the price at that moment. */
+  interactive?: boolean;
+  /** Formats the time shown in the hover tooltip. */
+  formatTime?: (time: number) => string;
   /** Rendered between the big price and the chart (unit label, change chip...). */
   children?: ReactNode;
 }
@@ -50,6 +54,11 @@ const SCALE_NARROW_TAU_MS = 700;
 
 const fmt = (value: number) => (Math.round(value * 100) / 100).toString();
 
+/** How long a touch tooltip stays after the finger lifts. */
+const TOUCH_TOOLTIP_MS = 1_400;
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const defaultFormatTime = (time: number) => new Date(time).toLocaleTimeString();
+
 /** Curve through the points: quadratic segments that end at the midpoints, so it never overshoots. */
 function smoothLine(points: { x: number; y: number }[]): string {
   let d = `M${fmt(points[0].x)} ${fmt(points[0].y)}`;
@@ -60,6 +69,17 @@ function smoothLine(points: { x: number; y: number }[]): string {
   }
   const last = points[points.length - 1];
   return `${d} L${fmt(last.x)} ${fmt(last.y)}`;
+}
+
+/** What the last frame drew, so the hover tooltip can map a pointer position back to a price. */
+interface Geometry {
+  left: number;
+  windowMs: number;
+  yMin: number;
+  span: number;
+  now: number;
+  shown: number;
+  visible: TickerPoint[];
 }
 
 /**
@@ -85,6 +105,8 @@ export function LiveTicker({
   chartClassName,
   afterPrice,
   footer,
+  interactive = false,
+  formatTime = defaultFormatTime,
   children,
 }: LiveTickerProps) {
   const gradientId = useId();
@@ -94,6 +116,13 @@ export function LiveTicker({
   const baselineRef = useRef<SVGLineElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorLineRef = useRef<HTMLSpanElement>(null);
+  const cursorDotRef = useRef<HTMLSpanElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const tipPriceRef = useRef<HTMLElement>(null);
+  const tipTimeRef = useRef<HTMLElement>(null);
 
   const priceTarget = useRef(price);
   const seriesRef = useRef(series);
@@ -103,6 +132,11 @@ export function LiveTicker({
   const dirty = useRef(true);
   const displayed = useRef<number | null>(price);
   const shownCents = useRef<number | null>(null);
+  const formatTimeRef = useRef(formatTime);
+  const inView = useRef(true);
+  const geometry = useRef<Geometry | null>(null);
+  const hoverX = useRef<number | null>(null);
+  const touchTimer = useRef<number | undefined>(undefined);
   const [initialText] = useState(() => (price === null ? "\u2014" : formatPrice(price)));
 
   priceTarget.current = price;
@@ -110,6 +144,7 @@ export function LiveTicker({
   formatRef.current = formatPrice;
   windowTarget.current = chartWindowMs ?? WINDOW_MS;
   baselineTarget.current = baseline;
+  formatTimeRef.current = formatTime;
   dirty.current = true;
 
   // Restart the CSS flash (green up / red down) when the price moves, without remounting the node.
@@ -130,6 +165,77 @@ export function LiveTicker({
     dirty.current = true;
   }, [formatPrice]);
 
+  /** Places the hover crosshair and tooltip on the point nearest the pointer. */
+  const renderCursor = useCallback(() => {
+    const cursor = cursorRef.current;
+    if (!cursor) return;
+    const geo = geometry.current;
+    const x = hoverX.current;
+    if (!geo || x === null) {
+      cursor.dataset.active = "0";
+      return;
+    }
+    const time = geo.left + (x / 100) * geo.windowMs;
+    let best: TickerPoint = { t: geo.now, p: geo.shown };
+    let bestGap = Math.abs(time - geo.now);
+    for (const point of geo.visible) {
+      const gap = Math.abs(time - point.t);
+      if (gap < bestGap) {
+        best = point;
+        bestGap = gap;
+      }
+    }
+    const px = best.t === geo.now ? HEAD_X : ((best.t - geo.left) / geo.windowMs) * 100;
+    if (px < 0 || px > 100) {
+      cursor.dataset.active = "0";
+      return;
+    }
+    const py = 100 - ((best.p - geo.yMin) / geo.span) * 100;
+    cursor.dataset.active = "1";
+    if (cursorLineRef.current) cursorLineRef.current.style.left = `${px}%`;
+    if (cursorDotRef.current) {
+      cursorDotRef.current.style.left = `${px}%`;
+      cursorDotRef.current.style.top = `${py}%`;
+    }
+    if (tooltipRef.current) {
+      tooltipRef.current.style.left = `${clamp(px, 16, 84)}%`;
+      tooltipRef.current.dataset.below = py < 30 ? "1" : "0";
+    }
+    if (tipPriceRef.current) tipPriceRef.current.textContent = formatRef.current(best.p);
+    if (tipTimeRef.current) tipTimeRef.current.textContent = formatTimeRef.current(best.t);
+  }, []);
+
+  const trackPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    window.clearTimeout(touchTimer.current);
+    hoverX.current = clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100);
+    renderCursor();
+  };
+  const clearPointer = (event: PointerEvent<HTMLDivElement>) => {
+    window.clearTimeout(touchTimer.current);
+    const release = () => {
+      hoverX.current = null;
+      renderCursor();
+    };
+    // A finger lifting should leave the reading visible for a moment.
+    if (event.pointerType === "touch") touchTimer.current = window.setTimeout(release, TOUCH_TOOLTIP_MS);
+    else release();
+  };
+  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
+
+  // Sleep while the chart is off-screen.
+  useEffect(() => {
+    const element = chartRef.current;
+    if (!element || !("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      inView.current = entry.isIntersecting;
+      if (entry.isIntersecting) dirty.current = true;
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     let raf = 0;
     let lastTs = 0;
@@ -137,13 +243,13 @@ export function LiveTicker({
     let yMax: number | null = null;
     // Lite mode draws fewer frames; motion-off draws only when something changed.
     const minInterval = () => (document.documentElement.dataset.perf === "lite" ? 33 : 0);
-    const reduceMotion = () =>
-      !animate ||
-      document.documentElement.dataset.motion === "off" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The media query is looked up once, not on every frame.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduceMotion = () => !animate || document.documentElement.dataset.motion === "off" || reducedMotion.matches;
 
     const frame = (ts: number) => {
       raf = window.requestAnimationFrame(frame);
+      if (!inView.current) return;
       const reduce = reduceMotion();
       if (reduce && !dirty.current) return;
       if (lastTs && ts - lastTs < minInterval()) return;
@@ -248,11 +354,14 @@ export function LiveTicker({
         labelRef.current.style.top = `${head.y}%`;
       }
       dot.dataset.ready = "1";
+
+      geometry.current = { left, windowMs, yMin: yMin ?? 0, span, now, shown, visible };
+      if (hoverX.current !== null) renderCursor();
     };
 
     raf = window.requestAnimationFrame(frame);
     return () => window.cancelAnimationFrame(raf);
-  }, [animate]);
+  }, [animate, renderCursor]);
 
   const priceContent = (
     <>
@@ -269,7 +378,18 @@ export function LiveTicker({
     <>
       {pricePanelClassName ? <div className={pricePanelClassName}>{priceContent}</div> : priceContent}
       {afterPrice}
-      <div aria-label={chartLabel} className={`live-mode-chart ${chartClassName ?? ""}`} role={chartLabel ? "img" : undefined}>
+      <div
+        aria-label={chartLabel}
+        className={`live-mode-chart ${chartClassName ?? ""}`}
+        data-interactive={interactive ? "true" : undefined}
+        onPointerCancel={interactive ? clearPointer : undefined}
+        onPointerDown={interactive ? trackPointer : undefined}
+        onPointerLeave={interactive ? clearPointer : undefined}
+        onPointerMove={interactive ? trackPointer : undefined}
+        onPointerUp={interactive ? clearPointer : undefined}
+        ref={chartRef}
+        role={chartLabel ? "img" : undefined}
+      >
         <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
           <defs>
             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
@@ -286,6 +406,16 @@ export function LiveTicker({
         </svg>
         <span aria-hidden="true" className="live-mode-last" ref={dotRef} />
         {showLastLabel && <span aria-hidden="true" className="live-mode-last-label" ref={labelRef} />}
+        {interactive && (
+          <div aria-hidden="true" className="live-mode-cursor" data-active="0" ref={cursorRef}>
+            <span className="live-mode-cursor-line" ref={cursorLineRef} />
+            <span className="live-mode-cursor-dot" ref={cursorDotRef} />
+            <div className="live-mode-tooltip" ref={tooltipRef}>
+              <strong ref={tipPriceRef} />
+              <small ref={tipTimeRef} />
+            </div>
+          </div>
+        )}
         {series.length < 2 && <p className="live-mode-waiting">{waitingText}</p>}
       </div>
       {footer}

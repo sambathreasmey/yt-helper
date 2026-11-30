@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionMenuSheet, type MenuAction } from "@/components/action-menu-sheet";
 import { ShareImageSheet, type ShareImageJob } from "@/components/share-image-sheet";
 import { formatProfit, formatQuantity, formatShortDate, formatUsd } from "@/features/gold-trading/gold-format";
-import { renderGoldSummaryCard, type GoldSummaryCardData, type Trend } from "@/lib/gold-summary-card";
+import type { GoldSummaryCardData, Trend } from "@/lib/gold-summary-card";
 import { useLanguage } from "@/providers/language-provider";
 import type { GoldOverview } from "@/services/gold-trading-api";
 
@@ -92,7 +92,8 @@ export function GoldSummaryMenu({ summary }: { summary: GoldOverview["summary"] 
         { id: "costBasis", label: t("costBasis") },
         { id: "realized", label: t("realizedPL") },
       ],
-      render: (mask) => renderGoldSummaryCard(makeData(mask)),
+      // The canvas drawing code is only downloaded when someone actually shares.
+      render: async (mask) => (await import("@/lib/gold-summary-card")).renderGoldSummaryCard(makeData(mask)),
     });
   }, [locale, summary, t]);
 

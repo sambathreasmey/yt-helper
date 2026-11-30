@@ -1,39 +1,31 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import {
-  ArrowDownRight,
   ArrowRight,
-  ArrowUpRight,
   Activity,
   BellRing,
   Check,
   ChevronDown,
   CirclePlay,
   LayoutGrid,
-  Maximize,
-  Minimize,
   Play,
-  Scale,
   Send,
   Smartphone,
   Sparkles,
 } from "lucide-react";
 import { GoldIcon } from "@/components/icons/gold-icon";
-import { GoldBullionArt } from "@/components/gold-bullion-art";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { WelcomeBannerDemo } from "@/components/welcome-banner-demo";
 import { BOT_LINK, StickyTelegramCta, TelegramCta } from "@/components/landing/telegram-cta";
+import { LandingMarket } from "@/components/landing/landing-market";
 import { useReveal } from "@/components/landing/use-reveal";
-import { AnimatedNumber } from "@/components/animated-number";
-import { LiveTicker, type TickerPoint } from "@/components/live-ticker";
-import { useLiveGoldFeed } from "@/hooks/use-live-gold-feed";
-import { formatUsd } from "@/features/gold-trading/gold-format";
+import { useInView } from "@/hooks/use-in-view";
 import { useLanguage, type TranslationKey } from "@/providers/language-provider";
 import { cn } from "@/lib/utils";
 
-const STICKY_WATCH = ["landing-hero-cta", "landing-final-cta"];
+const STICKY_WATCH = ["landing-hero-cta", "landing-market-cta", "landing-final-cta"];
 
 function scrollToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
   const target = document.getElementById(id);
@@ -124,8 +116,11 @@ function PhoneMock() {
   ];
   const slides = [...features, { ...features[0], id: "gold-loop" }];
 
+  // The phone animates forever, so let it rest while it is scrolled out of view.
+  const [visualRef, visualInView] = useInView<HTMLDivElement>("80px");
+
   return (
-    <div aria-hidden={false} className="landing-visual">
+    <div aria-hidden={false} className="landing-visual" data-active={visualInView ? "true" : "false"} ref={visualRef}>
       <div aria-hidden="true" className="landing-glow" />
       <div className="landing-phone">
         <span aria-hidden="true" className="landing-phone-notch" />
@@ -219,335 +214,6 @@ function Hero() {
         </ul>
       </div>
       <PhoneMock />
-    </section>
-  );
-}
-
-type MarketUnit = "damlung" | "chi" | "hun";
-
-const MARKET_UNITS: { id: MarketUnit; label: TranslationKey; divisor: number }[] = [
-  { id: "damlung", label: "damlungUnit", divisor: 1 },
-  { id: "chi", label: "chiUnit", divisor: 10 },
-  { id: "hun", label: "hunUnit", divisor: 100 },
-];
-
-function LandingMarket() {
-  const { t, locale } = useLanguage();
-  const feed = useLiveGoldFeed(true);
-  const marketCardRef = useRef<HTMLDivElement>(null);
-  const [unit, setUnit] = useState<MarketUnit>("damlung");
-  const [windowSize, setWindowSize] = useState<"1m" | "2m">("2m");
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [fullscreenUnavailable, setFullscreenUnavailable] = useState(false);
-  const [prices, setPrices] = useState<TickerPoint[]>([]);
-  const [activity, setActivity] = useState<TickerPoint[]>([]);
-  const activityListRef = useRef<HTMLOListElement>(null);
-  const activityPositions = useRef(new Map<string, number>());
-  const [startPrice, setStartPrice] = useState<number | null>(null);
-  const [range, setRange] = useState<{ high: number; low: number } | null>(null);
-  const formatPrice = useCallback((value: number) => formatUsd(String(value), locale), [locale]);
-
-  useEffect(() => {
-    const syncFullscreen = () => {
-      const active = document.fullscreenElement === marketCardRef.current;
-      setIsFullscreen(active);
-      if (active) setFullscreenUnavailable(false);
-    };
-    document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
-  }, []);
-
-  const toggleFullscreen = async () => {
-    const card = marketCardRef.current;
-    if (!card) return;
-    setFullscreenUnavailable(false);
-    try {
-      if (document.fullscreenElement === card) {
-        await document.exitFullscreen();
-      } else if (!document.fullscreenEnabled || typeof card.requestFullscreen !== "function") {
-        setFullscreenUnavailable(true);
-      } else {
-        await card.requestFullscreen({ navigationUI: "hide" });
-      }
-    } catch {
-      setFullscreenUnavailable(true);
-    }
-  };
-
-  useEffect(() => {
-    const price = feed.price;
-    if (price === null) return;
-    setPrices((current) => {
-      const last = current[current.length - 1];
-      const at = feed.updatedAt ?? Date.now();
-      if (last && at - last.t < 1_000) {
-        return [...current.slice(0, -1), { t: last.t, p: price }];
-      }
-      return [...current, { t: at, p: price }].slice(-240);
-    });
-    setActivity((current) => [...current, { t: feed.updatedAt ?? Date.now(), p: price }].slice(-4));
-    setStartPrice((current) => current ?? price);
-    setRange((current) => ({
-      high: current ? Math.max(current.high, price) : price,
-      low: current ? Math.min(current.low, price) : price,
-    }));
-  }, [feed.price, feed.updatedAt]);
-
-  useLayoutEffect(() => {
-    const list = activityListRef.current;
-    if (!list) return;
-
-    const root = document.documentElement;
-    const canAnimate = root.dataset.motion !== "off"
-      && root.dataset.perf !== "lite"
-      && root.dataset.paused !== "true"
-      && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const nextPositions = new Map<string, number>();
-
-    for (const item of Array.from(list.children)) {
-      if (!(item instanceof HTMLLIElement)) continue;
-      const key = item.dataset.activityKey;
-      if (!key) continue;
-
-      const top = item.getBoundingClientRect().top;
-      nextPositions.set(key, top);
-      if (!canAnimate) continue;
-
-      const previousTop = activityPositions.current.get(key);
-      const offset = previousTop === undefined ? 0 : previousTop - top;
-      if (previousTop === undefined) {
-        item.animate(
-          [
-            { opacity: 0, transform: "translate3d(0, -12px, 0) scale(0.985)" },
-            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
-          ],
-          { duration: 420, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" },
-        );
-      } else if (Math.abs(offset) > 1) {
-        item.animate(
-          [
-            { transform: `translate3d(0, ${offset}px, 0)` },
-            { transform: "translate3d(0, 0, 0)" },
-          ],
-          { duration: 420, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" },
-        );
-      }
-    }
-
-    activityPositions.current = nextPositions;
-  }, [activity]);
-
-  const selectedUnit = MARKET_UNITS.find((item) => item.id === unit) ?? MARKET_UNITS[0];
-  const displayedPrice = feed.price === null ? null : feed.price / selectedUnit.divisor;
-  const displayedRange = range
-    ? { high: range.high / selectedUnit.divisor, low: range.low / selectedUnit.divisor }
-    : null;
-  const chartSeries = useMemo(
-    () => {
-      const cutoff = Date.now() - (windowSize === "1m" ? 60_000 : 120_000);
-      const visible = prices.filter((point) => point.t >= cutoff);
-      const points = visible.length ? visible : prices.slice(-1);
-      return points.map((point) => ({ ...point, p: point.p / selectedUnit.divisor }));
-    },
-    [prices, selectedUnit.divisor, windowSize],
-  );
-  const statusText = feed.status === "live"
-    ? t("liveBadge")
-    : feed.status === "failed"
-      ? t("landingMarketReconnecting")
-      : t("landingMarketConnecting");
-  const trend = feed.price !== null && startPrice !== null ? feed.price - startPrice : 0;
-  const trendPercent = startPrice ? (trend / startPrice) * 100 : null;
-  const displayedTrend = trend / selectedUnit.divisor;
-
-  return (
-    <section aria-labelledby="market-title" className="landing-market-section reveal" id="market">
-      <div
-        className="landing-market-card"
-        data-status={feed.status}
-        data-trend={trend > 0 ? "up" : trend < 0 ? "down" : "flat"}
-        ref={marketCardRef}
-      >
-        <div aria-hidden="true" className="landing-market-orb landing-market-orb-a" />
-        <div aria-hidden="true" className="landing-market-orb landing-market-orb-b" />
-        <div className="landing-market-hero">
-          <div className="landing-market-price-panel">
-            <div className="landing-market-brandline">
-              <span className="landing-market-status"><i />{statusText}</span>
-              <span className="landing-market-source"><Activity aria-hidden="true" size={15} />{t("landingMarketSource")}</span>
-            </div>
-            <div aria-live="polite" className="landing-market-price-row">
-              {displayedPrice === null ? (
-                <p className="landing-market-price-placeholder">{t("priceUnavailable")}</p>
-              ) : (
-                <AnimatedNumber
-                  className="landing-market-price"
-                  duration={450}
-                  key={unit}
-                  format={formatPrice}
-                  value={displayedPrice}
-                />
-              )}
-              {displayedPrice !== null && <span className="landing-market-unit">/ {t(selectedUnit.label)}</span>}
-            </div>
-            <div className="landing-market-change" data-trend={trend > 0 ? "up" : trend < 0 ? "down" : "flat"}>
-              {trend > 0 ? <ArrowUpRight aria-hidden="true" size={20} /> : trend < 0 ? <ArrowDownRight aria-hidden="true" size={20} /> : <span className="landing-market-change-dash" />}
-              <strong>
-                {displayedPrice === null || startPrice === null
-                  ? "—"
-                  : `${trend > 0 ? "+" : trend < 0 ? "−" : ""}${formatUsd(String(Math.abs(displayedTrend)), locale)}`}
-              </strong>
-              <span>
-                {trendPercent === null
-                  ? "—"
-                  : `${trendPercent > 0 ? "+" : trendPercent < 0 ? "−" : ""}${new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(Math.abs(trendPercent))}%`}
-              </span>
-            </div>
-          </div>
-          <div className="landing-market-brand">
-            <div className="landing-market-brand-copy">
-              <p className="landing-market-eyebrow">{t("landingMarketTitle")}</p>
-              <p className="landing-market-description">{t("landingMarketDescription")}</p>
-            </div>
-            <div className="landing-market-art">
-              <GoldBullionArt />
-            </div>
-          </div>
-        </div>
-
-        <div className="landing-market-dashboard">
-          <div className="landing-market-chart-panel">
-            <div className="landing-market-chart-toolbar">
-              <div className="landing-market-chart-title">
-                <p>{t("priceChart")}</p>
-                <span data-status={feed.status}><i />{statusText}</span>
-              </div>
-              <div className="landing-market-chart-controls">
-                <div aria-label={t("priceChart")} className="landing-market-window">
-                  {(["1m", "2m"] as const).map((size) => (
-                    <button
-                      aria-pressed={windowSize === size}
-                      key={size}
-                      onClick={() => setWindowSize(size)}
-                      type="button"
-                    >
-                      {size}
-                    </button>
-                  ))}
-                </div>
-                <div aria-label={t("pricePerUnit", { unit: t(selectedUnit.label) })} className="landing-market-units">
-                  {MARKET_UNITS.map((item) => (
-                    <button
-                      aria-pressed={unit === item.id}
-                      key={item.id}
-                      onClick={() => setUnit(item.id)}
-                      type="button"
-                    >
-                      {t(item.label)}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  aria-label={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
-                  aria-pressed={isFullscreen}
-                  className="landing-market-fullscreen"
-                  onClick={() => void toggleFullscreen()}
-                  title={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
-                  type="button"
-                >
-                  {isFullscreen ? <Minimize aria-hidden="true" size={15} /> : <Maximize aria-hidden="true" size={15} />}
-                  <span>{isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}</span>
-                </button>
-                {fullscreenUnavailable && (
-                  <span className="landing-market-fullscreen-error" role="status">{t("fullscreenUnavailable")}</span>
-                )}
-              </div>
-            </div>
-            {displayedPrice === null ? (
-              <div className="landing-market-chart-wait">{statusText}</div>
-            ) : (
-              <div className="landing-market-chart-ticker">
-                <LiveTicker
-                  chartLabel={t("priceChart")}
-                  formatPrice={formatPrice}
-                  price={displayedPrice}
-                  series={chartSeries}
-                  showLastLabel
-                  waitingText={statusText}
-                >
-                  <p className="live-mode-unit">/ {t(selectedUnit.label)}</p>
-                </LiveTicker>
-              </div>
-            )}
-          </div>
-
-          <aside aria-label={t("landingMarketActivity")} className="landing-market-activity">
-            <h3><Activity aria-hidden="true" size={17} />{t("landingMarketActivity")}</h3>
-            {activity.length ? (
-              <ol ref={activityListRef}>
-                {[...activity].reverse().map((entry) => (
-                  <li data-activity-key={`${entry.t}-${entry.p}`} key={`${entry.t}-${entry.p}`}>
-                    <span aria-hidden="true" className="landing-market-activity-dot" />
-                    <div>
-                      <time dateTime={new Date(entry.t).toISOString()}>
-                        {new Date(entry.t).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
-                      </time>
-                      <strong>{formatUsd(String(entry.p / selectedUnit.divisor), locale)}</strong>
-                      <small>{t("landingMarketSource")}</small>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="landing-market-activity-empty">{statusText}</p>
-            )}
-          </aside>
-        </div>
-
-        <div className="landing-market-stats">
-          <div>
-            <span className="landing-market-stat-icon"><Scale aria-hidden="true" size={23} /></span>
-            <span className="landing-market-stat-label">{t("liveHigh")}</span>
-            <strong>
-              {displayedRange
-                ? <AnimatedNumber duration={500} format={formatPrice} key={unit} value={displayedRange.high} />
-                : "—"}
-            </strong>
-          </div>
-          <div>
-            <span className="landing-market-stat-icon"><GoldIcon aria-hidden="true" size={23} /></span>
-            <span className="landing-market-stat-label">{t("liveLow")}</span>
-            <strong>
-              {displayedRange
-                ? <AnimatedNumber duration={500} format={formatPrice} key={unit} value={displayedRange.low} />
-                : "—"}
-            </strong>
-          </div>
-          <div data-trend={trend > 0 ? "up" : trend < 0 ? "down" : "flat"}>
-            <span className="landing-market-stat-icon"><Activity aria-hidden="true" size={23} /></span>
-            <span className="landing-market-stat-label">{t("liveSinceOpened")}</span>
-            <strong>
-              {displayedPrice === null || startPrice === null
-                ? "—"
-                : (
-                  <>
-                    {trend > 0 ? <ArrowUpRight aria-hidden="true" size={15} /> : trend < 0 ? <ArrowDownRight aria-hidden="true" size={15} /> : null}
-                    <AnimatedNumber
-                      duration={500}
-                      format={(value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatUsd(String(Math.abs(value)), locale)}`}
-                      value={displayedTrend}
-                    />
-                  </>
-                )}
-            </strong>
-          </div>
-        </div>
-        {feed.updatedAt && (
-          <p className="landing-market-updated">
-            {t("updated", { date: new Date(feed.updatedAt).toLocaleTimeString(locale) })}
-          </p>
-        )}
-      </div>
     </section>
   );
 }

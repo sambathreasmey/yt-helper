@@ -13,11 +13,12 @@ import {
   GLOBAL_APP_SETTINGS_QUERY_KEY,
   updateGlobalAppSettings,
 } from "@/services/dashboard-api";
+import { getNumberFormat } from "@/lib/number-format";
 
 export function formatPrice(value: string): string {
   const amount = Number(value);
   return Number.isFinite(amount)
-    ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount)
+    ? getNumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount)
     : value;
 }
 

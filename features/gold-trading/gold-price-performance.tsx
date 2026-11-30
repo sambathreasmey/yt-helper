@@ -11,6 +11,7 @@ import type {
   GoldUnit,
 } from "@/services/gold-trading-api";
 import { pricePerUnit, unitLabelKey, units } from "@/features/gold-trading/gold-format";
+import { formatSigned } from "@/lib/number-format";
 
 const periods: Array<{
   key: GoldPricePerformancePeriod;
@@ -44,18 +45,14 @@ function readOpen(): boolean {
   }
 }
 
+const PERCENT_FORMAT = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
+
 function formatPercent(value: number, locale: string): string {
-  const sign = value > 0 ? "+" : value < 0 ? "\u2212" : "";
-  return `${sign}${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(value))}%`;
+  return formatSigned(value, locale, PERCENT_FORMAT, "%");
 }
 
 function formatAmount(value: number, locale: string, fractionDigits: number): string {
-  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
-  const amount = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(Math.abs(value));
-  return `${sign}${amount}`;
+  return formatSigned(value, locale, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits });
 }
 
 export function GoldPricePerformanceSummary({
@@ -173,12 +170,7 @@ export function GoldPricePerformanceSummary({
                 <td className={cn(trendClass(validPercentage))}>
                   {validPercentage === null
                     ? "—"
-                    : `${validPercentage > 0 ? "+" : validPercentage < 0 ? "−" : ""}${
-                      new Intl.NumberFormat(locale, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }).format(Math.abs(validPercentage))
-                    }%`}
+                    : formatPercent(validPercentage, locale)}
                 </td>
               </tr>
             );

@@ -1,3 +1,4 @@
+import { getNumberFormat } from "@/lib/number-format";
 import type { TranslationKey } from "@/providers/language-provider";
 import type { GoldUnit } from "@/services/gold-trading-api";
 
@@ -21,12 +22,12 @@ export function formatUsd(value: string | null | undefined, locale: string): str
   if (value === null || value === undefined) return "—";
   const amount = Number(value);
   return Number.isFinite(amount)
-    ? new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(amount)
+    ? getNumberFormat(locale, { style: "currency", currency: "USD" }).format(amount)
     : "—";
 }
 
 export function formatQuantity(value: string | number, locale: string): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 8 }).format(Number(value));
+  return getNumberFormat(locale, { maximumFractionDigits: 8 }).format(Number(value));
 }
 
 export function formatDate(value: string, locale: string): string {

@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 import { ShareImageSheet, type ShareImageJob } from "@/components/share-image-sheet";
 import { formatShortDate, formatUsd, pricePerUnit, unitLabelKey } from "@/features/gold-trading/gold-format";
 import { formatUtcTimestamp } from "@/lib/date-format";
-import { renderGoldShareCard, type GoldShareCardData } from "@/lib/gold-share-card";
+import type { GoldShareCardData } from "@/lib/gold-share-card";
 import { useLanguage } from "@/providers/language-provider";
 
 interface GoldShareButtonProps {
@@ -58,7 +58,8 @@ export function GoldShareButton({ price, yesterdayPrice, history, updatedOn }: G
       shareTitle: data.brand,
       shareText: `${data.label}: ${data.amount} ${data.unit}`,
       alt: data.label,
-      render: () => renderGoldShareCard(data),
+      // The canvas drawing code is only downloaded when someone actually shares.
+      render: async () => (await import("@/lib/gold-share-card")).renderGoldShareCard(data),
     });
   }, [history, locale, price, t, updatedOn, yesterdayPrice]);
 

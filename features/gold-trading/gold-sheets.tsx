@@ -26,6 +26,7 @@ import {
   unitLabelKey,
   units,
 } from "@/features/gold-trading/gold-format";
+import { getNumberFormat } from "@/lib/number-format";
 
 function SheetError({ message }: { message?: string }) {
   if (!message) return null;
@@ -468,7 +469,7 @@ function HoldingDetails({
         </div>
         {returnPercent !== null && (
           <p className="text-sm font-semibold">
-            {returnPercent > 0 ? "+" : ""}{new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%
+            {returnPercent > 0 ? "+" : ""}{getNumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%
           </p>
         )}
       </div>

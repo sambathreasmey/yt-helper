@@ -18,6 +18,7 @@ export function useGlobalAppSettings() {
     },
     retry: false,
     staleTime: 60_000,
-    refetchInterval: 60_000,
+    // Admin switches (like frontend price updates) reach phones within a few minutes.
+    refetchInterval: 3 * 60_000,
   });
 }

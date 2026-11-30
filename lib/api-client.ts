@@ -18,7 +18,28 @@ export type ApiRequestOptions<TBody = unknown> = {
   query?: Record<string, string | number | boolean | null | undefined>;
   retry?: boolean;
   useAuth?: boolean;
+  /** Give up waiting for the server after this long. Default 15 seconds. */
+  timeoutMs?: number;
 };
+
+/**
+ * On a weak mobile connection (or right after iOS wakes the app) a request can hang for a minute or
+ * more. Waiting that long leaves the screen loading; failing fast lets it show an error and retry.
+ */
+const REQUEST_TIMEOUT_MS = 15_000;
+
+/** fetch() that is cancelled if the server does not answer in time. */
+async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
 type TokenResponse = {
   access_token?: unknown;
@@ -49,14 +70,25 @@ export function clearTokens(): void {
   window.localStorage.removeItem(REFRESH_KEY);
 }
 
-async function refreshAccessToken(): Promise<string | null> {
+let refreshInFlight: Promise<string | null> | null = null;
+
+/** Several requests can discover an expired token at once: they all share one refresh call. */
+function refreshAccessToken(): Promise<string | null> {
+  refreshInFlight ??= requestNewAccessToken().finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+async function requestNewAccessToken(): Promise<string | null> {
   const { refresh } = getStoredTokens();
   if (!refresh) return null;
 
-  const response = await fetch(`${API_BASE_URL}/api/refresh`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${refresh}` },
-  });
+  const response = await fetchWithTimeout(
+    `${API_BASE_URL}/api/refresh`,
+    { method: "POST", headers: { Authorization: `Bearer ${refresh}` } },
+    REQUEST_TIMEOUT_MS,
+  );
   if (!response.ok) return null;
 
   const result: unknown = await response.json().catch(() => null);
@@ -74,7 +106,7 @@ async function refreshAccessToken(): Promise<string | null> {
  */
 export async function apiRequest<T = unknown, TBody = unknown>(
   path: string,
-  { method = "GET", body, query, retry = true, useAuth = true }: ApiRequestOptions<TBody> = {},
+  { method = "GET", body, query, retry = true, useAuth = true, timeoutMs = REQUEST_TIMEOUT_MS }: ApiRequestOptions<TBody> = {},
 ): Promise<ApiResult<T>> {
   const url = new URL(`${API_BASE_URL}${path}`);
   if (query) {
@@ -88,16 +120,20 @@ export async function apiRequest<T = unknown, TBody = unknown>(
   const { access } = useAuth ? getStoredTokens() : { access: null };
   let response: Response;
   try {
-    response = await fetch(url.toString(), {
-      method,
-      headers: {
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-        ...(access ? { Authorization: `Bearer ${access}` } : {}),
+    response = await fetchWithTimeout(
+      url.toString(),
+      {
+        method,
+        headers: {
+          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...(access ? { Authorization: `Bearer ${access}` } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    return { ok: false, status: 0, data: null, message: "Network error" };
+      timeoutMs,
+    );
+  } catch (error) {
+    return { ok: false, status: 0, data: null, message: isAbort(error) ? "Request timed out" : "Network error" };
   }
 
   if (response.status === 401 && retry && useAuth) {
@@ -118,6 +154,7 @@ export async function apiRequest<T = unknown, TBody = unknown>(
       query,
       retry: false,
       useAuth,
+      timeoutMs,
     });
     clearTokens();
     return {

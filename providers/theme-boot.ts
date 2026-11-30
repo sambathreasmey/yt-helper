@@ -4,7 +4,10 @@ import { ACCENTS, ANIMATION_SPEED, DEFAULT_APPEARANCE, STORAGE_KEY, TEXT_SCALE }
  * Runs in <head> before first paint so the saved theme, accent and layout are applied immediately.
  * Without it the page paints in the default dark theme and then flips once React loads,
  * which looked like wrong colours when the user had chosen light or a custom accent.
- * Mirrors the logic in ThemeProvider (kept deliberately small and dependency free).
+ * Mirrors the logic in ThemeProvider (kept deliberately small and dependency free). The performance
+ * mode ("lite" on iPhones and weak devices) must be decided here too, or the first paint, and
+ * everything until React has loaded, would run with full blur and animations. The device test below
+ * mirrors isLowEndDevice() in theme-config.ts: keep the two in sync.
  */
 export const themeBootScript = `(function(){try{
 var K=${JSON.stringify(STORAGE_KEY)},A=${JSON.stringify(ACCENTS)},T=${JSON.stringify(TEXT_SCALE)},S=${JSON.stringify(ANIMATION_SPEED)},D=${JSON.stringify(DEFAULT_APPEARANCE)};
@@ -24,6 +27,9 @@ set("theme",th);set("accent",ac);set("surface",g("surface"));set("corners",g("co
 set("animationStyle",g("animationStyle"));set("layout",g("layout"));set("width",g("contentWidth"));set("density",g("density"));
 set("textSize",g("textSize"));set("motion",g("motion")===false?"off":"on");set("haptics",g("haptics")===false?"off":"on");
 set("bgDim",g("backgroundIntensity")<100?"true":"false");
+var ua=navigator.userAgent,mt=navigator.maxTouchPoints||0,cores=navigator.hardwareConcurrency,mem=navigator.deviceMemory;
+var low=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(typeof mem==="number"&&mem<=2)||(typeof cores==="number"&&cores>0&&(cores<=2||(mt>0&&cores<=4)));
+var pf=g("performance");set("perf",pf==="lite"||(pf==="auto"&&low)?"lite":"full");
 r.style.setProperty("--accent",col);r.style.setProperty("--accent-rgb",((v>>16)&255)+" "+((v>>8)&255)+" "+(v&255));
 r.style.setProperty("--glass-blur",Math.min(g("blur")*0.32,12)+"px");r.style.setProperty("--speed",String(S[g("animationSpeed")]||1));
 r.style.setProperty("--bg-opacity",String(g("backgroundIntensity")/100));r.style.fontSize=T[g("textSize")]||"16px";

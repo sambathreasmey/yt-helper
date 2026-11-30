@@ -62,6 +62,7 @@ import {
   PurchaseSheet,
   SellSheet,
 } from "@/features/gold-trading/gold-sheets";
+import { getNumberFormat } from "@/lib/number-format";
 
 type SheetKind = "buy" | "edit" | "sell" | "holding" | "alerts";
 type Tab = "holdings" | "history";
@@ -93,6 +94,7 @@ export function GoldTrading() {
   const feed = useLiveGoldFeed(
     screen === "trading" && frontendPriceUpdatesEnabled && !liveModeVisible,
     1000,
+    { syncToBackend: true },
   );
   const feedLive = frontendPriceUpdatesEnabled && !liveModeVisible
     && feed.status === "live" && feed.price !== null;
@@ -407,6 +409,7 @@ export function GoldTrading() {
         <GoldLiveMode
           dataUpdatedAt={overviewQuery.dataUpdatedAt}
           frontendPriceUpdatesEnabled={frontendPriceUpdatesEnabled}
+          history={chartHistory}
           onOpenChange={handleLiveModeVisibility}
           price={livePrice}
           updatedOn={currentPriceUpdatedOn}
@@ -501,7 +504,7 @@ export function GoldTrading() {
                       <span className="block text-[11px] tabular-nums text-muted">
                         {returnPercent === null
                           ? "—"
-                          : `${returnPercent > 0 ? "+" : ""}${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%`}
+                          : `${returnPercent > 0 ? "+" : ""}${getNumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%`}
                       </span>
                     </span>
                     <ChevronRight aria-hidden="true" className="shrink-0 text-muted" size={16} />
