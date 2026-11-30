@@ -1,0 +1,4117 @@
+diff --git a/app/globals.css b/app/globals.css
+index bccf1fd..b2720f1 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -133,74 +133,6 @@
+ }
+ 
+ @layer utilities {
+-  .welcome-page {
+-    isolation: isolate;
+-  }
+-
+-  .welcome-page::before {
+-    position: fixed;
+-    z-index: -1;
+-    inset: -24%;
+-    background-image:
+-      radial-gradient(ellipse at 14% 20%, rgb(13 196 152 / 28%), transparent 27%),
+-      radial-gradient(ellipse at 83% 19%, rgb(160 93 255 / 24%), transparent 28%),
+-      radial-gradient(ellipse at 77% 79%, rgb(38 123 255 / 25%), transparent 30%),
+-      radial-gradient(ellipse at 19% 82%, rgb(255 164 54 / 19%), transparent 26%);
+-    background-size: 100% 100%;
+-    background-repeat: no-repeat;
+-    content: "";
+-    opacity: 0.88;
+-    pointer-events: none;
+-    transform: translate3d(0, 0, 0);
+-    animation: welcome-aurora-drift 28s ease-in-out infinite alternate, welcome-nebula-breathe 12s ease-in-out infinite alternate;
+-  }
+-
+-  .welcome-page::after {
+-    position: fixed;
+-    z-index: -1;
+-    inset: -12%;
+-    background-image:
+-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 340' fill='none'%3E%3Cg stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='313' cy='118' rx='61' ry='19' transform='rotate(-18 313 118)' stroke='%23A5C8FF' stroke-opacity='.62' stroke-width='1.5'/%3E%3Ccircle cx='313' cy='118' r='31' fill='%237C62D9' fill-opacity='.38' stroke='%23D8CBFF' stroke-opacity='.7' stroke-width='1.5'/%3E%3Cpath d='M285 129c16 9 39 8 56-3' stroke='%23E4DAFF' stroke-opacity='.48'/%3E%3Cpath d='m79 57 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Zm180 137 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Zm-194 81 1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5 1.5-5Z' fill='%23D8ECFF' fill-opacity='.8' stroke='%23D8ECFF' stroke-opacity='.75'/%3E%3Cpath d='M49 172c23-19 38-25 55-28-15 9-27 21-39 39' stroke='%23A8D9FF' stroke-opacity='.5' stroke-width='2'/%3E%3Ccircle cx='105' cy='144' r='2' fill='%23FFF1C2'/%3E%3Ccircle cx='221' cy='67' r='1.5' fill='%23E8DDFF'/%3E%3Ccircle cx='367' cy='227' r='1.5' fill='%23C7E4FF'/%3E%3Ccircle cx='157' cy='289' r='1.5' fill='%23FFF1C2'/%3E%3Ccircle cx='366' cy='51' r='1' fill='%23E8DDFF'/%3E%3C/g%3E%3C/svg%3E"),
+-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 460' fill='none'%3E%3Cg opacity='.95'%3E%3Cpath d='M260 230C206 280 173 330 153 418c57-23 92-70 107-143 4 76 29 129 78 163 16-70-1-127-56-180 62 35 119 41 181 17-42-55-100-78-178-62 73-29 116-72 139-137-68 7-119 41-158 107 29-69 27-128-7-190-43 50-58 109-35 184-34-69-81-109-149-125 9 67 49 116 122 151' fill='%231E7D52' fill-opacity='.25' stroke='%2389D69A' stroke-opacity='.64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M259 230c-38 54-66 105-91 166m91-166c-6 65-1 116 11 163m-10-163c31-53 65-94 106-128m-106 128c63-29 117-42 177-40m-178 40c65 3 119 21 171 55m-171-55c-27-54-49-104-66-158' stroke='%23B8E8A6' stroke-opacity='.46' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M260 219c-44-36-54-82-23-132 47 37 61 79 31 129 36-49 80-59 132-28-34 51-76 67-128 36 47 40 56 85 18 134-48-36-63-78-33-130-38 48-84 56-134 23 36-49 79-63 137-32Z' fill='%23F6B51A' fill-opacity='.72' stroke='%23FFE58A' stroke-opacity='.88' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M260 220c-25-3-37-21-30-45 23 1 36 15 33 40 7-24 26-34 49-22-7 24-23 35-48 29 24 9 34 27 20 50-24-9-34-26-23-51-12 23-32 31-53 17 10-23 27-33 52-24Z' fill='%235B2F1B' fill-opacity='.92'/%3E%3Ccircle cx='260' cy='220' r='4' fill='%23F7D477'/%3E%3C/g%3E%3Cg opacity='.78' transform='translate(338 298) scale(.52) rotate(22 260 220)'%3E%3Cpath d='M260 230C206 280 173 330 153 418c57-23 92-70 107-143 4 76 29 129 78 163 16-70-1-127-56-180 62 35 119 41 181 17-42-55-100-78-178-62 73-29 116-72 139-137-68 7-119 41-158 107 29-69 27-128-7-190-43 50-58 109-35 184-34-69-81-109-149-125 9 67 49 116 122 151' fill='%231E7D52' fill-opacity='.25' stroke='%2389D69A' stroke-opacity='.64' stroke-width='4'/%3E%3Cpath d='M260 219c-44-36-54-82-23-132 47 37 61 79 31 129 36-49 80-59 132-28-34 51-76 67-128 36 47 40 56 85 18 134-48-36-63-78-33-130-38 48-84 56-134 23 36-49 79-63 137-32Z' fill='%23F6B51A' fill-opacity='.72' stroke='%23FFE58A' stroke-opacity='.88' stroke-width='4'/%3E%3Cpath d='M260 220c-25-3-37-21-30-45 23 1 36 15 33 40 7-24 26-34 49-22-7 24-23 35-48 29 24 9 34 27 20 50-24-9-34-26-23-51-12 23-32 31-53 17 10-23 27-33 52-24Z' fill='%235B2F1B' fill-opacity='.92'/%3E%3C/g%3E%3C/svg%3E"),
+-      radial-gradient(ellipse at 14% 21%, rgb(41 189 122 / 11%), transparent 24%),
+-      radial-gradient(ellipse at 84% 74%, rgb(255 188 52 / 10%), transparent 26%);
+-    background-position: 0 0, 8% 18%, 0 0, 100% 100%;
+-    background-size: 420px 340px, 520px 460px, auto, auto;
+-    background-repeat: repeat, repeat, no-repeat, no-repeat;
+-    content: "";
+-    opacity: 0.68;
+-    pointer-events: none;
+-    transform: translate3d(0, 0, 0);
+-    animation: welcome-flower-drift 40s ease-in-out infinite alternate, welcome-stars-twinkle 8s ease-in-out infinite alternate;
+-  }
+-
+-  :root[data-animation-style="none"] .welcome-page::before,
+-  :root[data-animation-style="none"] .welcome-page::after {
+-    animation: none;
+-  }
+-
+-  .welcome-header {
+-    animation: welcome-rise 580ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+-  }
+-
+-  .welcome-banner {
+-    box-shadow:
+-      0 0 0 1px rgb(128 223 192 / 10%),
+-      0 22px 58px rgb(0 0 0 / 28%),
+-      0 0 42px rgb(85 143 255 / 12%),
+-      inset 0 1px 0 rgb(255 255 255 / 24%);
+-    animation: welcome-rise 720ms 70ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+-    transition: transform 360ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 360ms ease;
+-  }
+-
+-  .welcome-banner:hover {
+-    transform: translateY(-3px);
+-    box-shadow:
+-      0 0 0 1px rgb(128 223 192 / 22%),
+-      0 28px 70px rgb(0 0 0 / 32%),
+-      0 0 54px rgb(85 143 255 / 20%),
+-      inset 0 1px 0 rgb(255 255 255 / 30%);
+-  }
+ 
+   .welcome-demo-dialog::backdrop {
+     background: rgb(0 0 0 / 85%);
+@@ -236,75 +168,12 @@
+     transform: scale(0.97);
+   }
+ 
+-  .welcome-banner-image {
+-    animation: welcome-image-drift 18s ease-in-out infinite alternate;
+-    transition: filter 500ms ease;
+-  }
+-
+-  .welcome-banner:hover .welcome-banner-image {
+-    filter: saturate(1.08) brightness(1.04);
+-  }
+-
+   .welcome-banner-shade {
+     background:
+       linear-gradient(115deg, rgb(5 16 42 / 10%), transparent 58%),
+       linear-gradient(to top, rgb(5 16 42 / 42%), transparent 38%);
+   }
+ 
+-  .welcome-intro {
+-    position: relative;
+-    isolation: isolate;
+-    overflow: hidden;
+-    border: 1px solid rgb(var(--accent-rgb) / 15%);
+-    border-radius: 2rem;
+-    background:
+-      linear-gradient(145deg, color-mix(in srgb, var(--bg) 91%, transparent), color-mix(in srgb, var(--bg) 82%, transparent)),
+-      var(--glass-sheen);
+-    box-shadow: 0 18px 54px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 8%);
+-    backdrop-filter: blur(20px);
+-    -webkit-backdrop-filter: blur(20px);
+-    animation: welcome-rise 680ms 150ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+-  }
+-
+-  .welcome-intro::before {
+-    position: absolute;
+-    z-index: -1;
+-    top: -8rem;
+-    right: -5rem;
+-    width: 18rem;
+-    aspect-ratio: 1;
+-    border-radius: 50%;
+-    background: radial-gradient(circle, rgb(99 102 241 / 16%), rgb(34 158 217 / 8%) 38%, transparent 70%);
+-    content: "";
+-    pointer-events: none;
+-  }
+-
+-  .welcome-card-separator {
+-    position: relative;
+-    display: grid;
+-    height: 4.5rem;
+-    place-items: center;
+-  }
+-
+-  .welcome-card-separator::before {
+-    position: absolute;
+-    width: min(72%, 34rem);
+-    height: 1px;
+-    background: linear-gradient(90deg, transparent, rgb(128 223 192 / 55%), rgb(129 140 248 / 55%), transparent);
+-    content: "";
+-  }
+-
+-  .welcome-card-separator span {
+-    position: relative;
+-    width: 0.65rem;
+-    aspect-ratio: 1;
+-    border: 1px solid rgb(219 234 254 / 78%);
+-    border-radius: 50%;
+-    background: #8be6d0;
+-    box-shadow: 0 0 10px rgb(139 230 208 / 85%), 0 0 26px rgb(129 140 248 / 62%);
+-    animation: welcome-separator-glow 3.2s ease-in-out infinite alternate;
+-  }
+-
+   .welcome-footer-card {
+     display: flex;
+     flex-wrap: wrap;
+@@ -388,113 +257,6 @@
+     transform: translateX(3px);
+   }
+ 
+-  .welcome-cta-wrap {
+-    animation: welcome-rise 620ms 250ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+-  }
+-
+-  .welcome-cta {
+-    isolation: isolate;
+-    animation: welcome-cta-glow 3.2s 1.2s ease-in-out infinite;
+-    transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1), background-color 220ms ease, box-shadow 220ms ease;
+-  }
+-
+-  .welcome-cta:hover {
+-    transform: translateY(-2px);
+-  }
+-
+-  .welcome-cta:active {
+-    transform: translateY(0) scale(0.985);
+-  }
+-
+-  .welcome-cta:focus-visible {
+-    box-shadow: 0 0 0 4px rgb(34 158 217 / 22%), 0 12px 30px rgb(34 158 217 / 32%);
+-  }
+-
+-  .welcome-cta::before {
+-    position: absolute;
+-    z-index: 0;
+-    inset: 0;
+-    background: linear-gradient(110deg, transparent 20%, rgb(255 255 255 / 20%) 48%, transparent 76%);
+-    content: "";
+-    pointer-events: none;
+-    transform: translateX(-120%);
+-    animation: welcome-cta-sheen 5s 2s ease-in-out infinite;
+-  }
+-
+-  .welcome-cta > * {
+-    position: relative;
+-    z-index: 1;
+-  }
+-
+-  .welcome-cta svg {
+-    transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+-  }
+-
+-  .welcome-cta:hover svg:first-child {
+-    transform: rotate(-12deg) scale(1.08);
+-  }
+-
+-  .welcome-features {
+-    animation: welcome-rise 700ms 320ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+-  }
+-
+-  .welcome-page .welcome-feature-card {
+-    position: relative;
+-    overflow: hidden;
+-    isolation: isolate;
+-    border-color: rgb(var(--accent-rgb) / 18%);
+-    background-color: color-mix(in srgb, var(--bg) 83%, transparent);
+-    background-image:
+-      linear-gradient(145deg, rgb(255 255 255 / 7%), transparent 50%),
+-      var(--glass-sheen);
+-    box-shadow: 0 18px 44px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 8%);
+-    backdrop-filter: blur(18px);
+-    -webkit-backdrop-filter: blur(18px);
+-    transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1), border-color 280ms ease, box-shadow 280ms ease;
+-  }
+-
+-  .welcome-feature-card::before {
+-    position: absolute;
+-    z-index: -1;
+-    inset: 0;
+-    background: radial-gradient(ellipse at 0% 0%, rgb(var(--accent-rgb) / 12%), transparent 62%);
+-    content: "";
+-    opacity: 0;
+-    transition: opacity 280ms ease;
+-  }
+-
+-  .welcome-feature-card > * {
+-    position: relative;
+-  }
+-
+-  .welcome-feature-card:nth-child(1) {
+-    animation: welcome-card-enter 640ms 360ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+-  }
+-
+-  .welcome-feature-card:nth-child(2) {
+-    animation: welcome-card-enter 640ms 470ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+-  }
+-
+-  .welcome-feature-card:hover {
+-    transform: translateY(-5px) scale(1.01);
+-    border-color: rgb(var(--accent-rgb) / 35%);
+-    box-shadow: var(--shadow), inset 0 1px 0 rgb(255 255 255 / 12%);
+-  }
+-
+-  .welcome-feature-card:hover::before,
+-  .welcome-feature-card:focus-within::before {
+-    opacity: 1;
+-  }
+-
+-  .welcome-feature-card > span:first-child {
+-    transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 280ms ease;
+-  }
+-
+-  .welcome-feature-card:hover > span:first-child {
+-    transform: translateY(-2px) rotate(-4deg) scale(1.06);
+-    box-shadow: 0 10px 24px rgb(var(--accent-rgb) / 14%);
+-  }
+-
+   .glass {
+     @apply border border-border bg-surface shadow-glass;
+     background-image: var(--glass-sheen);
+@@ -591,18 +353,10 @@
+     animation: feature-page-enter 280ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+   }
+ 
+-  .safe-area-bottom {
+-    padding-bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + 28px);
+-  }
+-
+   .view-enter {
+     animation: view-in 360ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+   }
+ 
+-  .hero-fill {
+-    animation: fill 3s linear forwards;
+-  }
+-
+   .countdown-progress {
+     background: linear-gradient(90deg, var(--accent-soft), rgb(255 255 255 / 5%));
+   }
+@@ -683,64 +437,6 @@
+   }
+ }
+ 
+-@keyframes welcome-aurora-drift {
+-  from {
+-    transform: translate3d(-1.5%, -1%, 0) scale(1);
+-  }
+-  to {
+-    transform: translate3d(1.5%, 1%, 0) scale(1.04);
+-  }
+-}
+-
+-@keyframes welcome-nebula-breathe {
+-  from {
+-    opacity: 0.72;
+-  }
+-  to {
+-    opacity: 0.96;
+-  }
+-}
+-
+-@keyframes welcome-flower-drift {
+-  from {
+-    transform: translate3d(0.8%, -0.6%, 0) rotate(-1deg);
+-  }
+-  to {
+-    transform: translate3d(-0.8%, 0.6%, 0) rotate(1deg);
+-  }
+-}
+-
+-@keyframes welcome-stars-twinkle {
+-  from {
+-    opacity: 0.58;
+-  }
+-  to {
+-    opacity: 0.76;
+-  }
+-}
+-
+-@keyframes welcome-separator-glow {
+-  from {
+-    box-shadow: 0 0 8px rgb(139 230 208 / 70%), 0 0 18px rgb(129 140 248 / 40%);
+-    transform: scale(0.92);
+-  }
+-  to {
+-    box-shadow: 0 0 14px rgb(139 230 208 / 95%), 0 0 32px rgb(129 140 248 / 70%);
+-    transform: scale(1.12);
+-  }
+-}
+-
+-@keyframes welcome-card-enter {
+-  from {
+-    opacity: 0;
+-    transform: translateY(16px) scale(0.985);
+-  }
+-  to {
+-    opacity: 1;
+-    transform: translateY(0) scale(1);
+-  }
+-}
+-
+ @keyframes welcome-dialog-enter {
+   from {
+     opacity: 0;
+@@ -762,36 +458,6 @@
+   }
+ }
+ 
+-@keyframes welcome-image-drift {
+-  from {
+-    transform: scale(1);
+-  }
+-  to {
+-    transform: scale(1.045);
+-  }
+-}
+-
+-@keyframes welcome-cta-glow {
+-  0%,
+-  100% {
+-    box-shadow: 0 12px 30px rgb(34 158 217 / 28%);
+-  }
+-  50% {
+-    box-shadow: 0 14px 36px rgb(34 158 217 / 45%), 0 0 0 5px rgb(34 158 217 / 8%);
+-  }
+-}
+-
+-@keyframes welcome-cta-sheen {
+-  0%,
+-  55%,
+-  100% {
+-    transform: translateX(-120%);
+-  }
+-  75% {
+-    transform: translateX(120%);
+-  }
+-}
+-
+ @keyframes feature-page-enter {
+   from {
+     opacity: 0;
+@@ -947,74 +613,6 @@
+   background: linear-gradient(145deg, #b04cff, #6042e8);
+ }
+ 
+-.admin-heading-gold {
+-  border-color: rgb(255 213 98 / 55%);
+-  background: linear-gradient(145deg, #ffca42, #ed8717);
+-  box-shadow: 0 7px 18px rgb(222 147 17 / 25%), inset 0 1px 0 rgb(255 255 255 / 30%);
+-}
+-
+-.admin-error {
+-  display: flex;
+-  align-items: center;
+-  gap: 0.5rem;
+-  border: 1px solid rgb(248 113 113 / 28%);
+-  border-radius: 1rem;
+-  background: rgb(248 113 113 / 9%);
+-  padding: 0.75rem 1rem;
+-}
+-
+-.admin-summary-grid .admin-metric-card {
+-  display: flex;
+-  min-width: 0;
+-  min-height: 5.5rem;
+-  align-items: center;
+-  gap: 0.7rem;
+-  border-color: rgb(var(--admin-tone-rgb) / 34%);
+-  background:
+-    radial-gradient(ellipse at 0% 0%, rgb(var(--admin-tone-rgb) / 25%), transparent 68%),
+-    linear-gradient(145deg, rgb(var(--admin-tone-rgb) / 8%), transparent 75%),
+-    var(--glass-sheen);
+-  box-shadow: 0 8px 20px rgb(var(--admin-tone-rgb) / 8%), inset 0 1px 0 rgb(255 255 255 / 10%);
+-}
+-
+-.admin-metric-card[data-tone="blue"] { --admin-tone-rgb: 59 130 246; }
+-.admin-metric-card[data-tone="green"] { --admin-tone-rgb: 16 185 129; }
+-.admin-metric-card[data-tone="rose"] { --admin-tone-rgb: 244 63 94; }
+-.admin-metric-card[data-tone="gold"] { --admin-tone-rgb: 234 179 8; }
+-.admin-metric-card[data-tone="violet"] { --admin-tone-rgb: 139 92 246; }
+-.admin-metric-card[data-tone="cyan"] { --admin-tone-rgb: 6 182 212; }
+-.admin-metric-card[data-tone="indigo"] { --admin-tone-rgb: 99 102 241; }
+-
+-.admin-metric-icon {
+-  display: grid;
+-  width: 2.65rem;
+-  height: 2.65rem;
+-  flex: 0 0 auto;
+-  place-items: center;
+-  border: 1px solid rgb(var(--admin-tone-rgb) / 42%);
+-  border-radius: 0.9rem;
+-  background:
+-    radial-gradient(circle at 30% 20%, rgb(255 255 255 / 18%), transparent 55%),
+-    rgb(var(--admin-tone-rgb) / 19%);
+-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+-  color: rgb(var(--admin-tone-rgb));
+-}
+-
+-.admin-chart-card {
+-  border-color: rgb(var(--accent-rgb) / 26%);
+-  background:
+-    radial-gradient(ellipse at 100% 0%, rgb(112 72 237 / 11%), transparent 54%),
+-    linear-gradient(145deg, rgb(var(--accent-rgb) / 7%), transparent 64%),
+-    var(--glass-sheen);
+-}
+-
+-.admin-recent-sessions-card {
+-  border-color: rgb(34 211 238 / 24%);
+-  background:
+-    radial-gradient(ellipse at 0% 0%, rgb(34 211 238 / 8%), transparent 58%),
+-    var(--glass-sheen);
+-}
+-
+ .admin-recent-session-list {
+   display: grid;
+ }
+@@ -1087,13 +685,6 @@
+   font-size: 0.8rem;
+ }
+ 
+-.admin-section-heading {
+-  display: flex;
+-  min-width: 0;
+-  align-items: center;
+-  gap: 0.7rem;
+-}
+-
+ .admin-chart-total {
+   border: 1px solid rgb(var(--accent-rgb) / 26%);
+   border-radius: 999px;
+@@ -1126,7 +717,6 @@
+ .admin-chart-bar[data-tone="rose"] { background: linear-gradient(90deg, #e83d67, #ff8193); }
+ .admin-chart-bar[data-tone="blue"] { background: linear-gradient(90deg, #2589f5, #55c5ff); }
+ 
+-.admin-price-card,
+ .admin-users-card {
+   border-color: rgb(var(--accent-rgb) / 28%);
+   background:
+@@ -1159,19 +749,6 @@
+   color: white;
+ }
+ 
+-.admin-price-form input {
+-  min-width: 0;
+-  border-radius: 999px;
+-}
+-
+-.admin-price-submit {
+-  border: 1px solid rgb(255 255 255 / 28%);
+-  border-radius: 999px;
+-  background: linear-gradient(105deg, #087ff5, #3159f4 52%, #7629ed);
+-  box-shadow: 0 8px 20px rgb(70 68 245 / 24%), inset 0 1px 0 rgb(255 255 255 / 20%);
+-  color: white;
+-}
+-
+ .admin-search-field {
+   position: relative;
+   display: flex;
+@@ -1192,8 +769,7 @@
+   padding-left: 2.6rem;
+ }
+ 
+-.admin-users-card select,
+-.admin-detail-panel select {
++.admin-users-card select {
+   max-width: 100%;
+   border-color: rgb(var(--accent-rgb) / 25%);
+   border-radius: 999px;
+@@ -1243,23 +819,7 @@
+     var(--glass-sheen);
+ }
+ 
+-.admin-detail-panel > .glass {
+-  border-color: rgb(var(--accent-rgb) / 24%);
+-  background-image:
+-    radial-gradient(ellipse at 0% 0%, rgb(var(--accent-rgb) / 10%), transparent 58%),
+-    var(--glass-sheen);
+-}
+-
+ @media (max-width: 380px) {
+-  .admin-summary-grid .admin-metric-card {
+-    gap: 0.5rem;
+-    padding: 0.7rem;
+-  }
+-
+-  .admin-metric-icon {
+-    width: 2.3rem;
+-    height: 2.3rem;
+-  }
+ 
+   .admin-chart-total {
+     padding-inline: 0.5rem;
+@@ -1330,8 +890,7 @@
+ .gold-price-flag { width: 1.12rem; height: 0.75rem; flex: 0 0 auto; border: 1px solid rgb(255 255 255 / 25%); border-radius: 0.12rem; }
+ .gold-price-body { position: relative; z-index: 1; min-width: 0; }
+ 
+-.gold-price-icon,
+-.gold-profit-icon {
++.gold-price-icon {
+   z-index: 1;
+   display: grid;
+   width: 3.75rem;
+@@ -1358,139 +917,6 @@
+   text-wrap: pretty;
+ }
+ 
+-.gold-metrics-grid {
+-  display: grid;
+-  grid-template-columns: repeat(2, minmax(0, 1fr));
+-  gap: 0.7rem;
+-}
+-
+-.gold-metric-card {
+-  --metric-rgb: var(--accent-rgb);
+-  display: flex;
+-  min-width: 0;
+-  min-height: 5.3rem;
+-  align-items: center;
+-  gap: 0.7rem;
+-  overflow: hidden;
+-  border: 1px solid rgb(var(--metric-rgb) / 40%);
+-  border-radius: 1.35rem;
+-  background:
+-    radial-gradient(ellipse at 8% 0%, rgb(var(--metric-rgb) / 28%), transparent 68%),
+-    linear-gradient(145deg, rgb(var(--metric-rgb) / 12%), transparent 75%),
+-    var(--surface-strong);
+-  padding: 0.8rem;
+-  box-shadow: 0 8px 20px rgb(var(--metric-rgb) / 9%), inset 0 1px 0 rgb(255 255 255 / 12%);
+-}
+-
+-.gold-metric-card[data-tone="blue"] { --metric-rgb: 59 130 246; }
+-.gold-metric-card[data-tone="violet"] { --metric-rgb: 139 92 246; }
+-.gold-metric-card[data-tone="gold"] { --metric-rgb: 234 179 8; }
+-.gold-metric-card[data-tone="green"] { --metric-rgb: 16 185 129; }
+-
+-.gold-metric-card:nth-child(5) {
+-  grid-column: 1 / -1;
+-}
+-
+-.gold-metric-icon {
+-  display: grid;
+-  width: 2.85rem;
+-  height: 2.85rem;
+-  flex: 0 0 auto;
+-  place-items: center;
+-  border: 1px solid rgb(var(--metric-rgb) / 48%);
+-  border-radius: 50%;
+-  background:
+-    radial-gradient(circle at 30% 20%, rgb(255 255 255 / 15%), transparent 52%),
+-    linear-gradient(145deg, rgb(var(--metric-rgb) / 24%), rgb(var(--metric-rgb) / 12%));
+-  color: rgb(var(--metric-rgb));
+-  box-shadow: 0 5px 14px rgb(var(--metric-rgb) / 13%), inset 0 1px 0 rgb(255 255 255 / 10%);
+-}
+-
+-.gold-metric-card[data-tone="blue"] .gold-metric-icon,
+-.gold-metric-card[data-tone="violet"] .gold-metric-icon,
+-.gold-metric-card[data-tone="gold"] .gold-metric-icon,
+-.gold-metric-card[data-tone="green"] .gold-metric-icon {
+-  color: rgb(var(--metric-rgb));
+-}
+-
+-.gold-profit-hero {
+-  position: relative;
+-  overflow: hidden;
+-  border-color: rgb(56 238 174 / 58%);
+-  background-color: #075d4a;
+-  background-image:
+-    radial-gradient(ellipse at 4% 110%, rgb(var(--accent-rgb) / 34%), transparent 48%),
+-    radial-gradient(ellipse at 92% 8%, rgb(255 255 255 / 18%), transparent 35%),
+-    linear-gradient(116deg, #087d72 0%, #07875d 52%, #31a84e 100%);
+-  box-shadow: 0 20px 42px rgb(0 184 118 / 24%), 0 8px 24px rgb(var(--accent-rgb) / 12%), inset 0 1px 0 rgb(255 255 255 / 28%);
+-  color: #fff;
+-}
+-
+-.gold-profit-content {
+-  position: relative;
+-  isolation: isolate;
+-  display: flex;
+-  min-height: 116px;
+-  align-items: center;
+-  gap: 0.9rem;
+-  padding: 1rem 1.15rem;
+-}
+-
+-.gold-profit-amount {
+-  margin-top: 0.2rem;
+-  font-size: clamp(1.55rem, 7vw, 2rem);
+-  font-weight: 800;
+-  letter-spacing: -0.035em;
+-  line-height: 1.2;
+-  color: #8dffd0;
+-  text-shadow: 0 2px 18px rgb(77 255 190 / 24%);
+-}
+-
+-.gold-profit-breakdown {
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: 0.25rem 0.8rem;
+-  margin-top: 0.45rem;
+-  font-size: 0.65rem;
+-  line-height: 1.4;
+-  color: rgb(255 255 255 / 76%);
+-}
+-
+-.gold-profit-decoration {
+-  position: absolute;
+-  z-index: -1;
+-  right: 0.65rem;
+-  bottom: 0.35rem;
+-  width: 5.75rem;
+-  height: 5.75rem;
+-  color: rgb(255 255 255 / 22%);
+-  stroke-width: 1.2;
+-}
+-
+-.gold-trade-form {
+-  border-color: rgb(var(--accent-rgb) / 42%);
+-  background-color: color-mix(in srgb, var(--surface-strong) 82%, #172b65 18%);
+-  background-image:
+-    radial-gradient(ellipse at 0% 0%, rgb(var(--accent-rgb) / 25%), transparent 54%),
+-    radial-gradient(ellipse at 100% 100%, rgb(94 48 235 / 14%), transparent 50%),
+-    linear-gradient(145deg, rgb(95 49 235 / 11%), transparent 58%),
+-    var(--glass-sheen);
+-  box-shadow: 0 16px 38px rgb(34 78 196 / 12%), inset 0 1px 0 rgb(255 255 255 / 12%);
+-}
+-
+-.gold-section-icon {
+-  display: inline-grid;
+-  width: 1.8rem;
+-  height: 1.8rem;
+-  flex: 0 0 auto;
+-  place-items: center;
+-  border: 1px solid rgb(255 255 255 / 25%);
+-  border-radius: 0.65rem;
+-  background: linear-gradient(145deg, #18c9f4, #1775ed);
+-  box-shadow: 0 5px 14px rgb(20 135 239 / 28%), inset 0 1px 0 rgb(255 255 255 / 30%);
+-  color: white;
+-}
+-
+ .gold-field-control {
+   position: relative;
+   display: flex;
+@@ -1530,25 +956,6 @@
+   box-shadow: 0 4px 12px rgb(130 73 239 / 26%), inset 0 1px 0 rgb(255 255 255 / 25%);
+ }
+ 
+-.gold-trade-form .gold-field-input {
+-  width: 100%;
+-  min-width: 0;
+-  border-radius: 999px;
+-  border-color: rgb(var(--accent-rgb) / 24%);
+-  background:
+-    linear-gradient(110deg, rgb(var(--accent-rgb) / 10%), transparent 52%),
+-    var(--surface-strong);
+-  padding-left: 3.15rem;
+-  box-shadow: inset 0 1px 5px rgb(0 0 0 / 10%), 0 1px 0 rgb(255 255 255 / 7%);
+-}
+-
+-.gold-trade-form .gold-field-input:focus {
+-  border-color: rgb(var(--accent-rgb) / 70%);
+-  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 13%), inset 0 1px 5px rgb(0 0 0 / 8%);
+-}
+-
+-.gold-trade-form input,
+-.gold-trade-form select,
+ .gold-dashboard select {
+   border-radius: 999px;
+ }
+@@ -1576,17 +983,6 @@
+   box-shadow: 0 14px 36px rgb(var(--accent-rgb) / 7%), inset 0 1px 0 rgb(255 255 255 / 10%);
+ }
+ 
+-.gold-holding-card {
+-  border: 1px solid rgb(var(--accent-rgb) / 34%);
+-  border-radius: 1.35rem;
+-  background:
+-    radial-gradient(ellipse at 0% 0%, rgb(var(--accent-rgb) / 24%), transparent 54%),
+-    linear-gradient(145deg, rgb(49 91 244 / 11%), transparent 62%),
+-    var(--surface-strong);
+-  padding: 0.9rem;
+-  box-shadow: 0 8px 22px rgb(var(--accent-rgb) / 6%), inset 0 1px 0 rgb(255 255 255 / 9%);
+-}
+-
+ .gold-result-pill {
+   min-width: 7.25rem;
+   border: 1px solid transparent;
+@@ -1631,13 +1027,6 @@
+ .gold-detail-item[data-tone="violet"] { --detail-rgb: 155 94 255; }
+ .gold-detail-item[data-tone="gold"] { --detail-rgb: 246 180 34; }
+ 
+-.gold-card-heading {
+-  display: flex;
+-  min-width: 0;
+-  align-items: center;
+-  gap: 0.65rem;
+-}
+-
+ .gold-card-heading-icon {
+   display: grid;
+   width: 2.45rem;
+@@ -1651,22 +1040,6 @@
+   color: #fff;
+ }
+ 
+-.gold-heading-violet {
+-  border-color: rgb(188 137 255 / 48%);
+-  background: linear-gradient(145deg, #ac4cff, #5c47ed);
+-  box-shadow: 0 6px 16px rgb(115 67 238 / 24%), inset 0 1px 0 rgb(255 255 255 / 28%);
+-}
+-
+-.gold-heading-gold {
+-  border-color: rgb(255 213 98 / 55%);
+-  background: linear-gradient(145deg, #ffca42, #ed8717);
+-  box-shadow: 0 6px 16px rgb(222 147 17 / 25%), inset 0 1px 0 rgb(255 255 255 / 30%);
+-}
+-
+-.gold-list-card .gold-card-heading .text-muted {
+-  color: color-mix(in srgb, var(--mut) 86%, white);
+-}
+-
+ .gold-sort-select,
+ .gold-alert-direction {
+   max-width: 100%;
+@@ -1696,8 +1069,6 @@
+   padding: 0.15rem 0 0.15rem 0.65rem;
+ }
+ 
+-.gold-action-sell,
+-.gold-action-edit,
+ .gold-action-delete {
+   border-radius: 999px;
+   background: linear-gradient(145deg, rgb(var(--action-rgb) / 18%), rgb(var(--action-rgb) / 7%));
+@@ -1705,44 +1076,20 @@
+   color: color-mix(in srgb, rgb(var(--action-rgb)) 70%, white);
+ }
+ 
+-.gold-action-sell {
+-  --action-rgb: 14 205 151;
+-}
+-
+-.gold-action-edit {
+-  --action-rgb: 65 151 255;
+-}
+-
+ .gold-action-delete {
+   --action-rgb: 248 77 111;
+ }
+ 
+-.gold-action-sell:hover,
+-.gold-action-edit:hover,
+ .gold-action-delete:hover {
+   border-color: rgb(var(--action-rgb) / 62%);
+   background: linear-gradient(145deg, rgb(var(--action-rgb) / 30%), rgb(var(--action-rgb) / 12%));
+   color: #fff;
+ }
+ 
+-.gold-action-sell:disabled,
+-.gold-action-edit:disabled,
+ .gold-action-delete:disabled {
+   color: var(--mut);
+ }
+ 
+-.gold-sell-form {
+-  border-color: rgb(16 205 151 / 34%);
+-  background:
+-    radial-gradient(ellipse at 0% 0%, rgb(16 205 151 / 14%), transparent 62%),
+-    var(--surface-strong);
+-}
+-
+-.gold-sell-form input {
+-  border-color: rgb(16 205 151 / 25%);
+-  border-radius: 999px;
+-}
+-
+ .gold-transaction-row {
+   min-width: 0;
+   border: 1px solid rgb(var(--accent-rgb) / 18%);
+@@ -1799,11 +1146,6 @@
+   border-color: rgb(var(--accent-rgb) / 20%);
+ }
+ 
+-.gold-subsection-title {
+-  border-left: 3px solid rgb(var(--accent-rgb) / 75%);
+-  padding-left: 0.55rem;
+-}
+-
+ .gold-alert-form {
+   align-items: center;
+   border: 1px solid rgb(245 179 41 / 24%);
+@@ -1864,28 +1206,7 @@
+     var(--surface-strong);
+ }
+ 
+-.gold-notice {
+-  border: 1px solid rgb(var(--accent-rgb) / 34%);
+-  background:
+-    linear-gradient(105deg, rgb(var(--accent-rgb) / 17%), rgb(37 115 232 / 10%)),
+-    var(--surface-strong);
+-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%);
+-}
+-
+ @media (max-width: 380px) {
+-  .gold-metric-card {
+-    gap: 0.5rem;
+-    padding: 0.7rem;
+-  }
+-
+-  .gold-metric-icon {
+-    width: 2.5rem;
+-    height: 2.5rem;
+-  }
+-
+-  .gold-records-card > div:first-child > div {
+-    align-items: flex-start;
+-  }
+ 
+   .gold-sort-select {
+     max-width: 8rem;
+@@ -2271,80 +1592,6 @@
+   font-size: 0.75rem;
+ }
+ 
+-.admin-heading-cyan {
+-  border-color: rgb(52 211 235 / 48%);
+-  background: linear-gradient(145deg, #18c9f4, #1775ed);
+-}
+-
+-.admin-redirect-card {
+-  border-color: rgb(6 182 212 / 25%);
+-  background:
+-    radial-gradient(ellipse at 0% 0%, rgb(6 182 212 / 12%), transparent 58%),
+-    var(--glass-sheen);
+-}
+-
+-.admin-redirect-form {
+-  border: 1px solid rgb(6 182 212 / 20%);
+-  border-radius: 1rem;
+-  background: linear-gradient(110deg, rgb(6 182 212 / 8%), transparent 72%);
+-  padding: 0.65rem;
+-}
+-
+-.admin-redirect-label,
+-.admin-redirect-unit {
+-  color: var(--mut);
+-  font-size: 0.8rem;
+-  font-weight: 600;
+-}
+-
+-.admin-redirect-input-wrap {
+-  width: min(7rem, 28vw);
+-}
+-
+-.admin-redirect-input-wrap input {
+-  width: 100%;
+-  min-width: 0;
+-  border-radius: 999px;
+-  text-align: center;
+-  font-variant-numeric: tabular-nums;
+-}
+-
+-.admin-redirect-submit {
+-  border: 1px solid rgb(255 255 255 / 28%);
+-  border-radius: 999px;
+-  background: linear-gradient(105deg, #11bfc5, #2477ed);
+-  box-shadow: 0 7px 18px rgb(24 153 212 / 22%), inset 0 1px 0 rgb(255 255 255 / 20%);
+-  color: #fff;
+-}
+-
+-.admin-ad-card {
+-  border-color: rgb(139 92 246 / 28%);
+-  background:
+-    radial-gradient(ellipse at 0% 0%, rgb(139 92 246 / 12%), transparent 58%),
+-    var(--glass-sheen);
+-}
+-
+-.admin-ad-form {
+-  display: grid;
+-  gap: 0.9rem;
+-  margin-top: 1rem;
+-}
+-
+-.admin-ad-toggle {
+-  display: flex;
+-  align-items: center;
+-  gap: 0.65rem;
+-  color: var(--fg);
+-  font-size: 0.875rem;
+-  font-weight: 650;
+-}
+-
+-.admin-ad-toggle input {
+-  width: 1.15rem;
+-  height: 1.15rem;
+-  accent-color: #9b6cff;
+-}
+-
+ .admin-ad-field {
+   display: grid;
+   gap: 0.4rem;
+@@ -2375,74 +1622,6 @@
+   outline: 2px solid rgb(167 139 250 / 24%);
+ }
+ 
+-.admin-ad-footer {
+-  display: flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  justify-content: space-between;
+-  gap: 0.75rem;
+-  padding-top: 0.25rem;
+-}
+-
+-.admin-ad-error,
+-.admin-ad-success {
+-  margin-top: 0.75rem;
+-  font-size: 0.8rem;
+-}
+-
+-.admin-ad-error { color: #fb7185; }
+-.admin-ad-success { color: #34d399; }
+-
+-.admin-global-card {
+-  border-color: rgb(34 211 238 / 24%);
+-  background:
+-    radial-gradient(ellipse at 100% 0%, rgb(34 211 238 / 9%), transparent 58%),
+-    var(--glass-sheen);
+-}
+-
+-.admin-notification-card {
+-  border-color: rgb(16 185 129 / 24%);
+-  background:
+-    radial-gradient(ellipse at 100% 0%, rgb(16 185 129 / 9%), transparent 58%),
+-    var(--glass-sheen);
+-}
+-
+-.admin-user-notification-form {
+-  display: grid;
+-  gap: 0.9rem;
+-  margin-top: 1rem;
+-}
+-
+-.admin-notification-button {
+-  justify-self: start;
+-  min-height: 2.7rem;
+-  border-color: rgb(59 130 246 / 28%);
+-  background: rgb(59 130 246 / 8%);
+-  color: var(--fg);
+-  font-size: 0.78rem;
+-}
+-
+-.admin-global-form {
+-  display: grid;
+-  gap: 1.1rem;
+-  margin-top: 1rem;
+-}
+-
+-.admin-global-group {
+-  display: grid;
+-  gap: 0.8rem;
+-  border: 1px solid var(--border);
+-  border-radius: 1.15rem;
+-  background: rgb(var(--accent-rgb) / 3%);
+-  padding: 0.9rem;
+-}
+-
+-.admin-global-group h3 {
+-  color: var(--fg);
+-  font-size: 0.85rem;
+-  font-weight: 750;
+-}
+-
+ .admin-global-toggle {
+   display: flex;
+   align-items: flex-start;
+@@ -3230,7 +2409,6 @@
+ 
+ .youtube-link-card,
+ .youtube-profile-card,
+-.gold-trade-form,
+ .gold-list-card {
+   border-color: color-mix(in srgb, var(--line) 62%, var(--accent) 38%);
+ }
+@@ -3258,18 +2436,7 @@
+   transform: translateY(-2px);
+ }
+ 
+-.gold-metric-card {
+-  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1), border-color 220ms ease, box-shadow 220ms ease;
+-}
+-
+-.gold-metric-card:hover {
+-  border-color: rgb(var(--metric-rgb) / 65%);
+-  box-shadow: 0 13px 28px rgb(var(--metric-rgb) / 14%), inset 0 1px 0 rgb(255 255 255 / 14%);
+-  transform: translateY(-3px);
+-}
+-
+-.gold-price-hero,
+-.gold-profit-hero {
++.gold-price-hero {
+   isolation: isolate;
+   transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 260ms ease;
+ }
+@@ -3279,11 +2446,6 @@
+   transform: translateY(-2px);
+ }
+ 
+-.gold-profit-hero:hover {
+-  box-shadow: 0 24px 54px rgb(42 83 255 / 28%), 0 10px 28px rgb(var(--accent-rgb) / 16%), inset 0 1px 0 rgb(255 255 255 / 32%);
+-  transform: translateY(-2px);
+-}
+-
+ .feature-nav-dock {
+   border-color: rgb(var(--accent-rgb) / 24%);
+   box-shadow: 0 16px 42px rgb(0 0 0 / 26%), inset 0 1px 0 rgb(255 255 255 / 12%);
+@@ -3430,17 +2592,16 @@
+ }
+ 
+ .layout-shell > [data-layout-slot],
+-.gold-dashboard > *,
+-.gold-metrics-grid > * {
++.gold-dashboard > * {
+   animation: rise-in calc(460ms * var(--speed, 1)) cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+   animation-delay: calc(var(--i, 0) * 55ms * var(--speed, 1));
+ }
+ 
+-.layout-shell > :nth-child(1), .gold-dashboard > :nth-child(1), .gold-metrics-grid > :nth-child(1) { --i: 0; }
+-.layout-shell > :nth-child(2), .gold-dashboard > :nth-child(2), .gold-metrics-grid > :nth-child(2) { --i: 1; }
+-.layout-shell > :nth-child(3), .gold-dashboard > :nth-child(3), .gold-metrics-grid > :nth-child(3) { --i: 2; }
+-.layout-shell > :nth-child(4), .gold-dashboard > :nth-child(4), .gold-metrics-grid > :nth-child(4) { --i: 3; }
+-.layout-shell > :nth-child(5), .gold-dashboard > :nth-child(5), .gold-metrics-grid > :nth-child(5) { --i: 4; }
++.layout-shell > :nth-child(1), .gold-dashboard > :nth-child(1) { --i: 0; }
++.layout-shell > :nth-child(2), .gold-dashboard > :nth-child(2) { --i: 1; }
++.layout-shell > :nth-child(3), .gold-dashboard > :nth-child(3) { --i: 2; }
++.layout-shell > :nth-child(4), .gold-dashboard > :nth-child(4) { --i: 3; }
++.layout-shell > :nth-child(5), .gold-dashboard > :nth-child(5) { --i: 4; }
+ .layout-shell > :nth-child(6), .gold-dashboard > :nth-child(6) { --i: 5; }
+ .layout-shell > :nth-child(n + 7), .gold-dashboard > :nth-child(n + 7) { --i: 6; }
+ 
+@@ -3588,23 +2749,6 @@
+   100% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0%); }
+ }
+ 
+-.gold-live-refresh {
+-  display: grid;
+-  width: 1.9rem;
+-  height: 1.9rem;
+-  flex: 0 0 auto;
+-  place-items: center;
+-  border: 1px solid rgb(255 255 255 / 22%);
+-  border-radius: 50%;
+-  background: rgb(255 255 255 / 10%);
+-  color: #fff;
+-  transition: background 160ms ease, transform 160ms ease;
+-}
+-
+-.gold-live-refresh:hover:not(:disabled) { background: rgb(255 255 255 / 20%); }
+-.gold-live-refresh:active:not(:disabled) { transform: scale(0.9); }
+-.gold-live-refresh:disabled { opacity: 0.7; }
+-
+ .gold-trend-chip {
+   display: inline-flex;
+   align-items: center;
+@@ -3647,14 +2791,6 @@
+   to { transform: scaleX(1); }
+ }
+ 
+-.gold-sparkline {
+-  display: block;
+-  width: 100%;
+-  height: 2rem;
+-  margin-top: 0.4rem;
+-  color: rgb(255 255 255 / 85%);
+-}
+-
+ /* Up/down flash when a number changes */
+ .number-flash[data-flash="up"] { animation: number-flash-up 1.4s ease-out; }
+ .number-flash[data-flash="down"] { animation: number-flash-down 1.4s ease-out; }
+@@ -3668,20 +2804,16 @@
+ }
+ 
+ /* ---- Press and hover polish ---- */
+-.youtube-action-tile,
+-.gold-metric-card,
+-.gold-holding-card {
++.youtube-action-tile {
+   transition: transform 180ms ease, border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
+ }
+ 
+-.youtube-action-tile:active,
+-.gold-metric-card:active {
++.youtube-action-tile:active {
+   transform: scale(0.97);
+ }
+ 
+ @media (hover: hover) {
+   .glass:hover { border-color: rgb(var(--accent-rgb) / 28%); }
+-  .gold-metric-card:hover { transform: translateY(-2px); }
+ }
+ 
+ /* ---- Layout settings ---- */
+@@ -3702,15 +2834,12 @@
+ }
+ 
+ :root[data-density="compact"] .gold-dashboard > * + * { margin-top: 0.625rem !important; }
+-:root[data-density="compact"] .gold-metrics-grid { gap: 0.5rem; }
+-:root[data-density="compact"] .gold-metric-card { min-height: 4.4rem; }
+ :root[data-density="compact"] .layout-shell > [data-layout-slot] { margin-bottom: 0.5rem; }
+ :root[data-density="compact"] .youtube-header { margin-bottom: 0.75rem; }
+ :root[data-density="compact"] .youtube-action-tile { min-height: 4.75rem; }
+ :root[data-density="compact"] .youtube-quick-actions { gap: 0.5rem; }
+ 
+ /* ---- Rendering performance ---- */
+-.gold-holding-card,
+ .gold-transaction-row {
+   content-visibility: auto;
+   contain-intrinsic-size: auto 12rem;
+@@ -3732,8 +2861,7 @@
+ :root[data-perf="lite"] body::before { animation: none !important; }
+ :root[data-perf="lite"] .glass { background-color: var(--surface-strong); }
+ :root[data-perf="lite"] .layout-shell > [data-layout-slot],
+-:root[data-perf="lite"] .gold-dashboard > *,
+-:root[data-perf="lite"] .gold-metrics-grid > * { animation: none; }
++:root[data-perf="lite"] .gold-dashboard > * { animation: none; }
+ :root[data-perf="lite"] .skeleton::after { display: none; }
+ 
+ /* Stop ambient motion while the app is in the background */
+@@ -3746,7 +2874,6 @@
+ @media (prefers-reduced-motion: reduce) {
+   .layout-shell > [data-layout-slot],
+   .gold-dashboard > *,
+-  .gold-metrics-grid > *,
+   .gold-trend-chip,
+   .gold-live-dot,
+   .gold-refresh-bar,
+@@ -3755,7 +2882,6 @@
+ 
+ :root[data-motion="off"] .layout-shell > [data-layout-slot],
+ :root[data-motion="off"] .gold-dashboard > *,
+-:root[data-motion="off"] .gold-metrics-grid > *,
+ :root[data-motion="off"] .gold-trend-chip,
+ :root[data-motion="off"] .gold-live-dot,
+ :root[data-motion="off"] .gold-refresh-bar,
+@@ -3835,24 +2961,17 @@ body {
+ 
+ /* Colours that were written for the dark theme only and became unreadable on light. */
+ :root[data-theme="light"] .text-rose-400,
+-:root[data-theme="light"] .text-rose-300,
+-:root[data-theme="light"] .text-rose-200,
+-:root[data-theme="light"] .text-red-300,
+ :root[data-theme="light"] .global-settings-error,
+ :root[data-theme="light"] .youtube-ad-error,
+-:root[data-theme="light"] .admin-error,
+-:root[data-theme="light"] .admin-ad-error,
+ :root[data-theme="light"] .admin-user-status[data-status="blocked"] {
+   color: var(--danger-text);
+ }
+ 
+ :root[data-theme="light"] .text-emerald-400,
+-:root[data-theme="light"] .admin-ad-success,
+ :root[data-theme="light"] .admin-user-status {
+   color: var(--pl-up);
+ }
+ 
+-:root[data-theme="light"] .text-amber-300,
+ :root[data-theme="light"] .auto-redirect-error,
+ :root[data-theme="light"] .admin-user-status[data-status="inactive"],
+ :root[data-theme="light"] .global-announcement h2,
+@@ -3865,9 +2984,7 @@ body {
+   background: var(--danger-bg);
+ }
+ 
+-:root[data-theme="light"] .border-rose-400\/40,
+ :root[data-theme="light"] .border-rose-500\/40 { border-color: var(--danger-line); }
+-:root[data-theme="light"] .bg-rose-400\/10,
+ :root[data-theme="light"] .bg-rose-500\/10 { background-color: var(--danger-bg); }
+ 
+ /* The settings panel and sheets must be solid enough to read over any page content. */
+@@ -5008,8 +4125,6 @@ body {
+ .landing-brand { display: flex; min-width: 0; align-items: center; gap: 0.7rem; color: inherit; text-decoration: none; }
+ .landing-brand-logo { width: 2.8rem; height: 2.8rem; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 0.95rem; object-fit: cover; box-shadow: 0 6px 16px rgb(0 0 0 / 22%); }
+ .landing-brand-name { display: block; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+-.landing-brand-tag { display: none; align-items: center; gap: 0.35rem; margin-top: 0.1rem; color: var(--mut); font-size: 0.7rem; font-weight: 500; }
+-.landing-dot { width: 0.4rem; height: 0.4rem; flex: 0 0 auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+ .landing-nav { display: none; align-items: center; gap: 1.6rem; }
+ .landing-nav a { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--mut); font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: color 150ms ease; }
+ .landing-nav a:hover { color: var(--tx); }
+@@ -5273,39 +4388,13 @@ body {
+   color: #f8fafc;
+   box-shadow: 0 24px 70px rgb(3 10 26 / 28%), 0 1px 0 rgb(255 255 255 / 5%) inset;
+ }
+-.landing-market-orb { position: absolute; z-index: -1; width: 15rem; aspect-ratio: 1; border-radius: 50%; filter: blur(1px); pointer-events: none; }
++.landing-market-orb { position: absolute; z-index: -1; width: 15rem; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
+ .landing-market-orb-a { top: -12rem; right: 12%; background: radial-gradient(circle, rgb(251 191 36 / 16%), transparent 70%); animation: landing-market-drift 12s ease-in-out infinite alternate; }
+ .landing-market-orb-b { bottom: -13rem; left: 18%; background: radial-gradient(circle, rgb(56 189 248 / 12%), transparent 70%); animation: landing-market-drift 15s ease-in-out infinite alternate-reverse; }
+-.landing-market-main { position: relative; }
+-.landing-market-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+-.landing-market-kicker { display: grid; justify-items: start; gap: 0.65rem; }
+-.landing-market-status,
+-.landing-market-source { display: inline-flex; align-items: center; gap: 0.45rem; color: rgb(255 255 255 / 70%); font-size: 0.72rem; font-weight: 650; }
+ .landing-market-status { border: 1px solid rgb(255 255 255 / 12%); border-radius: 999px; background: rgb(255 255 255 / 6%); padding: 0.35rem 0.65rem; }
+ .landing-market-status i { width: 0.48rem; height: 0.48rem; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 0 0 rgb(251 191 36 / 40%); animation: landing-market-pulse 1.8s ease-out infinite; }
+ .landing-market-card[data-status="live"] .landing-market-status i { background: #4ade80; box-shadow: 0 0 0 0 rgb(74 222 128 / 45%); }
+ .landing-market-card[data-status="failed"] .landing-market-status i { background: #fb923c; }
+-.landing-market-source { color: rgb(255 255 255 / 57%); }
+-.landing-market-eyebrow { margin-top: 0.9rem; font-size: clamp(1.15rem, 2.5vw, 1.45rem); font-weight: 800; letter-spacing: -0.02em; }
+-.landing-market-description { margin-top: 0.35rem; max-width: 32rem; color: rgb(255 255 255 / 60%); font-size: 0.84rem; line-height: 1.6; }
+-.landing-market-price-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-top: clamp(1.7rem, 5vw, 2.4rem); }
+-.landing-market-ticker { min-width: 0; flex: 1 1 18rem; --live-accent: #ffe29a; color: var(--live-accent); transition: --live-accent 700ms ease; }
+-.landing-market-card[data-trend="up"] .landing-market-ticker { --live-accent: #6ee7a8; }
+-.landing-market-card[data-trend="down"] .landing-market-ticker { --live-accent: #fb7185; }
+-.landing-market-ticker .live-mode-price { margin: 0; color: var(--live-accent); font-size: clamp(2.2rem, 8vw, 4.1rem); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.055em; line-height: 1.05; text-shadow: 0 0 38px color-mix(in srgb, var(--live-accent) 32%, transparent); }
+-.landing-market-price-placeholder { color: rgb(255 255 255 / 52%); font-size: clamp(1.5rem, 6vw, 2.5rem); font-weight: 700; }
+-.landing-market-ticker .live-mode-unit { margin-top: 0.3rem; color: rgb(255 255 255 / 58%); font-size: 0.85rem; font-weight: 600; }
+-.landing-market-ticker .live-mode-chart { min-height: 0; height: 7rem; flex: none; max-height: none; margin: 0.55rem 0 0; color: var(--live-accent); }
+-.landing-market-ticker .live-mode-grid { stroke: rgb(255 255 255 / 9%); }
+-.landing-market-ticker .live-mode-line { stroke-width: 2.5; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--live-accent) 55%, transparent)); }
+-.landing-market-ticker .live-mode-last { width: 0.7rem; height: 0.7rem; }
+-.landing-market-ticker .live-mode-waiting { padding-top: 2.5rem; }
+-.landing-market-units { display: inline-flex; gap: 0.2rem; border: 1px solid rgb(255 255 255 / 12%); border-radius: 999px; background: rgb(255 255 255 / 6%); padding: 0.23rem; }
+-.landing-market-units button { min-height: 2rem; border: 0; border-radius: 999px; background: transparent; padding: 0.35rem 0.7rem; color: rgb(255 255 255 / 62%); cursor: pointer; font: inherit; font-size: 0.73rem; font-weight: 700; transition: background 180ms ease, color 180ms ease, transform 180ms ease; -webkit-tap-highlight-color: transparent; }
+-.landing-market-units button:hover { color: #fff; transform: translateY(-1px); }
+-.landing-market-units button[aria-pressed="true"] { background: #ffe29a; color: #19233a; box-shadow: 0 3px 12px rgb(251 191 36 / 18%); }
+-.landing-market-units button:focus-visible { outline: 2px solid #ffe29a; outline-offset: 3px; }
+-.landing-market-bottom { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 1rem; margin-top: 1.2rem; }
+ .landing-market-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+ .landing-market-stats > div { display: grid; min-width: 0; gap: 0.3rem; border: 1px solid rgb(255 255 255 / 10%); border-radius: 1rem; background: rgb(255 255 255 / 5%); padding: 0.7rem 0.8rem; }
+ .landing-market-stats span { overflow: hidden; color: rgb(255 255 255 / 54%); font-size: 0.66rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+diff --git a/app/performance.css b/app/performance.css
+index b266ac2..28c33b7 100644
+--- a/app/performance.css
++++ b/app/performance.css
+@@ -1,8 +1,4 @@
+ /* Twinkle: opacity only (filter animation is expensive) */
+-@keyframes ambient-twinkle {
+-  from { opacity: 0.55; }
+-  to { opacity: 1; }
+-}
+ 
+ /* Smaller animated layer in Full mode (orbit rotates, so it keeps the large one) */
+ :root[data-perf="full"]:not([data-animation-style="orbit"]) body::before {
+@@ -15,12 +11,7 @@
+ }
+ 
+ /* Lite mode: stop infinite decorative loops */
+-:root[data-perf="lite"] .welcome-page::before,
+-:root[data-perf="lite"] .welcome-page::after,
+ :root[data-perf="lite"] .welcome-demo-trigger > span,
+-:root[data-perf="lite"] .welcome-card-separator span,
+-:root[data-perf="lite"] .welcome-cta,
+-:root[data-perf="lite"] .welcome-cta::before,
+ :root[data-perf="lite"] .countdown-progress::after,
+ :root[data-perf="lite"] .countdown-orbit-ring,
+ :root[data-perf="lite"] .gold-live-dot {
+@@ -28,10 +19,6 @@
+ }
+ 
+ /* Pause everything ambient while backgrounded / deactivated */
+-:root[data-paused="true"] .welcome-page::before,
+-:root[data-paused="true"] .welcome-page::after,
+-:root[data-paused="true"] .welcome-cta,
+-:root[data-paused="true"] .welcome-cta::before,
+ :root[data-paused="true"] .countdown-orbit-ring {
+   animation-play-state: paused !important;
+ }
+@@ -547,8 +534,6 @@
+ .live-mode-stats span { color: rgb(255 255 255 / 65%); font-size: 0.75rem; }
+ .live-mode-stats strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+ 
+-.live-mode-updated { margin-top: 0.4rem; color: rgb(255 255 255 / 55%); font-size: 0.75rem; text-align: center; }
+-
+ .live-mode-close {
+   position: absolute;
+   z-index: 2;
+@@ -797,32 +782,6 @@
+ }
+ 
+ /* Gold price card: price per chi in its own pill */
+-.gold-unit-row { display: flex; margin-top: 0.55rem; }
+-
+-.gold-unit-chip {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 0.45rem;
+-  border: 1px solid rgb(255 255 255 / 28%);
+-  border-radius: 9999px;
+-  background: linear-gradient(135deg, rgb(255 212 91 / 30%), rgb(255 255 255 / 10%));
+-  padding: 0.28rem 0.75rem 0.28rem 0.32rem;
+-  color: #fff;
+-  font-size: 0.85rem;
+-  font-variant-numeric: tabular-nums;
+-  font-weight: 700;
+-}
+-
+-.gold-unit-chip-icon {
+-  display: grid;
+-  width: 1.4rem;
+-  height: 1.4rem;
+-  place-items: center;
+-  border-radius: 9999px;
+-  background: linear-gradient(145deg, #ffd45b, #f39817);
+-  box-shadow: 0 2px 6px rgb(170 93 4 / 35%);
+-  color: #fff;
+-}
+ 
+ /* Share sheet: icon above the label, so long labels (for example "Copy image") never wrap awkwardly */
+ .gold-share-actions > button {
+@@ -922,3 +881,128 @@
+ :root[data-perf="lite"] .live-mode-last::after,
+ :root[data-motion="off"] .live-mode-last::after { animation: none; opacity: 0; }
+ .live-mode-last:not([data-ready]) { opacity: 0; }
++
++/* ===== Landing market: layout fixes, interaction and performance ===== */
++
++/* Skip rendering work while the section is far off-screen. */
++.landing-market-section { content-visibility: auto; contain-intrinsic-size: auto 52rem; }
++
++/* The orbs are soft gradients already: no blur filter, and their own layer for the drift animation. */
++.landing-market-orb { will-change: transform; }
++
++/* Every looping animation rests while the section is off-screen or the tab is in the background. */
++.landing-market-card[data-active="false"] .landing-market-orb,
++.landing-market-card[data-active="false"] .landing-market-art svg,
++.landing-market-card[data-active="false"] .landing-market-status i,
++.landing-market-card[data-active="false"] .landing-market-chart-title > span i,
++.landing-market-card[data-active="false"] .live-mode-last::after { animation-play-state: paused; }
++
++/* The chart fills its column instead of leaving an empty band under it. */
++.landing-market-chart-panel { display: flex; flex-direction: column; }
++.landing-market-chart-ticker { display: flex; min-height: 0; flex: 1; flex-direction: column; }
++.landing-market-chart-ticker .live-mode-chart { height: auto; min-height: clamp(12rem, 26vw, 17rem); flex: 1; }
++.landing-market-chart-wait { height: auto; min-height: 12rem; flex: 1; }
++
++/* Hover or touch the chart to read the price at that moment. */
++.live-mode-chart[data-interactive="true"] { cursor: crosshair; touch-action: pan-y; }
++
++.live-mode-cursor { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
++.live-mode-cursor[data-active="1"] { opacity: 1; }
++
++.live-mode-cursor-line {
++  position: absolute;
++  top: 0;
++  bottom: 0;
++  width: 1px;
++  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 45%) 18%, rgb(255 255 255 / 45%) 82%, transparent);
++  transform: translateX(-0.5px);
++}
++
++.live-mode-cursor-dot {
++  position: absolute;
++  width: 0.78rem;
++  height: 0.78rem;
++  border: 2px solid #fff;
++  border-radius: 9999px;
++  background: var(--live-accent, #f6c94e);
++  box-shadow: 0 0 14px color-mix(in srgb, var(--live-accent, #f6c94e) 65%, transparent);
++  transform: translate(-50%, -50%);
++}
++
++.live-mode-tooltip {
++  position: absolute;
++  top: 0.4rem;
++  display: grid;
++  min-width: 7.2rem;
++  gap: 0.1rem;
++  border: 1px solid rgb(255 255 255 / 16%);
++  border-radius: 0.85rem;
++  background: rgb(8 15 34 / 90%);
++  padding: 0.4rem 0.7rem;
++  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
++  color: #fff;
++  text-align: center;
++  transform: translateX(-50%);
++}
++
++.live-mode-tooltip[data-below="1"] { top: auto; bottom: 0.4rem; }
++.live-mode-tooltip strong { font-size: 0.88rem; font-variant-numeric: tabular-nums; }
++.live-mode-tooltip small { color: rgb(255 255 255 / 62%); font-size: 0.65rem; font-variant-numeric: tabular-nums; }
++
++/* The price label next to the newest point gives way to the tooltip. */
++.live-mode-chart:has(.live-mode-cursor[data-active="1"]) .live-mode-last-label { opacity: 0; }
++
++/* Footer: last update and a way into the app. */
++.landing-market-footer {
++  position: relative;
++  z-index: 1;
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 0.8rem 1.4rem;
++  margin-top: 1rem;
++  border-top: 1px solid rgb(255 255 255 / 8%);
++  padding: 0.9rem clamp(0.65rem, 1.5vw, 1.15rem) 1.1rem;
++}
++
++.landing-market-footer .landing-market-updated { margin: 0; padding: 0; text-align: left; }
++
++.landing-market-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; }
++.landing-market-cta > p { max-width: 22rem; color: rgb(255 255 255 / 74%); font-size: 0.8rem; font-weight: 600; line-height: 1.5; }
++
++@media (max-width: 640px) {
++  .landing-market-footer { flex-direction: column; align-items: flex-start; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .live-mode-cursor { transition: none; }
++}
++
++/* In fullscreen the card is a fixed grid: keep only the update time in its last row. */
++.landing-market-card:fullscreen .landing-market-footer { margin-top: 0; border-top: 0; padding: 0.4rem 0 0; }
++.landing-market-card:fullscreen .landing-market-cta { display: none; }
++
++/*
++ * The chart drawing is pinned to the chart box. Left in the flow, an SVG without a fixed height sizes
++ * itself from its square viewBox and makes the chart as tall as it is wide.
++ */
++.live-mode-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
++
++/* The hero phone (float, carousel, pulsing dots, orbit chips) rests while it is scrolled out of view. */
++.landing-visual[data-active="false"] .landing-phone,
++.landing-visual[data-active="false"] .landing-phone *,
++.landing-visual[data-active="false"] .landing-orbit-chip { animation-play-state: paused; }
++
++/*
++ * Lite mode (iPhones and weak devices): the small "live" dots stay lit but stop pulsing. Their pulse
++ * animates box-shadow, which repaints on every frame for as long as the page is open.
++ */
++:root[data-perf="lite"] .landing-phone-live i,
++:root[data-perf="lite"] .landing-live i,
++:root[data-perf="lite"] .landing-new-badge,
++:root[data-perf="lite"] .landing-nav-new,
++:root[data-perf="lite"] .landing-market-status i,
++:root[data-perf="lite"] .landing-market-chart-title > span i,
++:root[data-perf="lite"] .gold-live-dot,
++:root[data-perf="lite"] .live-mode-dot { animation: none !important; }
+diff --git a/components/admin/gold-price-automation.tsx b/components/admin/gold-price-automation.tsx
+index 8ee0afc..2a3ba4f 100644
+--- a/components/admin/gold-price-automation.tsx
++++ b/components/admin/gold-price-automation.tsx
+@@ -13,11 +13,12 @@ import {
+   GLOBAL_APP_SETTINGS_QUERY_KEY,
+   updateGlobalAppSettings,
+ } from "@/services/dashboard-api";
++import { getNumberFormat } from "@/lib/number-format";
+ 
+ export function formatPrice(value: string): string {
+   const amount = Number(value);
+   return Number.isFinite(amount)
+-    ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount)
++    ? getNumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount)
+     : value;
+ }
+ 
+diff --git a/components/gold-live-mode.tsx b/components/gold-live-mode.tsx
+index 9b429f6..0c5a231 100644
+--- a/components/gold-live-mode.tsx
++++ b/components/gold-live-mode.tsx
+@@ -1,246 +1,57 @@
+ "use client";
+ 
+-import { ArrowDownRight, ArrowUpRight, Clock3, Radio, Signal, TrendingDown, TrendingUp, X } from "lucide-react";
+-import { useCallback, useEffect, useMemo, useState } from "react";
++import { Radio } from "lucide-react";
++import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+ import { createPortal } from "react-dom";
+-import { AnimatedNumber } from "@/components/animated-number";
+-import { GoldBullionArt } from "@/components/gold-bullion-art";
+-import { GoldIcon } from "@/components/icons/gold-icon";
+-import { LiveTicker } from "@/components/live-ticker";
+-import { formatUsd } from "@/features/gold-trading/gold-format";
+-import { useLiveGoldFeed } from "@/hooks/use-live-gold-feed";
+-import { useWakeLock } from "@/hooks/use-wake-lock";
+-import { formatUtcTimestamp } from "@/lib/date-format";
+-import { setLiveModeActive } from "@/lib/live-mode-state";
++import type { GoldLiveModeProps } from "@/components/gold-live-screen";
+ import { useLanguage } from "@/providers/language-provider";
+ 
+-const MAX_POINTS = 240;
+-const LIVE_RANGES = [
+-  { label: "1m", seconds: 60 },
+-  { label: "2m", seconds: 120 },
+-  { label: "4m", seconds: 240 },
+-] as const;
+-
+-interface Point {
+-  t: number;
+-  p: number;
+-}
+-
+-interface GoldLiveModeProps {
+-  frontendPriceUpdatesEnabled: boolean;
+-  onOpenChange: (open: boolean) => void;
+-  price: number | null;
+-  yesterdayPrice: number | null;
+-  /** Changes on every successful price refresh (React Query `dataUpdatedAt`). */
+-  dataUpdatedAt: number;
+-  updatedOn?: string;
+-}
+-
+-type LiveScreenProps = Omit<GoldLiveModeProps, "onOpenChange"> & { onClose: () => void };
+-
+-function LiveScreen({
+-  frontendPriceUpdatesEnabled,
+-  price: polledPrice,
+-  yesterdayPrice,
+-  dataUpdatedAt: polledAt,
+-  updatedOn,
+-  onClose,
+-}: LiveScreenProps) {
+-  const { t, locale } = useLanguage();
+-  // Prices come straight from the market feed. If it is not reachable, fall back to the server price.
+-  const feed = useLiveGoldFeed(frontendPriceUpdatesEnabled, 250);
+-  const feedLive = feed.status === "live" && feed.price !== null;
+-  const price = feedLive ? feed.price : polledPrice;
+-  const dataUpdatedAt = feedLive ? (feed.updatedAt ?? 0) : polledAt;
+-  const formatPrice = useCallback((value: number) => formatUsd(String(value), locale), [locale]);
+-  const [series, setSeries] = useState<Point[]>([]);
+-  const [now, setNow] = useState(() => Date.now());
+-  const [rangeSeconds, setRangeSeconds] = useState<(typeof LIVE_RANGES)[number]["seconds"]>(120);
+-
+-  // Keep the screen on and tell the page to refresh the price faster while this screen is open.
+-  useWakeLock(true);
+-  useEffect(() => {
+-    setLiveModeActive(!feedLive);
+-  }, [feedLive]);
+-  // Switch the flag off only when this screen closes (not on every re-render).
+-  useEffect(() => () => setLiveModeActive(false), []);
+-  useEffect(() => {
+-    const previousOverflow = document.body.style.overflow;
+-    document.body.style.overflow = "hidden";
+-    const onKeyDown = (event: KeyboardEvent) => {
+-      if (event.key === "Escape") onClose();
+-    };
+-    document.addEventListener("keydown", onKeyDown);
+-    return () => {
+-      document.body.style.overflow = previousOverflow;
+-      document.removeEventListener("keydown", onKeyDown);
+-    };
+-  }, [onClose]);
+-
+-  // A ticking clock: proves the screen is alive, and drives the "x seconds ago" feeling.
+-  useEffect(() => {
+-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+-    return () => window.clearInterval(timer);
+-  }, []);
+-
+-  // One chart point per second (the newest value wins).
+-  useEffect(() => {
+-    if (price === null || !Number.isFinite(price)) return;
+-    setSeries((current) => {
+-      const last = current[current.length - 1];
+-      const at = Date.now();
+-      // Ticks can arrive several times a second: keep one chart point per second (the newest value).
+-      if (last && at - last.t < 1000) return [...current.slice(0, -1), { t: last.t, p: price }];
+-      return [...current, { t: at, p: price }].slice(-MAX_POINTS);
+-    });
+-  }, [price, dataUpdatedAt]);
+-
+-  const visibleSeries = useMemo(
+-    () => series.filter((point) => point.t >= now - rangeSeconds * 1000),
+-    [now, rangeSeconds, series],
+-  );
+-  const stats = useMemo(() => {
+-    if (visibleSeries.length === 0) return null;
+-    const values = visibleSeries.map((point) => point.p);
+-    return { high: Math.max(...values), low: Math.min(...values) };
+-  }, [visibleSeries]);
+-
+-  // Change since yesterday when the API provides it, otherwise since this screen was opened.
+-  const baseline = yesterdayPrice !== null && yesterdayPrice > 0 ? yesterdayPrice : series[0]?.p ?? null;
+-  const change = useMemo(() => {
+-    if (price === null || baseline === null || baseline <= 0) return null;
+-    const diff = Math.round((price - baseline) * 100) / 100;
+-    return {
+-      trend: diff > 0 ? ("up" as const) : diff < 0 ? ("down" as const) : ("flat" as const),
+-      diff,
+-      percent: (diff / baseline) * 100,
+-    };
+-  }, [baseline, price]);
+-
+-  const trend = change?.trend ?? "flat";
+-  const updatedTime = feedLive && feed.updatedAt
+-    ? new Date(feed.updatedAt).toLocaleTimeString(locale)
+-    : updatedOn
+-      ? formatUtcTimestamp(updatedOn, locale)
+-      : "—";
+-
+-  return (
+-    <div aria-label={t("liveModeTitle")} aria-modal="true" className="live-mode" data-trend={trend} role="dialog">
+-      <div aria-hidden="true" className="live-mode-map" />
+-      <div aria-hidden="true" className="live-mode-art">
+-        <GoldBullionArt />
+-      </div>
+-      <div className="live-mode-top">
+-        <div className="live-mode-status">
+-          <span className="live-mode-badge">
+-            <span aria-hidden="true" className="live-mode-dot" />
+-            {t("liveBadge")}
+-          </span>
+-          <Signal aria-hidden="true" className="live-mode-signal" size={18} />
+-          <span className="live-mode-status-source">{feedLive ? t("landingMarketSource") : t("liveSourcePolling")}</span>
+-        </div>
+-        <div className="live-mode-header-actions">
+-          <div className="live-mode-clock">
+-            <Clock3 aria-hidden="true" size={17} />
+-            <span>{new Date(now).toLocaleTimeString(locale)}</span>
+-            <small>{new Date(now).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" })}</small>
+-          </div>
+-          <button aria-label={t("liveClose")} className="live-mode-close" onClick={onClose} type="button">
+-            <X aria-hidden="true" size={22} />
+-          </button>
+-        </div>
+-      </div>
+-
+-      <div className="live-mode-body">
+-        <div className="live-mode-heading">
+-          <GoldIcon aria-hidden="true" size={30} />
+-          <p className="live-mode-label">{t("goldPrice")}</p>
+-        </div>
+-        <LiveTicker
+-          chartLabel={t("priceChart")}
+-          chartWindowMs={rangeSeconds * 1000}
+-          formatPrice={formatPrice}
+-          price={price}
+-          series={visibleSeries}
+-          showLastLabel
+-          waitingText={`${t("liveBadge")}\u2026`}
+-        >
+-          <p className="live-mode-unit">/ {t("damlungUnit")}</p>
+-
+-          {change && (
+-            <div className="live-mode-change">
+-              {change.trend !== "flat" &&
+-                (change.trend === "up" ? <ArrowUpRight aria-hidden="true" size={22} /> : <ArrowDownRight aria-hidden="true" size={22} />)}
+-              <strong>
+-                <AnimatedNumber duration={500} format={(value) => formatUsd(String(Math.abs(value)), locale)} value={change.diff} />{" "}
+-                (
+-                <AnimatedNumber
+-                  duration={500}
+-                  format={(value) => `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${Math.abs(value).toFixed(2)}%`}
+-                  value={Math.round(change.percent * 100) / 100}
+-                />
+-                )
+-              </strong>
+-              <span>{yesterdayPrice !== null && yesterdayPrice > 0 ? t("yesterdayPrice") : t("liveSinceOpened")}</span>
+-            </div>
+-          )}
+-        </LiveTicker>
+-
+-        <div className="live-mode-stats">
+-          <div className="live-mode-stat-high">
+-            <span className="live-mode-stat-icon"><TrendingUp aria-hidden="true" size={19} /></span>
+-            <span>{t("liveHigh")}</span>
+-            <strong>{stats ? <AnimatedNumber duration={500} format={formatPrice} value={stats.high} /> : "—"}</strong>
+-          </div>
+-          <div className="live-mode-stat-low">
+-            <span className="live-mode-stat-icon"><TrendingDown aria-hidden="true" size={19} /></span>
+-            <span>{t("liveLow")}</span>
+-            <strong>{stats ? <AnimatedNumber duration={500} format={formatPrice} value={stats.low} /> : "—"}</strong>
+-          </div>
+-          <div className="live-mode-stat-update">
+-            <span className="live-mode-stat-icon"><Clock3 aria-hidden="true" size={18} /></span>
+-            <span>{t("liveUpdatedAt")}</span>
+-            <strong>{updatedTime}</strong>
+-          </div>
+-        </div>
+-
+-        <div aria-label={t("priceChart")} className="live-mode-ranges" role="group">
+-          {LIVE_RANGES.map((range) => (
+-            <button
+-              aria-pressed={rangeSeconds === range.seconds}
+-              key={range.seconds}
+-              onClick={() => setRangeSeconds(range.seconds)}
+-              type="button"
+-            >
+-              {range.label}
+-            </button>
+-          ))}
+-        </div>
+-      </div>
+-    </div>
+-  );
+-}
++/** The full-screen view (chart, wake lock, feed) is a separate download, fetched only when needed. */
++const loadLiveScreen = () => import("@/components/gold-live-screen");
++const LiveScreen = lazy(loadLiveScreen);
+ 
+ /** Button that opens the full-screen Live mode: a big live price with a live chart. */
+ export function GoldLiveMode(props: GoldLiveModeProps) {
+   const { t } = useLanguage();
++  const { onOpenChange } = props;
+   const [open, setOpen] = useState(false);
+   const openLiveMode = useCallback(() => {
+     setOpen(true);
+-    props.onOpenChange(true);
+-  }, [props.onOpenChange]);
++    onOpenChange(true);
++  }, [onOpenChange]);
+   const closeLiveMode = useCallback(() => {
+     setOpen(false);
+-    props.onOpenChange(false);
+-  }, [props.onOpenChange]);
++    onOpenChange(false);
++  }, [onOpenChange]);
++
++  // Fetch the screen in a quiet moment, so the first tap opens it at once.
++  useEffect(() => {
++    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 2_000));
++    const handle = idle(() => void loadLiveScreen());
++    return () => {
++      if (window.cancelIdleCallback && typeof handle === "number") window.cancelIdleCallback(handle);
++    };
++  }, []);
+ 
+   return (
+     <>
+-      <button className="gold-keep-awake" disabled={props.price === null} onClick={openLiveMode} type="button">
++      <button
++        className="gold-keep-awake"
++        disabled={props.price === null}
++        onClick={openLiveMode}
++        onPointerEnter={() => void loadLiveScreen()}
++        type="button"
++      >
+         <Radio aria-hidden="true" size={16} />
+         <span>{t("liveModeTitle")}</span>
+       </button>
+-      {open && createPortal(<LiveScreen {...props} onClose={closeLiveMode} />, document.body)}
++      {open &&
++        createPortal(
++          <Suspense fallback={null}>
++            <LiveScreen {...props} onClose={closeLiveMode} />
++          </Suspense>,
++          document.body,
++        )}
+     </>
+   );
+ }
+diff --git a/components/gold-live-screen.tsx b/components/gold-live-screen.tsx
+new file mode 100644
+index 0000000..472a72b
+--- /dev/null
++++ b/components/gold-live-screen.tsx
+@@ -0,0 +1,233 @@
++"use client";
++
++import { ArrowDownRight, ArrowUpRight, Clock3, Signal, TrendingDown, TrendingUp, X } from "lucide-react";
++import { useCallback, useEffect, useMemo, useState } from "react";
++import { AnimatedNumber } from "@/components/animated-number";
++import { GoldBullionArt } from "@/components/gold-bullion-art";
++import { GoldIcon } from "@/components/icons/gold-icon";
++import { LiveTicker } from "@/components/live-ticker";
++import { formatUsd } from "@/features/gold-trading/gold-format";
++import { useLiveGoldFeed } from "@/hooks/use-live-gold-feed";
++import { useWakeLock } from "@/hooks/use-wake-lock";
++import { formatUtcTimestamp } from "@/lib/date-format";
++import { setLiveModeActive } from "@/lib/live-mode-state";
++import { useLanguage } from "@/providers/language-provider";
++
++const MAX_POINTS = 240;
++/** The longest range the screen offers; older history is not needed. */
++const MAX_RANGE_SECONDS = 240;
++const LIVE_RANGES = [
++  { label: "1m", seconds: 60 },
++  { label: "2m", seconds: 120 },
++  { label: "4m", seconds: 240 },
++] as const;
++
++interface Point {
++  t: number;
++  p: number;
++}
++
++export interface GoldLiveModeProps {
++  frontendPriceUpdatesEnabled: boolean;
++  onOpenChange: (open: boolean) => void;
++  price: number | null;
++  yesterdayPrice: number | null;
++  /** Changes on every successful price refresh (React Query `dataUpdatedAt`). */
++  dataUpdatedAt: number;
++  updatedOn?: string;
++  /** Recent prices from the backend history list (plus this session), used to start the chart with data. */
++  history?: { t: number; p: number }[];
++}
++
++export type LiveScreenProps = Omit<GoldLiveModeProps, "onOpenChange"> & { onClose: () => void };
++
++export default function LiveScreen({
++  frontendPriceUpdatesEnabled,
++  price: polledPrice,
++  yesterdayPrice,
++  dataUpdatedAt: polledAt,
++  updatedOn,
++  history,
++  onClose,
++}: LiveScreenProps) {
++  const { t, locale } = useLanguage();
++  // Prices come straight from the market feed. If it is not reachable, fall back to the server price.
++  const feed = useLiveGoldFeed(frontendPriceUpdatesEnabled, 250, { syncToBackend: true });
++  const feedLive = feed.status === "live" && feed.price !== null;
++  const price = feedLive ? feed.price : polledPrice;
++  const dataUpdatedAt = feedLive ? (feed.updatedAt ?? 0) : polledAt;
++  const formatPrice = useCallback((value: number) => formatUsd(String(value), locale), [locale]);
++  // The chart starts with what the backend already knows about the last few minutes, not empty.
++  const [openedAt] = useState(() => Date.now());
++  const [series, setSeries] = useState<Point[]>(() =>
++    (history ?? [])
++      .filter((point) => point.t >= openedAt - MAX_RANGE_SECONDS * 1000 && point.t < openedAt)
++      .slice(-MAX_POINTS),
++  );
++  const [now, setNow] = useState(() => Date.now());
++  const [rangeSeconds, setRangeSeconds] = useState<(typeof LIVE_RANGES)[number]["seconds"]>(120);
++
++  // Keep the screen on and tell the page to refresh the price faster while this screen is open.
++  useWakeLock(true);
++  useEffect(() => {
++    setLiveModeActive(!feedLive);
++  }, [feedLive]);
++  // Switch the flag off only when this screen closes (not on every re-render).
++  useEffect(() => () => setLiveModeActive(false), []);
++  useEffect(() => {
++    const previousOverflow = document.body.style.overflow;
++    document.body.style.overflow = "hidden";
++    const onKeyDown = (event: KeyboardEvent) => {
++      if (event.key === "Escape") onClose();
++    };
++    document.addEventListener("keydown", onKeyDown);
++    return () => {
++      document.body.style.overflow = previousOverflow;
++      document.removeEventListener("keydown", onKeyDown);
++    };
++  }, [onClose]);
++
++  // A ticking clock: proves the screen is alive, and drives the "x seconds ago" feeling.
++  useEffect(() => {
++    const timer = window.setInterval(() => setNow(Date.now()), 1000);
++    return () => window.clearInterval(timer);
++  }, []);
++
++  // One chart point per second (the newest value wins).
++  useEffect(() => {
++    if (price === null || !Number.isFinite(price)) return;
++    setSeries((current) => {
++      const last = current[current.length - 1];
++      const at = Date.now();
++      // Ticks can arrive several times a second: keep one chart point per second (the newest value).
++      if (last && at - last.t < 1000) return [...current.slice(0, -1), { t: last.t, p: price }];
++      return [...current, { t: at, p: price }].slice(-MAX_POINTS);
++    });
++  }, [price, dataUpdatedAt]);
++
++  const visibleSeries = useMemo(
++    () => series.filter((point) => point.t >= now - rangeSeconds * 1000),
++    [now, rangeSeconds, series],
++  );
++  const stats = useMemo(() => {
++    if (visibleSeries.length === 0) return null;
++    const values = visibleSeries.map((point) => point.p);
++    return { high: Math.max(...values), low: Math.min(...values) };
++  }, [visibleSeries]);
++
++  // Change since yesterday when the API provides it, otherwise since this screen was opened.
++  const baseline = yesterdayPrice !== null && yesterdayPrice > 0 ? yesterdayPrice : series.find((point) => point.t >= openedAt)?.p ?? null;
++  const change = useMemo(() => {
++    if (price === null || baseline === null || baseline <= 0) return null;
++    const diff = Math.round((price - baseline) * 100) / 100;
++    return {
++      trend: diff > 0 ? ("up" as const) : diff < 0 ? ("down" as const) : ("flat" as const),
++      diff,
++      percent: (diff / baseline) * 100,
++    };
++  }, [baseline, price]);
++
++  const trend = change?.trend ?? "flat";
++  const updatedTime = feedLive && feed.updatedAt
++    ? new Date(feed.updatedAt).toLocaleTimeString(locale)
++    : updatedOn
++      ? formatUtcTimestamp(updatedOn, locale)
++      : "—";
++
++  return (
++    <div aria-label={t("liveModeTitle")} aria-modal="true" className="live-mode" data-trend={trend} role="dialog">
++      <div aria-hidden="true" className="live-mode-map" />
++      <div aria-hidden="true" className="live-mode-art">
++        <GoldBullionArt />
++      </div>
++      <div className="live-mode-top">
++        <div className="live-mode-status">
++          <span className="live-mode-badge">
++            <span aria-hidden="true" className="live-mode-dot" />
++            {t("liveBadge")}
++          </span>
++          <Signal aria-hidden="true" className="live-mode-signal" size={18} />
++          <span className="live-mode-status-source">{feedLive ? t("landingMarketSource") : t("liveSourcePolling")}</span>
++        </div>
++        <div className="live-mode-header-actions">
++          <div className="live-mode-clock">
++            <Clock3 aria-hidden="true" size={17} />
++            <span>{new Date(now).toLocaleTimeString(locale)}</span>
++            <small>{new Date(now).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" })}</small>
++          </div>
++          <button aria-label={t("liveClose")} className="live-mode-close" onClick={onClose} type="button">
++            <X aria-hidden="true" size={22} />
++          </button>
++        </div>
++      </div>
++
++      <div className="live-mode-body">
++        <div className="live-mode-heading">
++          <GoldIcon aria-hidden="true" size={30} />
++          <p className="live-mode-label">{t("goldPrice")}</p>
++        </div>
++        <LiveTicker
++          chartLabel={t("priceChart")}
++          chartWindowMs={rangeSeconds * 1000}
++          formatPrice={formatPrice}
++          price={price}
++          series={visibleSeries}
++          showLastLabel
++          waitingText={`${t("liveBadge")}\u2026`}
++        >
++          <p className="live-mode-unit">/ {t("damlungUnit")}</p>
++
++          {change && (
++            <div className="live-mode-change">
++              {change.trend !== "flat" &&
++                (change.trend === "up" ? <ArrowUpRight aria-hidden="true" size={22} /> : <ArrowDownRight aria-hidden="true" size={22} />)}
++              <strong>
++                <AnimatedNumber duration={500} format={(value) => formatUsd(String(Math.abs(value)), locale)} value={change.diff} />{" "}
++                (
++                <AnimatedNumber
++                  duration={500}
++                  format={(value) => `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${Math.abs(value).toFixed(2)}%`}
++                  value={Math.round(change.percent * 100) / 100}
++                />
++                )
++              </strong>
++              <span>{yesterdayPrice !== null && yesterdayPrice > 0 ? t("yesterdayPrice") : t("liveSinceOpened")}</span>
++            </div>
++          )}
++        </LiveTicker>
++
++        <div className="live-mode-stats">
++          <div className="live-mode-stat-high">
++            <span className="live-mode-stat-icon"><TrendingUp aria-hidden="true" size={19} /></span>
++            <span>{t("liveHigh")}</span>
++            <strong>{stats ? <AnimatedNumber duration={500} format={formatPrice} value={stats.high} /> : "—"}</strong>
++          </div>
++          <div className="live-mode-stat-low">
++            <span className="live-mode-stat-icon"><TrendingDown aria-hidden="true" size={19} /></span>
++            <span>{t("liveLow")}</span>
++            <strong>{stats ? <AnimatedNumber duration={500} format={formatPrice} value={stats.low} /> : "—"}</strong>
++          </div>
++          <div className="live-mode-stat-update">
++            <span className="live-mode-stat-icon"><Clock3 aria-hidden="true" size={18} /></span>
++            <span>{t("liveUpdatedAt")}</span>
++            <strong>{updatedTime}</strong>
++          </div>
++        </div>
++
++        <div aria-label={t("priceChart")} className="live-mode-ranges" role="group">
++          {LIVE_RANGES.map((range) => (
++            <button
++              aria-pressed={rangeSeconds === range.seconds}
++              key={range.seconds}
++              onClick={() => setRangeSeconds(range.seconds)}
++              type="button"
++            >
++              {range.label}
++            </button>
++          ))}
++        </div>
++      </div>
++    </div>
++  );
++}
++
+diff --git a/components/gold-share-button.tsx b/components/gold-share-button.tsx
+index b08d344..d6d39f5 100644
+--- a/components/gold-share-button.tsx
++++ b/components/gold-share-button.tsx
+@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
+ import { ShareImageSheet, type ShareImageJob } from "@/components/share-image-sheet";
+ import { formatShortDate, formatUsd, pricePerUnit, unitLabelKey } from "@/features/gold-trading/gold-format";
+ import { formatUtcTimestamp } from "@/lib/date-format";
+-import { renderGoldShareCard, type GoldShareCardData } from "@/lib/gold-share-card";
++import type { GoldShareCardData } from "@/lib/gold-share-card";
+ import { useLanguage } from "@/providers/language-provider";
+ 
+ interface GoldShareButtonProps {
+@@ -58,7 +58,8 @@ export function GoldShareButton({ price, yesterdayPrice, history, updatedOn }: G
+       shareTitle: data.brand,
+       shareText: `${data.label}: ${data.amount} ${data.unit}`,
+       alt: data.label,
+-      render: () => renderGoldShareCard(data),
++      // The canvas drawing code is only downloaded when someone actually shares.
++      render: async () => (await import("@/lib/gold-share-card")).renderGoldShareCard(data),
+     });
+   }, [history, locale, price, t, updatedOn, yesterdayPrice]);
+ 
+diff --git a/components/gold-summary-menu.tsx b/components/gold-summary-menu.tsx
+index 9760519..861d2f9 100644
+--- a/components/gold-summary-menu.tsx
++++ b/components/gold-summary-menu.tsx
+@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
+ import { ActionMenuSheet, type MenuAction } from "@/components/action-menu-sheet";
+ import { ShareImageSheet, type ShareImageJob } from "@/components/share-image-sheet";
+ import { formatProfit, formatQuantity, formatShortDate, formatUsd } from "@/features/gold-trading/gold-format";
+-import { renderGoldSummaryCard, type GoldSummaryCardData, type Trend } from "@/lib/gold-summary-card";
++import type { GoldSummaryCardData, Trend } from "@/lib/gold-summary-card";
+ import { useLanguage } from "@/providers/language-provider";
+ import type { GoldOverview } from "@/services/gold-trading-api";
+ 
+@@ -92,7 +92,8 @@ export function GoldSummaryMenu({ summary }: { summary: GoldOverview["summary"]
+         { id: "costBasis", label: t("costBasis") },
+         { id: "realized", label: t("realizedPL") },
+       ],
+-      render: (mask) => renderGoldSummaryCard(makeData(mask)),
++      // The canvas drawing code is only downloaded when someone actually shares.
++      render: async (mask) => (await import("@/lib/gold-summary-card")).renderGoldSummaryCard(makeData(mask)),
+     });
+   }, [locale, summary, t]);
+ 
+diff --git a/components/landing/landing-market.tsx b/components/landing/landing-market.tsx
+new file mode 100644
+index 0000000..6081607
+--- /dev/null
++++ b/components/landing/landing-market.tsx
+@@ -0,0 +1,428 @@
++"use client";
++
++import { Activity, ArrowDownRight, ArrowUpRight, Maximize, Minimize, Scale } from "lucide-react";
++import { memo, useCallback, useMemo, useRef, useState } from "react";
++import { AnimatedNumber } from "@/components/animated-number";
++import { GoldBullionArt } from "@/components/gold-bullion-art";
++import { GoldIcon } from "@/components/icons/gold-icon";
++import { TelegramCta } from "@/components/landing/telegram-cta";
++import { LiveTicker, type TickerPoint } from "@/components/live-ticker";
++import { formatUsd } from "@/features/gold-trading/gold-format";
++import { useFullscreen } from "@/hooks/use-fullscreen";
++import { useInView } from "@/hooks/use-in-view";
++import { useListMotion } from "@/hooks/use-list-motion";
++import { useLiveGoldFeed } from "@/hooks/use-live-gold-feed";
++import { useMarketSession } from "@/hooks/use-market-session";
++import { usePageVisible } from "@/hooks/use-page-visible";
++import { formatSigned } from "@/lib/number-format";
++import { useLanguage, type TranslationKey } from "@/providers/language-provider";
++
++type MarketUnit = "damlung" | "chi" | "hun";
++type FeedStatus = "connecting" | "live" | "failed";
++type Direction = "up" | "down" | "flat";
++
++const MARKET_UNITS: { id: MarketUnit; label: TranslationKey; divisor: number }[] = [
++  { id: "damlung", label: "damlungUnit", divisor: 1 },
++  { id: "chi", label: "chiUnit", divisor: 10 },
++  { id: "hun", label: "hunUnit", divisor: 100 },
++];
++
++const CHART_WINDOWS = [
++  { id: "1m", ms: 60_000 },
++  { id: "2m", ms: 120_000 },
++] as const;
++type ChartWindow = (typeof CHART_WINDOWS)[number]["id"];
++
++/** Start loading the feed a little before the section scrolls into view. */
++const FEED_ROOT_MARGIN = "300px 0px";
++const PERCENT_FORMAT = { maximumFractionDigits: 3 } as const;
++
++const directionOf = (value: number): Direction => (value > 0 ? "up" : value < 0 ? "down" : "flat");
++
++function TrendIcon({ direction, size }: { direction: Direction; size: number }) {
++  if (direction === "up") return <ArrowUpRight aria-hidden="true" size={size} />;
++  if (direction === "down") return <ArrowDownRight aria-hidden="true" size={size} />;
++  return null;
++}
++
++interface MarketFormat {
++  price: (value: number) => string;
++  /** Signed money, for example "+$1.20". */
++  change: (value: number) => string;
++}
++
++interface MarketHeroProps {
++  price: number | null;
++  unit: MarketUnit;
++  unitLabel: string;
++  format: MarketFormat;
++  status: FeedStatus;
++  statusText: string;
++  direction: Direction;
++  /** Change since the first price of this visit, in the selected unit. */
++  change: number | null;
++  changePercent: string | null;
++}
++
++const MarketHero = memo(function MarketHero({
++  price,
++  unit,
++  unitLabel,
++  format,
++  status,
++  statusText,
++  direction,
++  change,
++  changePercent,
++}: MarketHeroProps) {
++  const { t } = useLanguage();
++  return (
++    <div className="landing-market-hero">
++      <div className="landing-market-price-panel">
++        <div className="landing-market-brandline">
++          <span className="landing-market-status" data-status={status}>
++            <i />
++            {statusText}
++          </span>
++          <span className="landing-market-source">
++            <Activity aria-hidden="true" size={15} />
++            {t("landingMarketSource")}
++          </span>
++        </div>
++        <div className="landing-market-price-row">
++          {price === null ? (
++            <p className="landing-market-price-placeholder">{t("priceUnavailable")}</p>
++          ) : (
++            <>
++              <AnimatedNumber className="landing-market-price" duration={450} format={format.price} key={unit} value={price} />
++              <span className="landing-market-unit">/ {unitLabel}</span>
++            </>
++          )}
++        </div>
++        <div className="landing-market-change" data-trend={direction}>
++          {direction === "flat" ? <span className="landing-market-change-dash" /> : <TrendIcon direction={direction} size={20} />}
++          <strong>{change === null ? "—" : format.change(change)}</strong>
++          <span>{changePercent ?? "—"}</span>
++        </div>
++      </div>
++      <div className="landing-market-brand">
++        <div className="landing-market-brand-copy">
++          <p className="landing-market-eyebrow">{t("landingMarketTitle")}</p>
++          <p className="landing-market-description">{t("landingMarketDescription")}</p>
++        </div>
++        <div className="landing-market-art">
++          <GoldBullionArt />
++        </div>
++      </div>
++    </div>
++  );
++});
++
++interface MarketChartPanelProps {
++  price: number | null;
++  series: TickerPoint[];
++  status: FeedStatus;
++  statusText: string;
++  unit: MarketUnit;
++  onUnitChange: (unit: MarketUnit) => void;
++  chartWindow: ChartWindow;
++  onWindowChange: (window: ChartWindow) => void;
++  formatPrice: (value: number) => string;
++  formatClock: (time: number) => string;
++  isFullscreen: boolean;
++  fullscreenUnavailable: boolean;
++  onToggleFullscreen: () => void;
++}
++
++const MarketChartPanel = memo(function MarketChartPanel({
++  price,
++  series,
++  status,
++  statusText,
++  unit,
++  onUnitChange,
++  chartWindow,
++  onWindowChange,
++  formatPrice,
++  formatClock,
++  isFullscreen,
++  fullscreenUnavailable,
++  onToggleFullscreen,
++}: MarketChartPanelProps) {
++  const { t } = useLanguage();
++  const selected = MARKET_UNITS.find((item) => item.id === unit) ?? MARKET_UNITS[0];
++  const windowMs = CHART_WINDOWS.find((item) => item.id === chartWindow)?.ms ?? CHART_WINDOWS[1].ms;
++
++  return (
++    <div className="landing-market-chart-panel">
++      <div className="landing-market-chart-toolbar">
++        <div className="landing-market-chart-title">
++          <p>{t("priceChart")}</p>
++          <span data-status={status}>
++            <i />
++            {statusText}
++          </span>
++        </div>
++        <div className="landing-market-chart-controls">
++          <div aria-label={t("priceChart")} className="landing-market-window">
++            {CHART_WINDOWS.map((item) => (
++              <button aria-pressed={chartWindow === item.id} key={item.id} onClick={() => onWindowChange(item.id)} type="button">
++                {item.id}
++              </button>
++            ))}
++          </div>
++          <div aria-label={t("pricePerUnit", { unit: t(selected.label) })} className="landing-market-units">
++            {MARKET_UNITS.map((item) => (
++              <button aria-pressed={unit === item.id} key={item.id} onClick={() => onUnitChange(item.id)} type="button">
++                {t(item.label)}
++              </button>
++            ))}
++          </div>
++          <button
++            aria-label={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
++            aria-pressed={isFullscreen}
++            className="landing-market-fullscreen"
++            onClick={onToggleFullscreen}
++            title={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
++            type="button"
++          >
++            {isFullscreen ? <Minimize aria-hidden="true" size={15} /> : <Maximize aria-hidden="true" size={15} />}
++            <span>{isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}</span>
++          </button>
++          {fullscreenUnavailable && (
++            <span className="landing-market-fullscreen-error" role="status">
++              {t("fullscreenUnavailable")}
++            </span>
++          )}
++        </div>
++      </div>
++      {price === null ? (
++        <div className="landing-market-chart-wait">{statusText}</div>
++      ) : (
++        <div className="landing-market-chart-ticker">
++          <LiveTicker
++            chartLabel={t("priceChart")}
++            chartWindowMs={windowMs}
++            formatPrice={formatPrice}
++            formatTime={formatClock}
++            interactive
++            price={price}
++            series={series}
++            showLastLabel
++            showPrice={false}
++            waitingText={statusText}
++          />
++        </div>
++      )}
++    </div>
++  );
++});
++
++const MarketActivity = memo(function MarketActivity({
++  entries,
++  divisor,
++  statusText,
++  locale,
++}: {
++  entries: TickerPoint[];
++  divisor: number;
++  statusText: string;
++  locale: string;
++}) {
++  const { t } = useLanguage();
++  const listRef = useRef<HTMLOListElement>(null);
++  useListMotion(listRef, entries);
++  return (
++    <aside aria-label={t("landingMarketActivity")} className="landing-market-activity">
++      <h3>
++        <Activity aria-hidden="true" size={17} />
++        {t("landingMarketActivity")}
++      </h3>
++      {entries.length ? (
++        <ol ref={listRef}>
++          {/* Newest first. Rows are keyed by their tick: new rows animate in, the others glide down. */}
++          {entries.map((entry) => (
++            <li data-activity-key={`${entry.t}-${entry.p}`} key={`${entry.t}-${entry.p}`}>
++              <span aria-hidden="true" className="landing-market-activity-dot" />
++              <div>
++                <time dateTime={new Date(entry.t).toISOString()}>
++                  {new Date(entry.t).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
++                </time>
++                <strong>{formatUsd(String(entry.p / divisor), locale)}</strong>
++                <small>{t("landingMarketSource")}</small>
++              </div>
++            </li>
++          ))}
++        </ol>
++      ) : (
++        <p className="landing-market-activity-empty">{statusText}</p>
++      )}
++    </aside>
++  );
++});
++
++const MarketStats = memo(function MarketStats({
++  high,
++  low,
++  unit,
++  direction,
++  change,
++  format,
++}: {
++  high: number | null;
++  low: number | null;
++  unit: MarketUnit;
++  direction: Direction;
++  change: number | null;
++  format: MarketFormat;
++}) {
++  const { t } = useLanguage();
++  return (
++    <div className="landing-market-stats">
++      <div>
++        <span className="landing-market-stat-icon">
++          <Scale aria-hidden="true" size={23} />
++        </span>
++        <span className="landing-market-stat-label">{t("liveHigh")}</span>
++        <strong>{high === null ? "—" : <AnimatedNumber duration={500} format={format.price} key={unit} value={high} />}</strong>
++      </div>
++      <div>
++        <span className="landing-market-stat-icon">
++          <GoldIcon aria-hidden="true" size={23} />
++        </span>
++        <span className="landing-market-stat-label">{t("liveLow")}</span>
++        <strong>{low === null ? "—" : <AnimatedNumber duration={500} format={format.price} key={unit} value={low} />}</strong>
++      </div>
++      <div data-trend={direction}>
++        <span className="landing-market-stat-icon">
++          <Activity aria-hidden="true" size={23} />
++        </span>
++        <span className="landing-market-stat-label">{t("liveSinceOpened")}</span>
++        <strong>
++          {change === null ? (
++            "—"
++          ) : (
++            <>
++              <TrendIcon direction={direction} size={15} />
++              <AnimatedNumber duration={500} format={format.change} value={change} />
++            </>
++          )}
++        </strong>
++      </div>
++    </div>
++  );
++});
++
++/**
++ * The live market section of the landing page.
++ * The feed is a direct WebSocket from the browser (no API call). It connects only while the section
++ * is on, or near, the screen and the tab is in front, so the rest of the page never pays for it.
++ */
++export function LandingMarket() {
++  const { t, locale } = useLanguage();
++  const [sectionRef, nearScreen] = useInView<HTMLElement>(FEED_ROOT_MARGIN);
++  const pageVisible = usePageVisible();
++  const active = nearScreen && pageVisible;
++
++  const feed = useLiveGoldFeed(active);
++  const session = useMarketSession(feed.price, feed.updatedAt);
++  const [unit, setUnit] = useState<MarketUnit>("damlung");
++  const [chartWindow, setChartWindow] = useState<ChartWindow>("2m");
++  const fullscreen = useFullscreen<HTMLDivElement>();
++
++  const selected = MARKET_UNITS.find((item) => item.id === unit) ?? MARKET_UNITS[0];
++  const { divisor } = selected;
++
++  const format = useMemo<MarketFormat>(
++    () => ({
++      price: (value) => formatUsd(String(value), locale),
++      change: (value) => `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${formatUsd(String(Math.abs(value)), locale)}`,
++    }),
++    [locale],
++  );
++  const formatClock = useCallback((time: number) => new Date(time).toLocaleTimeString(locale), [locale]);
++
++  // Everything is stored in USD per damlung and converted to the selected unit only for display.
++  const chartSeries = useMemo(() => session.prices.map((point) => ({ t: point.t, p: point.p / divisor })), [session.prices, divisor]);
++  const activityEntries = useMemo(
++    () => [...session.activity].reverse().map((entry) => ({ t: entry.t, p: entry.p })),
++    [session.activity],
++  );
++
++  const statusText =
++    feed.status === "live" ? t("liveBadge") : feed.status === "failed" ? t("landingMarketReconnecting") : t("landingMarketConnecting");
++  const price = feed.price === null ? null : feed.price / divisor;
++  const sinceStart = feed.price !== null && session.startPrice !== null ? feed.price - session.startPrice : null;
++  const direction = directionOf(sinceStart ?? 0);
++  const change = sinceStart === null ? null : sinceStart / divisor;
++  const changePercent =
++    sinceStart !== null && session.startPrice ? formatSigned((sinceStart / session.startPrice) * 100, locale, PERCENT_FORMAT, "%") : null;
++
++  return (
++    <section aria-labelledby="market-title" className="landing-market-section reveal" id="market" ref={sectionRef}>
++      <h2 className="sr-only" id="market-title">
++        {t("landingMarketTitle")}
++      </h2>
++      <div
++        className="landing-market-card"
++        data-active={active ? "true" : "false"}
++        data-status={feed.status}
++        data-trend={direction}
++        ref={fullscreen.ref}
++      >
++        <div aria-hidden="true" className="landing-market-orb landing-market-orb-a" />
++        <div aria-hidden="true" className="landing-market-orb landing-market-orb-b" />
++
++        <MarketHero
++          change={change}
++          changePercent={changePercent}
++          direction={direction}
++          format={format}
++          price={price}
++          status={feed.status}
++          statusText={statusText}
++          unit={unit}
++          unitLabel={t(selected.label)}
++        />
++
++        <div className="landing-market-dashboard">
++          <MarketChartPanel
++            chartWindow={chartWindow}
++            formatClock={formatClock}
++            formatPrice={format.price}
++            fullscreenUnavailable={fullscreen.unavailable}
++            isFullscreen={fullscreen.isFullscreen}
++            onToggleFullscreen={() => void fullscreen.toggle()}
++            onUnitChange={setUnit}
++            onWindowChange={setChartWindow}
++            price={price}
++            series={chartSeries}
++            status={feed.status}
++            statusText={statusText}
++            unit={unit}
++          />
++          <MarketActivity divisor={divisor} entries={activityEntries} locale={locale} statusText={statusText} />
++        </div>
++
++        <MarketStats
++          change={change}
++          direction={direction}
++          format={format}
++          high={session.high === null ? null : session.high / divisor}
++          low={session.low === null ? null : session.low / divisor}
++          unit={unit}
++        />
++
++        <div className="landing-market-footer">
++          <p className="landing-market-updated">
++            {feed.updatedAt ? t("updated", { date: new Date(feed.updatedAt).toLocaleTimeString(locale) }) : "\u00A0"}
++          </p>
++          <div className="landing-market-cta">
++            <p>{t("landingMarketCta")}</p>
++            <TelegramCta id="landing-market-cta" size="md" />
++          </div>
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/components/landing/landing-page.tsx b/components/landing/landing-page.tsx
+index a96c09e..00676d8 100644
+--- a/components/landing/landing-page.tsx
++++ b/components/landing/landing-page.tsx
+@@ -1,39 +1,31 @@
+ "use client";
+ 
+ import Image from "next/image";
+-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
++import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+ import {
+-  ArrowDownRight,
+   ArrowRight,
+-  ArrowUpRight,
+   Activity,
+   BellRing,
+   Check,
+   ChevronDown,
+   CirclePlay,
+   LayoutGrid,
+-  Maximize,
+-  Minimize,
+   Play,
+-  Scale,
+   Send,
+   Smartphone,
+   Sparkles,
+ } from "lucide-react";
+ import { GoldIcon } from "@/components/icons/gold-icon";
+-import { GoldBullionArt } from "@/components/gold-bullion-art";
+ import { LanguageSwitcher } from "@/components/language-switcher";
+ import { WelcomeBannerDemo } from "@/components/welcome-banner-demo";
+ import { BOT_LINK, StickyTelegramCta, TelegramCta } from "@/components/landing/telegram-cta";
++import { LandingMarket } from "@/components/landing/landing-market";
+ import { useReveal } from "@/components/landing/use-reveal";
+-import { AnimatedNumber } from "@/components/animated-number";
+-import { LiveTicker, type TickerPoint } from "@/components/live-ticker";
+-import { useLiveGoldFeed } from "@/hooks/use-live-gold-feed";
+-import { formatUsd } from "@/features/gold-trading/gold-format";
++import { useInView } from "@/hooks/use-in-view";
+ import { useLanguage, type TranslationKey } from "@/providers/language-provider";
+ import { cn } from "@/lib/utils";
+ 
+-const STICKY_WATCH = ["landing-hero-cta", "landing-final-cta"];
++const STICKY_WATCH = ["landing-hero-cta", "landing-market-cta", "landing-final-cta"];
+ 
+ function scrollToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
+   const target = document.getElementById(id);
+@@ -124,8 +116,11 @@ function PhoneMock() {
+   ];
+   const slides = [...features, { ...features[0], id: "gold-loop" }];
+ 
++  // The phone animates forever, so let it rest while it is scrolled out of view.
++  const [visualRef, visualInView] = useInView<HTMLDivElement>("80px");
++
+   return (
+-    <div aria-hidden={false} className="landing-visual">
++    <div aria-hidden={false} className="landing-visual" data-active={visualInView ? "true" : "false"} ref={visualRef}>
+       <div aria-hidden="true" className="landing-glow" />
+       <div className="landing-phone">
+         <span aria-hidden="true" className="landing-phone-notch" />
+@@ -223,335 +218,6 @@ function Hero() {
+   );
+ }
+ 
+-type MarketUnit = "damlung" | "chi" | "hun";
+-
+-const MARKET_UNITS: { id: MarketUnit; label: TranslationKey; divisor: number }[] = [
+-  { id: "damlung", label: "damlungUnit", divisor: 1 },
+-  { id: "chi", label: "chiUnit", divisor: 10 },
+-  { id: "hun", label: "hunUnit", divisor: 100 },
+-];
+-
+-function LandingMarket() {
+-  const { t, locale } = useLanguage();
+-  const feed = useLiveGoldFeed(true);
+-  const marketCardRef = useRef<HTMLDivElement>(null);
+-  const [unit, setUnit] = useState<MarketUnit>("damlung");
+-  const [windowSize, setWindowSize] = useState<"1m" | "2m">("2m");
+-  const [isFullscreen, setIsFullscreen] = useState(false);
+-  const [fullscreenUnavailable, setFullscreenUnavailable] = useState(false);
+-  const [prices, setPrices] = useState<TickerPoint[]>([]);
+-  const [activity, setActivity] = useState<TickerPoint[]>([]);
+-  const activityListRef = useRef<HTMLOListElement>(null);
+-  const activityPositions = useRef(new Map<string, number>());
+-  const [startPrice, setStartPrice] = useState<number | null>(null);
+-  const [range, setRange] = useState<{ high: number; low: number } | null>(null);
+-  const formatPrice = useCallback((value: number) => formatUsd(String(value), locale), [locale]);
+-
+-  useEffect(() => {
+-    const syncFullscreen = () => {
+-      const active = document.fullscreenElement === marketCardRef.current;
+-      setIsFullscreen(active);
+-      if (active) setFullscreenUnavailable(false);
+-    };
+-    document.addEventListener("fullscreenchange", syncFullscreen);
+-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+-  }, []);
+-
+-  const toggleFullscreen = async () => {
+-    const card = marketCardRef.current;
+-    if (!card) return;
+-    setFullscreenUnavailable(false);
+-    try {
+-      if (document.fullscreenElement === card) {
+-        await document.exitFullscreen();
+-      } else if (!document.fullscreenEnabled || typeof card.requestFullscreen !== "function") {
+-        setFullscreenUnavailable(true);
+-      } else {
+-        await card.requestFullscreen({ navigationUI: "hide" });
+-      }
+-    } catch {
+-      setFullscreenUnavailable(true);
+-    }
+-  };
+-
+-  useEffect(() => {
+-    const price = feed.price;
+-    if (price === null) return;
+-    setPrices((current) => {
+-      const last = current[current.length - 1];
+-      const at = feed.updatedAt ?? Date.now();
+-      if (last && at - last.t < 1_000) {
+-        return [...current.slice(0, -1), { t: last.t, p: price }];
+-      }
+-      return [...current, { t: at, p: price }].slice(-240);
+-    });
+-    setActivity((current) => [...current, { t: feed.updatedAt ?? Date.now(), p: price }].slice(-4));
+-    setStartPrice((current) => current ?? price);
+-    setRange((current) => ({
+-      high: current ? Math.max(current.high, price) : price,
+-      low: current ? Math.min(current.low, price) : price,
+-    }));
+-  }, [feed.price, feed.updatedAt]);
+-
+-  useLayoutEffect(() => {
+-    const list = activityListRef.current;
+-    if (!list) return;
+-
+-    const root = document.documentElement;
+-    const canAnimate = root.dataset.motion !== "off"
+-      && root.dataset.perf !== "lite"
+-      && root.dataset.paused !== "true"
+-      && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+-    const nextPositions = new Map<string, number>();
+-
+-    for (const item of Array.from(list.children)) {
+-      if (!(item instanceof HTMLLIElement)) continue;
+-      const key = item.dataset.activityKey;
+-      if (!key) continue;
+-
+-      const top = item.getBoundingClientRect().top;
+-      nextPositions.set(key, top);
+-      if (!canAnimate) continue;
+-
+-      const previousTop = activityPositions.current.get(key);
+-      const offset = previousTop === undefined ? 0 : previousTop - top;
+-      if (previousTop === undefined) {
+-        item.animate(
+-          [
+-            { opacity: 0, transform: "translate3d(0, -12px, 0) scale(0.985)" },
+-            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+-          ],
+-          { duration: 420, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" },
+-        );
+-      } else if (Math.abs(offset) > 1) {
+-        item.animate(
+-          [
+-            { transform: `translate3d(0, ${offset}px, 0)` },
+-            { transform: "translate3d(0, 0, 0)" },
+-          ],
+-          { duration: 420, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" },
+-        );
+-      }
+-    }
+-
+-    activityPositions.current = nextPositions;
+-  }, [activity]);
+-
+-  const selectedUnit = MARKET_UNITS.find((item) => item.id === unit) ?? MARKET_UNITS[0];
+-  const displayedPrice = feed.price === null ? null : feed.price / selectedUnit.divisor;
+-  const displayedRange = range
+-    ? { high: range.high / selectedUnit.divisor, low: range.low / selectedUnit.divisor }
+-    : null;
+-  const chartSeries = useMemo(
+-    () => {
+-      const cutoff = Date.now() - (windowSize === "1m" ? 60_000 : 120_000);
+-      const visible = prices.filter((point) => point.t >= cutoff);
+-      const points = visible.length ? visible : prices.slice(-1);
+-      return points.map((point) => ({ ...point, p: point.p / selectedUnit.divisor }));
+-    },
+-    [prices, selectedUnit.divisor, windowSize],
+-  );
+-  const statusText = feed.status === "live"
+-    ? t("liveBadge")
+-    : feed.status === "failed"
+-      ? t("landingMarketReconnecting")
+-      : t("landingMarketConnecting");
+-  const trend = feed.price !== null && startPrice !== null ? feed.price - startPrice : 0;
+-  const trendPercent = startPrice ? (trend / startPrice) * 100 : null;
+-  const displayedTrend = trend / selectedUnit.divisor;
+-
+-  return (
+-    <section aria-labelledby="market-title" className="landing-market-section reveal" id="market">
+-      <div
+-        className="landing-market-card"
+-        data-status={feed.status}
+-        data-trend={trend > 0 ? "up" : trend < 0 ? "down" : "flat"}
+-        ref={marketCardRef}
+-      >
+-        <div aria-hidden="true" className="landing-market-orb landing-market-orb-a" />
+-        <div aria-hidden="true" className="landing-market-orb landing-market-orb-b" />
+-        <div className="landing-market-hero">
+-          <div className="landing-market-price-panel">
+-            <div className="landing-market-brandline">
+-              <span className="landing-market-status"><i />{statusText}</span>
+-              <span className="landing-market-source"><Activity aria-hidden="true" size={15} />{t("landingMarketSource")}</span>
+-            </div>
+-            <div aria-live="polite" className="landing-market-price-row">
+-              {displayedPrice === null ? (
+-                <p className="landing-market-price-placeholder">{t("priceUnavailable")}</p>
+-              ) : (
+-                <AnimatedNumber
+-                  className="landing-market-price"
+-                  duration={450}
+-                  key={unit}
+-                  format={formatPrice}
+-                  value={displayedPrice}
+-                />
+-              )}
+-              {displayedPrice !== null && <span className="landing-market-unit">/ {t(selectedUnit.label)}</span>}
+-            </div>
+-            <div className="landing-market-change" data-trend={trend > 0 ? "up" : trend < 0 ? "down" : "flat"}>
+-              {trend > 0 ? <ArrowUpRight aria-hidden="true" size={20} /> : trend < 0 ? <ArrowDownRight aria-hidden="true" size={20} /> : <span className="landing-market-change-dash" />}
+-              <strong>
+-                {displayedPrice === null || startPrice === null
+-                  ? "—"
+-                  : `${trend > 0 ? "+" : trend < 0 ? "−" : ""}${formatUsd(String(Math.abs(displayedTrend)), locale)}`}
+-              </strong>
+-              <span>
+-                {trendPercent === null
+-                  ? "—"
+-                  : `${trendPercent > 0 ? "+" : trendPercent < 0 ? "−" : ""}${new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(Math.abs(trendPercent))}%`}
+-              </span>
+-            </div>
+-          </div>
+-          <div className="landing-market-brand">
+-            <div className="landing-market-brand-copy">
+-              <p className="landing-market-eyebrow">{t("landingMarketTitle")}</p>
+-              <p className="landing-market-description">{t("landingMarketDescription")}</p>
+-            </div>
+-            <div className="landing-market-art">
+-              <GoldBullionArt />
+-            </div>
+-          </div>
+-        </div>
+-
+-        <div className="landing-market-dashboard">
+-          <div className="landing-market-chart-panel">
+-            <div className="landing-market-chart-toolbar">
+-              <div className="landing-market-chart-title">
+-                <p>{t("priceChart")}</p>
+-                <span data-status={feed.status}><i />{statusText}</span>
+-              </div>
+-              <div className="landing-market-chart-controls">
+-                <div aria-label={t("priceChart")} className="landing-market-window">
+-                  {(["1m", "2m"] as const).map((size) => (
+-                    <button
+-                      aria-pressed={windowSize === size}
+-                      key={size}
+-                      onClick={() => setWindowSize(size)}
+-                      type="button"
+-                    >
+-                      {size}
+-                    </button>
+-                  ))}
+-                </div>
+-                <div aria-label={t("pricePerUnit", { unit: t(selectedUnit.label) })} className="landing-market-units">
+-                  {MARKET_UNITS.map((item) => (
+-                    <button
+-                      aria-pressed={unit === item.id}
+-                      key={item.id}
+-                      onClick={() => setUnit(item.id)}
+-                      type="button"
+-                    >
+-                      {t(item.label)}
+-                    </button>
+-                  ))}
+-                </div>
+-                <button
+-                  aria-label={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
+-                  aria-pressed={isFullscreen}
+-                  className="landing-market-fullscreen"
+-                  onClick={() => void toggleFullscreen()}
+-                  title={isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}
+-                  type="button"
+-                >
+-                  {isFullscreen ? <Minimize aria-hidden="true" size={15} /> : <Maximize aria-hidden="true" size={15} />}
+-                  <span>{isFullscreen ? t("exitFullscreen") : t("enterFullscreen")}</span>
+-                </button>
+-                {fullscreenUnavailable && (
+-                  <span className="landing-market-fullscreen-error" role="status">{t("fullscreenUnavailable")}</span>
+-                )}
+-              </div>
+-            </div>
+-            {displayedPrice === null ? (
+-              <div className="landing-market-chart-wait">{statusText}</div>
+-            ) : (
+-              <div className="landing-market-chart-ticker">
+-                <LiveTicker
+-                  chartLabel={t("priceChart")}
+-                  formatPrice={formatPrice}
+-                  price={displayedPrice}
+-                  series={chartSeries}
+-                  showLastLabel
+-                  waitingText={statusText}
+-                >
+-                  <p className="live-mode-unit">/ {t(selectedUnit.label)}</p>
+-                </LiveTicker>
+-              </div>
+-            )}
+-          </div>
+-
+-          <aside aria-label={t("landingMarketActivity")} className="landing-market-activity">
+-            <h3><Activity aria-hidden="true" size={17} />{t("landingMarketActivity")}</h3>
+-            {activity.length ? (
+-              <ol ref={activityListRef}>
+-                {[...activity].reverse().map((entry) => (
+-                  <li data-activity-key={`${entry.t}-${entry.p}`} key={`${entry.t}-${entry.p}`}>
+-                    <span aria-hidden="true" className="landing-market-activity-dot" />
+-                    <div>
+-                      <time dateTime={new Date(entry.t).toISOString()}>
+-                        {new Date(entry.t).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+-                      </time>
+-                      <strong>{formatUsd(String(entry.p / selectedUnit.divisor), locale)}</strong>
+-                      <small>{t("landingMarketSource")}</small>
+-                    </div>
+-                  </li>
+-                ))}
+-              </ol>
+-            ) : (
+-              <p className="landing-market-activity-empty">{statusText}</p>
+-            )}
+-          </aside>
+-        </div>
+-
+-        <div className="landing-market-stats">
+-          <div>
+-            <span className="landing-market-stat-icon"><Scale aria-hidden="true" size={23} /></span>
+-            <span className="landing-market-stat-label">{t("liveHigh")}</span>
+-            <strong>
+-              {displayedRange
+-                ? <AnimatedNumber duration={500} format={formatPrice} key={unit} value={displayedRange.high} />
+-                : "—"}
+-            </strong>
+-          </div>
+-          <div>
+-            <span className="landing-market-stat-icon"><GoldIcon aria-hidden="true" size={23} /></span>
+-            <span className="landing-market-stat-label">{t("liveLow")}</span>
+-            <strong>
+-              {displayedRange
+-                ? <AnimatedNumber duration={500} format={formatPrice} key={unit} value={displayedRange.low} />
+-                : "—"}
+-            </strong>
+-          </div>
+-          <div data-trend={trend > 0 ? "up" : trend < 0 ? "down" : "flat"}>
+-            <span className="landing-market-stat-icon"><Activity aria-hidden="true" size={23} /></span>
+-            <span className="landing-market-stat-label">{t("liveSinceOpened")}</span>
+-            <strong>
+-              {displayedPrice === null || startPrice === null
+-                ? "—"
+-                : (
+-                  <>
+-                    {trend > 0 ? <ArrowUpRight aria-hidden="true" size={15} /> : trend < 0 ? <ArrowDownRight aria-hidden="true" size={15} /> : null}
+-                    <AnimatedNumber
+-                      duration={500}
+-                      format={(value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatUsd(String(Math.abs(value)), locale)}`}
+-                      value={displayedTrend}
+-                    />
+-                  </>
+-                )}
+-            </strong>
+-          </div>
+-        </div>
+-        {feed.updatedAt && (
+-          <p className="landing-market-updated">
+-            {t("updated", { date: new Date(feed.updatedAt).toLocaleTimeString(locale) })}
+-          </p>
+-        )}
+-      </div>
+-    </section>
+-  );
+-}
+-
+ function FeatureCard({
+   tone,
+   icon,
+diff --git a/components/live-ticker.tsx b/components/live-ticker.tsx
+index 92524da..e70ee95 100644
+--- a/components/live-ticker.tsx
++++ b/components/live-ticker.tsx
+@@ -1,6 +1,6 @@
+ "use client";
+ 
+-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
++import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+ 
+ export interface TickerPoint {
+   t: number;
+@@ -27,6 +27,10 @@ interface LiveTickerProps {
+   chartClassName?: string;
+   afterPrice?: ReactNode;
+   footer?: ReactNode;
++  /** Lets the viewer hover or touch the chart to read the price at that moment. */
++  interactive?: boolean;
++  /** Formats the time shown in the hover tooltip. */
++  formatTime?: (time: number) => string;
+   /** Rendered between the big price and the chart (unit label, change chip...). */
+   children?: ReactNode;
+ }
+@@ -50,6 +54,11 @@ const SCALE_NARROW_TAU_MS = 700;
+ 
+ const fmt = (value: number) => (Math.round(value * 100) / 100).toString();
+ 
++/** How long a touch tooltip stays after the finger lifts. */
++const TOUCH_TOOLTIP_MS = 1_400;
++const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
++const defaultFormatTime = (time: number) => new Date(time).toLocaleTimeString();
++
+ /** Curve through the points: quadratic segments that end at the midpoints, so it never overshoots. */
+ function smoothLine(points: { x: number; y: number }[]): string {
+   let d = `M${fmt(points[0].x)} ${fmt(points[0].y)}`;
+@@ -62,6 +71,17 @@ function smoothLine(points: { x: number; y: number }[]): string {
+   return `${d} L${fmt(last.x)} ${fmt(last.y)}`;
+ }
+ 
++/** What the last frame drew, so the hover tooltip can map a pointer position back to a price. */
++interface Geometry {
++  left: number;
++  windowMs: number;
++  yMin: number;
++  span: number;
++  now: number;
++  shown: number;
++  visible: TickerPoint[];
++}
++
+ /**
+  * The big live price and the live chart.
+  * A single animation loop drives both and writes straight to the DOM (no React render per frame), so:
+@@ -85,6 +105,8 @@ export function LiveTicker({
+   chartClassName,
+   afterPrice,
+   footer,
++  interactive = false,
++  formatTime = defaultFormatTime,
+   children,
+ }: LiveTickerProps) {
+   const gradientId = useId();
+@@ -94,6 +116,13 @@ export function LiveTicker({
+   const baselineRef = useRef<SVGLineElement>(null);
+   const dotRef = useRef<HTMLSpanElement>(null);
+   const labelRef = useRef<HTMLSpanElement>(null);
++  const chartRef = useRef<HTMLDivElement>(null);
++  const cursorRef = useRef<HTMLDivElement>(null);
++  const cursorLineRef = useRef<HTMLSpanElement>(null);
++  const cursorDotRef = useRef<HTMLSpanElement>(null);
++  const tooltipRef = useRef<HTMLDivElement>(null);
++  const tipPriceRef = useRef<HTMLElement>(null);
++  const tipTimeRef = useRef<HTMLElement>(null);
+ 
+   const priceTarget = useRef(price);
+   const seriesRef = useRef(series);
+@@ -103,6 +132,11 @@ export function LiveTicker({
+   const dirty = useRef(true);
+   const displayed = useRef<number | null>(price);
+   const shownCents = useRef<number | null>(null);
++  const formatTimeRef = useRef(formatTime);
++  const inView = useRef(true);
++  const geometry = useRef<Geometry | null>(null);
++  const hoverX = useRef<number | null>(null);
++  const touchTimer = useRef<number | undefined>(undefined);
+   const [initialText] = useState(() => (price === null ? "\u2014" : formatPrice(price)));
+ 
+   priceTarget.current = price;
+@@ -110,6 +144,7 @@ export function LiveTicker({
+   formatRef.current = formatPrice;
+   windowTarget.current = chartWindowMs ?? WINDOW_MS;
+   baselineTarget.current = baseline;
++  formatTimeRef.current = formatTime;
+   dirty.current = true;
+ 
+   // Restart the CSS flash (green up / red down) when the price moves, without remounting the node.
+@@ -130,6 +165,77 @@ export function LiveTicker({
+     dirty.current = true;
+   }, [formatPrice]);
+ 
++  /** Places the hover crosshair and tooltip on the point nearest the pointer. */
++  const renderCursor = useCallback(() => {
++    const cursor = cursorRef.current;
++    if (!cursor) return;
++    const geo = geometry.current;
++    const x = hoverX.current;
++    if (!geo || x === null) {
++      cursor.dataset.active = "0";
++      return;
++    }
++    const time = geo.left + (x / 100) * geo.windowMs;
++    let best: TickerPoint = { t: geo.now, p: geo.shown };
++    let bestGap = Math.abs(time - geo.now);
++    for (const point of geo.visible) {
++      const gap = Math.abs(time - point.t);
++      if (gap < bestGap) {
++        best = point;
++        bestGap = gap;
++      }
++    }
++    const px = best.t === geo.now ? HEAD_X : ((best.t - geo.left) / geo.windowMs) * 100;
++    if (px < 0 || px > 100) {
++      cursor.dataset.active = "0";
++      return;
++    }
++    const py = 100 - ((best.p - geo.yMin) / geo.span) * 100;
++    cursor.dataset.active = "1";
++    if (cursorLineRef.current) cursorLineRef.current.style.left = `${px}%`;
++    if (cursorDotRef.current) {
++      cursorDotRef.current.style.left = `${px}%`;
++      cursorDotRef.current.style.top = `${py}%`;
++    }
++    if (tooltipRef.current) {
++      tooltipRef.current.style.left = `${clamp(px, 16, 84)}%`;
++      tooltipRef.current.dataset.below = py < 30 ? "1" : "0";
++    }
++    if (tipPriceRef.current) tipPriceRef.current.textContent = formatRef.current(best.p);
++    if (tipTimeRef.current) tipTimeRef.current.textContent = formatTimeRef.current(best.t);
++  }, []);
++
++  const trackPointer = (event: PointerEvent<HTMLDivElement>) => {
++    const rect = event.currentTarget.getBoundingClientRect();
++    if (!rect.width) return;
++    window.clearTimeout(touchTimer.current);
++    hoverX.current = clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100);
++    renderCursor();
++  };
++  const clearPointer = (event: PointerEvent<HTMLDivElement>) => {
++    window.clearTimeout(touchTimer.current);
++    const release = () => {
++      hoverX.current = null;
++      renderCursor();
++    };
++    // A finger lifting should leave the reading visible for a moment.
++    if (event.pointerType === "touch") touchTimer.current = window.setTimeout(release, TOUCH_TOOLTIP_MS);
++    else release();
++  };
++  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
++
++  // Sleep while the chart is off-screen.
++  useEffect(() => {
++    const element = chartRef.current;
++    if (!element || !("IntersectionObserver" in window)) return undefined;
++    const observer = new IntersectionObserver(([entry]) => {
++      inView.current = entry.isIntersecting;
++      if (entry.isIntersecting) dirty.current = true;
++    });
++    observer.observe(element);
++    return () => observer.disconnect();
++  }, []);
++
+   useEffect(() => {
+     let raf = 0;
+     let lastTs = 0;
+@@ -137,13 +243,13 @@ export function LiveTicker({
+     let yMax: number | null = null;
+     // Lite mode draws fewer frames; motion-off draws only when something changed.
+     const minInterval = () => (document.documentElement.dataset.perf === "lite" ? 33 : 0);
+-    const reduceMotion = () =>
+-      !animate ||
+-      document.documentElement.dataset.motion === "off" ||
+-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++    // The media query is looked up once, not on every frame.
++    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
++    const reduceMotion = () => !animate || document.documentElement.dataset.motion === "off" || reducedMotion.matches;
+ 
+     const frame = (ts: number) => {
+       raf = window.requestAnimationFrame(frame);
++      if (!inView.current) return;
+       const reduce = reduceMotion();
+       if (reduce && !dirty.current) return;
+       if (lastTs && ts - lastTs < minInterval()) return;
+@@ -248,11 +354,14 @@ export function LiveTicker({
+         labelRef.current.style.top = `${head.y}%`;
+       }
+       dot.dataset.ready = "1";
++
++      geometry.current = { left, windowMs, yMin: yMin ?? 0, span, now, shown, visible };
++      if (hoverX.current !== null) renderCursor();
+     };
+ 
+     raf = window.requestAnimationFrame(frame);
+     return () => window.cancelAnimationFrame(raf);
+-  }, [animate]);
++  }, [animate, renderCursor]);
+ 
+   const priceContent = (
+     <>
+@@ -269,7 +378,18 @@ export function LiveTicker({
+     <>
+       {pricePanelClassName ? <div className={pricePanelClassName}>{priceContent}</div> : priceContent}
+       {afterPrice}
+-      <div aria-label={chartLabel} className={`live-mode-chart ${chartClassName ?? ""}`} role={chartLabel ? "img" : undefined}>
++      <div
++        aria-label={chartLabel}
++        className={`live-mode-chart ${chartClassName ?? ""}`}
++        data-interactive={interactive ? "true" : undefined}
++        onPointerCancel={interactive ? clearPointer : undefined}
++        onPointerDown={interactive ? trackPointer : undefined}
++        onPointerLeave={interactive ? clearPointer : undefined}
++        onPointerMove={interactive ? trackPointer : undefined}
++        onPointerUp={interactive ? clearPointer : undefined}
++        ref={chartRef}
++        role={chartLabel ? "img" : undefined}
++      >
+         <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
+           <defs>
+             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+@@ -286,6 +406,16 @@ export function LiveTicker({
+         </svg>
+         <span aria-hidden="true" className="live-mode-last" ref={dotRef} />
+         {showLastLabel && <span aria-hidden="true" className="live-mode-last-label" ref={labelRef} />}
++        {interactive && (
++          <div aria-hidden="true" className="live-mode-cursor" data-active="0" ref={cursorRef}>
++            <span className="live-mode-cursor-line" ref={cursorLineRef} />
++            <span className="live-mode-cursor-dot" ref={cursorDotRef} />
++            <div className="live-mode-tooltip" ref={tooltipRef}>
++              <strong ref={tipPriceRef} />
++              <small ref={tipTimeRef} />
++            </div>
++          </div>
++        )}
+         {series.length < 2 && <p className="live-mode-waiting">{waitingText}</p>}
+       </div>
+       {footer}
+diff --git a/features/gold-trading/gold-format.ts b/features/gold-trading/gold-format.ts
+index 6649b4b..0e9ea26 100644
+--- a/features/gold-trading/gold-format.ts
++++ b/features/gold-trading/gold-format.ts
+@@ -1,3 +1,4 @@
++import { getNumberFormat } from "@/lib/number-format";
+ import type { TranslationKey } from "@/providers/language-provider";
+ import type { GoldUnit } from "@/services/gold-trading-api";
+ 
+@@ -21,12 +22,12 @@ export function formatUsd(value: string | null | undefined, locale: string): str
+   if (value === null || value === undefined) return "—";
+   const amount = Number(value);
+   return Number.isFinite(amount)
+-    ? new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(amount)
++    ? getNumberFormat(locale, { style: "currency", currency: "USD" }).format(amount)
+     : "—";
+ }
+ 
+ export function formatQuantity(value: string | number, locale: string): string {
+-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 8 }).format(Number(value));
++  return getNumberFormat(locale, { maximumFractionDigits: 8 }).format(Number(value));
+ }
+ 
+ export function formatDate(value: string, locale: string): string {
+diff --git a/features/gold-trading/gold-price-performance.tsx b/features/gold-trading/gold-price-performance.tsx
+index ac0b909..2fca481 100644
+--- a/features/gold-trading/gold-price-performance.tsx
++++ b/features/gold-trading/gold-price-performance.tsx
+@@ -11,6 +11,7 @@ import type {
+   GoldUnit,
+ } from "@/services/gold-trading-api";
+ import { pricePerUnit, unitLabelKey, units } from "@/features/gold-trading/gold-format";
++import { formatSigned } from "@/lib/number-format";
+ 
+ const periods: Array<{
+   key: GoldPricePerformancePeriod;
+@@ -44,18 +45,14 @@ function readOpen(): boolean {
+   }
+ }
+ 
++const PERCENT_FORMAT = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
++
+ function formatPercent(value: number, locale: string): string {
+-  const sign = value > 0 ? "+" : value < 0 ? "\u2212" : "";
+-  return `${sign}${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(value))}%`;
++  return formatSigned(value, locale, PERCENT_FORMAT, "%");
+ }
+ 
+ function formatAmount(value: number, locale: string, fractionDigits: number): string {
+-  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+-  const amount = new Intl.NumberFormat(locale, {
+-    minimumFractionDigits: fractionDigits,
+-    maximumFractionDigits: fractionDigits,
+-  }).format(Math.abs(value));
+-  return `${sign}${amount}`;
++  return formatSigned(value, locale, { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits });
+ }
+ 
+ export function GoldPricePerformanceSummary({
+@@ -173,12 +170,7 @@ export function GoldPricePerformanceSummary({
+                 <td className={cn(trendClass(validPercentage))}>
+                   {validPercentage === null
+                     ? "—"
+-                    : `${validPercentage > 0 ? "+" : validPercentage < 0 ? "−" : ""}${
+-                      new Intl.NumberFormat(locale, {
+-                        minimumFractionDigits: 2,
+-                        maximumFractionDigits: 2,
+-                      }).format(Math.abs(validPercentage))
+-                    }%`}
++                    : formatPercent(validPercentage, locale)}
+                 </td>
+               </tr>
+             );
+diff --git a/features/gold-trading/gold-sheets.tsx b/features/gold-trading/gold-sheets.tsx
+index 5e14c4d..06769b1 100644
+--- a/features/gold-trading/gold-sheets.tsx
++++ b/features/gold-trading/gold-sheets.tsx
+@@ -26,6 +26,7 @@ import {
+   unitLabelKey,
+   units,
+ } from "@/features/gold-trading/gold-format";
++import { getNumberFormat } from "@/lib/number-format";
+ 
+ function SheetError({ message }: { message?: string }) {
+   if (!message) return null;
+@@ -468,7 +469,7 @@ function HoldingDetails({
+         </div>
+         {returnPercent !== null && (
+           <p className="text-sm font-semibold">
+-            {returnPercent > 0 ? "+" : ""}{new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%
++            {returnPercent > 0 ? "+" : ""}{getNumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%
+           </p>
+         )}
+       </div>
+diff --git a/features/gold-trading/gold-trading.tsx b/features/gold-trading/gold-trading.tsx
+index 496ec52..149b919 100644
+--- a/features/gold-trading/gold-trading.tsx
++++ b/features/gold-trading/gold-trading.tsx
+@@ -62,6 +62,7 @@ import {
+   PurchaseSheet,
+   SellSheet,
+ } from "@/features/gold-trading/gold-sheets";
++import { getNumberFormat } from "@/lib/number-format";
+ 
+ type SheetKind = "buy" | "edit" | "sell" | "holding" | "alerts";
+ type Tab = "holdings" | "history";
+@@ -93,6 +94,7 @@ export function GoldTrading() {
+   const feed = useLiveGoldFeed(
+     screen === "trading" && frontendPriceUpdatesEnabled && !liveModeVisible,
+     1000,
++    { syncToBackend: true },
+   );
+   const feedLive = frontendPriceUpdatesEnabled && !liveModeVisible
+     && feed.status === "live" && feed.price !== null;
+@@ -407,6 +409,7 @@ export function GoldTrading() {
+         <GoldLiveMode
+           dataUpdatedAt={overviewQuery.dataUpdatedAt}
+           frontendPriceUpdatesEnabled={frontendPriceUpdatesEnabled}
++          history={chartHistory}
+           onOpenChange={handleLiveModeVisibility}
+           price={livePrice}
+           updatedOn={currentPriceUpdatedOn}
+@@ -501,7 +504,7 @@ export function GoldTrading() {
+                       <span className="block text-[11px] tabular-nums text-muted">
+                         {returnPercent === null
+                           ? "—"
+-                          : `${returnPercent > 0 ? "+" : ""}${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%`}
++                          : `${returnPercent > 0 ? "+" : ""}${getNumberFormat(locale, { maximumFractionDigits: 2 }).format(returnPercent)}%`}
+                       </span>
+                     </span>
+                     <ChevronRight aria-hidden="true" className="shrink-0 text-muted" size={16} />
+diff --git a/hooks/use-fullscreen.ts b/hooks/use-fullscreen.ts
+new file mode 100644
+index 0000000..148565c
+--- /dev/null
++++ b/hooks/use-fullscreen.ts
+@@ -0,0 +1,48 @@
++"use client";
++
++import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
++
++interface FullscreenControls<T extends HTMLElement> {
++  /** Attach to the element that should go fullscreen. */
++  ref: RefObject<T | null>;
++  isFullscreen: boolean;
++  /** True after the browser refused (unsupported or blocked). Cleared on the next attempt. */
++  unavailable: boolean;
++  toggle: () => Promise<void>;
++}
++
++/** Fullscreen toggle for one element, kept in sync with the browser (Esc, the exit button...). */
++export function useFullscreen<T extends HTMLElement>(): FullscreenControls<T> {
++  const ref = useRef<T>(null);
++  const [isFullscreen, setIsFullscreen] = useState(false);
++  const [unavailable, setUnavailable] = useState(false);
++
++  useEffect(() => {
++    const sync = () => {
++      const active = document.fullscreenElement !== null && document.fullscreenElement === ref.current;
++      setIsFullscreen(active);
++      if (active) setUnavailable(false);
++    };
++    document.addEventListener("fullscreenchange", sync);
++    return () => document.removeEventListener("fullscreenchange", sync);
++  }, []);
++
++  const toggle = useCallback(async () => {
++    const element = ref.current;
++    if (!element) return;
++    setUnavailable(false);
++    try {
++      if (document.fullscreenElement === element) {
++        await document.exitFullscreen();
++      } else if (!document.fullscreenEnabled || typeof element.requestFullscreen !== "function") {
++        setUnavailable(true);
++      } else {
++        await element.requestFullscreen({ navigationUI: "hide" });
++      }
++    } catch {
++      setUnavailable(true);
++    }
++  }, []);
++
++  return { ref, isFullscreen, unavailable, toggle };
++}
+diff --git a/hooks/use-global-app-settings.ts b/hooks/use-global-app-settings.ts
+index cc096c9..c5d64e2 100644
+--- a/hooks/use-global-app-settings.ts
++++ b/hooks/use-global-app-settings.ts
+@@ -18,6 +18,7 @@ export function useGlobalAppSettings() {
+     },
+     retry: false,
+     staleTime: 60_000,
+-    refetchInterval: 60_000,
++    // Admin switches (like frontend price updates) reach phones within a few minutes.
++    refetchInterval: 3 * 60_000,
+   });
+ }
+diff --git a/hooks/use-in-view.ts b/hooks/use-in-view.ts
+new file mode 100644
+index 0000000..87501d1
+--- /dev/null
++++ b/hooks/use-in-view.ts
+@@ -0,0 +1,27 @@
++"use client";
++
++import { useEffect, useRef, useState, type RefObject } from "react";
++
++/**
++ * True while the element is on screen (or within `rootMargin` of it).
++ * Use it to start work (a connection, an animation) only when someone can actually see the result.
++ * Without IntersectionObserver the element counts as visible.
++ */
++export function useInView<T extends Element>(rootMargin = "0px"): [RefObject<T | null>, boolean] {
++  const ref = useRef<T>(null);
++  const [inView, setInView] = useState(false);
++
++  useEffect(() => {
++    const element = ref.current;
++    if (!element) return undefined;
++    if (!("IntersectionObserver" in window)) {
++      setInView(true);
++      return undefined;
++    }
++    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin });
++    observer.observe(element);
++    return () => observer.disconnect();
++  }, [rootMargin]);
++
++  return [ref, inView];
++}
+diff --git a/hooks/use-list-motion.ts b/hooks/use-list-motion.ts
+new file mode 100644
+index 0000000..b3eeb41
+--- /dev/null
++++ b/hooks/use-list-motion.ts
+@@ -0,0 +1,57 @@
++"use client";
++
++import { useLayoutEffect, useRef, type RefObject } from "react";
++
++const DURATION_MS = 420;
++const EASING = "cubic-bezier(0.2, 0.75, 0.25, 1)";
++
++/**
++ * Animates a list when `items` change: new rows fade and slide in, existing rows glide to their new
++ * position (the "FLIP" technique, using the Web Animations API). Rows need `data-activity-key`.
++ * Does nothing in reduced-motion, motion-off, lite or paused modes.
++ */
++export function useListMotion(listRef: RefObject<HTMLElement | null>, items: unknown): void {
++  const positions = useRef(new Map<string, number>());
++
++  useLayoutEffect(() => {
++    const list = listRef.current;
++    if (!list) return;
++
++    const root = document.documentElement;
++    const canAnimate =
++      root.dataset.motion !== "off" &&
++      root.dataset.perf !== "lite" &&
++      root.dataset.paused !== "true" &&
++      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++    const next = new Map<string, number>();
++
++    // Read every position first, then animate: reading and writing in one pass would force a layout per row.
++    const rows: { item: HTMLElement; key: string; top: number }[] = [];
++    for (const item of Array.from(list.children)) {
++      if (!(item instanceof HTMLElement)) continue;
++      const key = item.dataset.activityKey;
++      if (key) rows.push({ item, key, top: item.getBoundingClientRect().top });
++    }
++
++    for (const { item, key, top } of rows) {
++      next.set(key, top);
++      if (!canAnimate) continue;
++      const previousTop = positions.current.get(key);
++      if (previousTop === undefined) {
++        item.animate(
++          [
++            { opacity: 0, transform: "translate3d(0, -12px, 0) scale(0.985)" },
++            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
++          ],
++          { duration: DURATION_MS, easing: EASING },
++        );
++      } else if (Math.abs(previousTop - top) > 1) {
++        item.animate(
++          [{ transform: `translate3d(0, ${previousTop - top}px, 0)` }, { transform: "translate3d(0, 0, 0)" }],
++          { duration: DURATION_MS, easing: EASING },
++        );
++      }
++    }
++    positions.current = next;
++  }, [items, listRef]);
++}
+diff --git a/hooks/use-live-gold-feed.ts b/hooks/use-live-gold-feed.ts
+index fd2636a..4fcad43 100644
+--- a/hooks/use-live-gold-feed.ts
++++ b/hooks/use-live-gold-feed.ts
+@@ -1,90 +1,84 @@
+ "use client";
+ 
+ import { useEffect, useState } from "react";
+-import { LiveGoldFeed, type FeedState } from "@/lib/live-gold-feed";
++import { usePageVisible } from "@/hooks/use-page-visible";
++import type { FeedState } from "@/lib/live-gold-feed";
++import { acquireLiveFeed, getLiveFeedState, subscribeLiveFeedState } from "@/lib/live-gold-feed-store";
++import { createPriceSync } from "@/lib/live-price-sync";
+ import { updateGoldPriceFromLiveFeed } from "@/services/dashboard-api";
+-import { useGlobalAppSettings } from "@/hooks/use-global-app-settings";
+ 
+-const FRONTEND_PRICE_UPDATE_INTERVAL_MS = 15_000;
+-const FRONTEND_PRICE_UPDATE_KEY = "helper-live-gold-price-update";
+-let lastPriceUpdateRequestAt = 0;
++const DISCONNECTED: FeedState = { status: "connecting", price: null, updatedAt: null };
+ 
+-function isPriceUpdateDue() {
+-  let lastStoredAt = 0;
+-  try {
+-    lastStoredAt = Number(window.localStorage.getItem(FRONTEND_PRICE_UPDATE_KEY)) || 0;
+-  } catch {
+-    // The in-memory throttle still protects this tab when storage is unavailable.
+-  }
+-  return Date.now() - Math.max(lastPriceUpdateRequestAt, lastStoredAt) >= FRONTEND_PRICE_UPDATE_INTERVAL_MS;
+-}
+-
+-function claimPriceUpdateLocally() {
+-  if (!isPriceUpdateDue()) return false;
+-  const now = Date.now();
+-  lastPriceUpdateRequestAt = now;
+-  try {
+-    window.localStorage.setItem(FRONTEND_PRICE_UPDATE_KEY, String(now));
+-  } catch {
+-    // The backend's shared database gate remains authoritative across clients.
+-  }
+-  return true;
+-}
++let priceSync: ReturnType<typeof createPriceSync> | undefined;
+ 
+-async function postClaimedPrice(price: number) {
+-  const result = await updateGoldPriceFromLiveFeed(price);
+-  if (!result.ok) console.error("Could not sync the live gold price to the backend:", result.message);
++/** One sync scheduler for the whole app, created on first use in the browser. */
++function getPriceSync() {
++  priceSync ??= createPriceSync({
++    post: updateGoldPriceFromLiveFeed,
++    storage: typeof window === "undefined" ? null : window.localStorage,
++    locks: typeof navigator === "undefined" ? undefined : navigator.locks,
++  });
++  return priceSync;
+ }
+ 
+-async function syncLivePriceAcrossTabs(price: number) {
+-  if (!isPriceUpdateDue()) return;
+-  if (navigator.locks) {
+-    let claimed = false;
+-    await navigator.locks.request(
+-      "helper-live-gold-price-update",
+-      { ifAvailable: true },
+-      (lock) => {
+-        if (lock) claimed = claimPriceUpdateLocally();
+-      },
+-    );
+-    if (claimed) await postClaimedPrice(price);
+-    return;
+-  }
+-  if (claimPriceUpdateLocally()) await postClaimedPrice(price);
++interface LiveGoldFeedOptions {
++  /**
++   * Also report the live price to the backend (only when the backend allows frontend updates).
++   * Leave off for the public landing page, which must not call the API.
++   */
++  syncToBackend?: boolean;
+ }
+ 
+-/** Live gold price (USD per damlung) straight from the market feed while `enabled` is true. */
+-export function useLiveGoldFeed(enabled: boolean, throttleMs = 250): FeedState {
+-  const [state, setState] = useState<FeedState>({ status: "connecting", price: null, updatedAt: null });
+-  const settings = useGlobalAppSettings();
++/**
++ * Live gold price (USD per damlung) from the shared market feed while `enabled` is true.
++ *
++ * Every screen using this hook shares one WebSocket (see `lib/live-gold-feed-store`). `throttleMs` only
++ * limits how often *this* screen re-renders, so a heavy screen can ask for one update a second while a
++ * chart screen takes four. The feed is released while the tab is in the background.
++ */
++export function useLiveGoldFeed(enabled: boolean, throttleMs = 250, { syncToBackend = false }: LiveGoldFeedOptions = {}): FeedState {
++  const pageVisible = usePageVisible();
++  const active = enabled && pageVisible;
++  const [state, setState] = useState<FeedState>(getLiveFeedState);
+ 
+   useEffect(() => {
+-    if (!enabled) {
+-      setState({ status: "connecting", price: null, updatedAt: null });
+-      return undefined;
+-    }
+-    const feed = new LiveGoldFeed(setState, { throttleMs });
+-    feed.start();
+-    return () => feed.stop();
+-  }, [enabled, throttleMs]);
++    if (!active) return undefined;
++    const release = acquireLiveFeed();
++
++    let lastPushAt = 0;
++    let shownStatus = getLiveFeedState().status;
++    let timer: number | undefined;
++    const push = () => {
++      timer = undefined;
++      lastPushAt = Date.now();
++      const next = getLiveFeedState();
++      shownStatus = next.status;
++      setState(next);
++    };
++    const onChange = (next: FeedState) => {
++      const wait = lastPushAt + throttleMs - Date.now();
++      // A change of connection status is always shown straight away; price ticks are paced.
++      if (next.status !== shownStatus || wait <= 0) {
++        window.clearTimeout(timer);
++        push();
++      } else if (timer === undefined) {
++        timer = window.setTimeout(push, wait);
++      }
++    };
++
++    const unsubscribe = subscribeLiveFeedState(onChange);
++    push(); // the shared connection may already be live: show it immediately
++    return () => {
++      unsubscribe();
++      window.clearTimeout(timer);
++      release();
++    };
++  }, [active, throttleMs]);
+ 
+   useEffect(() => {
+-    if (
+-      state.status !== "live" ||
+-      state.price === null ||
+-      !settings.data?.frontend_gold_price_updates_enabled ||
+-      settings.data.github_gold_price_updates_enabled
+-    ) return;
+-    void syncLivePriceAcrossTabs(state.price).catch((error: unknown) => {
+-      console.error("Could not coordinate a live gold price sync:", error);
+-    });
+-  }, [
+-    settings.data?.frontend_gold_price_updates_enabled,
+-    settings.data?.github_gold_price_updates_enabled,
+-    state.price,
+-    state.status,
+-    state.updatedAt,
+-  ]);
++    if (!syncToBackend || !active || state.status !== "live" || state.price === null) return;
++    void getPriceSync().offer(state.price);
++  }, [syncToBackend, active, state.status, state.price]);
+ 
+-  return state;
++  return enabled ? state : DISCONNECTED;
+ }
+diff --git a/hooks/use-market-session.ts b/hooks/use-market-session.ts
+new file mode 100644
+index 0000000..aa78f9b
+--- /dev/null
++++ b/hooks/use-market-session.ts
+@@ -0,0 +1,58 @@
++"use client";
++
++import { useEffect, useReducer } from "react";
++import type { TickerPoint } from "@/components/live-ticker";
++
++/** Everything the market section remembers about this visit. Prices are USD per damlung. */
++export interface MarketSession {
++  /** About one point per second, newest last (the chart's history). */
++  prices: TickerPoint[];
++  /** The latest distinct prices, newest last (the activity list). */
++  activity: TickerPoint[];
++  /** First price seen: the baseline for "since opened". */
++  startPrice: number | null;
++  high: number | null;
++  low: number | null;
++}
++
++const MAX_PRICES = 240;
++const MAX_ACTIVITY = 4;
++const POINT_GAP_MS = 1_000;
++
++const emptySession: MarketSession = { prices: [], activity: [], startPrice: null, high: null, low: null };
++
++interface Tick {
++  price: number;
++  at: number;
++}
++
++function reduce(session: MarketSession, { price, at }: Tick): MarketSession {
++  const lastPoint = session.prices[session.prices.length - 1];
++  // Ticks can arrive several times a second: keep one chart point per second, the newest value winning.
++  const prices =
++    lastPoint && at - lastPoint.t < POINT_GAP_MS
++      ? [...session.prices.slice(0, -1), { t: lastPoint.t, p: price }]
++      : [...session.prices, { t: at, p: price }].slice(-MAX_PRICES);
++
++  const lastActivity = session.activity[session.activity.length - 1];
++  const activity = lastActivity?.p === price ? session.activity : [...session.activity, { t: at, p: price }].slice(-MAX_ACTIVITY);
++
++  return {
++    prices,
++    activity,
++    startPrice: session.startPrice ?? price,
++    high: session.high === null ? price : Math.max(session.high, price),
++    low: session.low === null ? price : Math.min(session.low, price),
++  };
++}
++
++/** Builds the session (history, activity, high/low, baseline) from a stream of price ticks. */
++export function useMarketSession(price: number | null, updatedAt: number | null): MarketSession {
++  const [session, dispatch] = useReducer(reduce, emptySession);
++
++  useEffect(() => {
++    if (price !== null) dispatch({ price, at: updatedAt ?? Date.now() });
++  }, [price, updatedAt]);
++
++  return session;
++}
+diff --git a/hooks/use-page-visible.ts b/hooks/use-page-visible.ts
+new file mode 100644
+index 0000000..dfc572c
+--- /dev/null
++++ b/hooks/use-page-visible.ts
+@@ -0,0 +1,17 @@
++"use client";
++
++import { useSyncExternalStore } from "react";
++
++function subscribe(onChange: () => void) {
++  document.addEventListener("visibilitychange", onChange);
++  return () => document.removeEventListener("visibilitychange", onChange);
++}
++
++/** False while the browser tab is in the background. */
++export function usePageVisible(): boolean {
++  return useSyncExternalStore(
++    subscribe,
++    () => document.visibilityState !== "hidden",
++    () => true,
++  );
++}
+diff --git a/lib/api-client.ts b/lib/api-client.ts
+index 8f10879..7a70019 100644
+--- a/lib/api-client.ts
++++ b/lib/api-client.ts
+@@ -18,8 +18,29 @@ export type ApiRequestOptions<TBody = unknown> = {
+   query?: Record<string, string | number | boolean | null | undefined>;
+   retry?: boolean;
+   useAuth?: boolean;
++  /** Give up waiting for the server after this long. Default 15 seconds. */
++  timeoutMs?: number;
+ };
+ 
++/**
++ * On a weak mobile connection (or right after iOS wakes the app) a request can hang for a minute or
++ * more. Waiting that long leaves the screen loading; failing fast lets it show an error and retry.
++ */
++const REQUEST_TIMEOUT_MS = 15_000;
++
++/** fetch() that is cancelled if the server does not answer in time. */
++async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
++  const controller = new AbortController();
++  const timer = setTimeout(() => controller.abort(), timeoutMs);
++  try {
++    return await fetch(input, { ...init, signal: controller.signal });
++  } finally {
++    clearTimeout(timer);
++  }
++}
++
++const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
++
+ type TokenResponse = {
+   access_token?: unknown;
+ };
+@@ -49,14 +70,25 @@ export function clearTokens(): void {
+   window.localStorage.removeItem(REFRESH_KEY);
+ }
+ 
+-async function refreshAccessToken(): Promise<string | null> {
++let refreshInFlight: Promise<string | null> | null = null;
++
++/** Several requests can discover an expired token at once: they all share one refresh call. */
++function refreshAccessToken(): Promise<string | null> {
++  refreshInFlight ??= requestNewAccessToken().finally(() => {
++    refreshInFlight = null;
++  });
++  return refreshInFlight;
++}
++
++async function requestNewAccessToken(): Promise<string | null> {
+   const { refresh } = getStoredTokens();
+   if (!refresh) return null;
+ 
+-  const response = await fetch(`${API_BASE_URL}/api/refresh`, {
+-    method: "POST",
+-    headers: { Authorization: `Bearer ${refresh}` },
+-  });
++  const response = await fetchWithTimeout(
++    `${API_BASE_URL}/api/refresh`,
++    { method: "POST", headers: { Authorization: `Bearer ${refresh}` } },
++    REQUEST_TIMEOUT_MS,
++  );
+   if (!response.ok) return null;
+ 
+   const result: unknown = await response.json().catch(() => null);
+@@ -74,7 +106,7 @@ async function refreshAccessToken(): Promise<string | null> {
+  */
+ export async function apiRequest<T = unknown, TBody = unknown>(
+   path: string,
+-  { method = "GET", body, query, retry = true, useAuth = true }: ApiRequestOptions<TBody> = {},
++  { method = "GET", body, query, retry = true, useAuth = true, timeoutMs = REQUEST_TIMEOUT_MS }: ApiRequestOptions<TBody> = {},
+ ): Promise<ApiResult<T>> {
+   const url = new URL(`${API_BASE_URL}${path}`);
+   if (query) {
+@@ -88,16 +120,20 @@ export async function apiRequest<T = unknown, TBody = unknown>(
+   const { access } = useAuth ? getStoredTokens() : { access: null };
+   let response: Response;
+   try {
+-    response = await fetch(url.toString(), {
+-      method,
+-      headers: {
+-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+-        ...(access ? { Authorization: `Bearer ${access}` } : {}),
++    response = await fetchWithTimeout(
++      url.toString(),
++      {
++        method,
++        headers: {
++          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
++          ...(access ? { Authorization: `Bearer ${access}` } : {}),
++        },
++        body: body !== undefined ? JSON.stringify(body) : undefined,
+       },
+-      body: body !== undefined ? JSON.stringify(body) : undefined,
+-    });
+-  } catch {
+-    return { ok: false, status: 0, data: null, message: "Network error" };
++      timeoutMs,
++    );
++  } catch (error) {
++    return { ok: false, status: 0, data: null, message: isAbort(error) ? "Request timed out" : "Network error" };
+   }
+ 
+   if (response.status === 401 && retry && useAuth) {
+@@ -118,6 +154,7 @@ export async function apiRequest<T = unknown, TBody = unknown>(
+       query,
+       retry: false,
+       useAuth,
++      timeoutMs,
+     });
+     clearTokens();
+     return {
+diff --git a/lib/live-gold-feed-store.ts b/lib/live-gold-feed-store.ts
+new file mode 100644
+index 0000000..35c5a13
+--- /dev/null
++++ b/lib/live-gold-feed-store.ts
+@@ -0,0 +1,104 @@
++/**
++ * One shared live price connection for the whole app.
++ *
++ * The landing page, the Gold page and Live mode all want the same feed. Giving each its own
++ * WebSocket would triple the battery, radio and CPU cost on a phone and make the third party's
++ * server see several connections from one visitor. Instead every screen "acquires" this single
++ * connection and gives it back when it is done:
++ *
++ *  - the first screen to acquire it opens the WebSocket,
++ *  - later screens just share it,
++ *  - when the last screen leaves, the socket stays open for a short grace period, so moving between
++ *    screens (Gold page to Live mode and back) never closes and reopens it,
++ *  - after the grace period with nobody using it, the socket closes.
++ */
++import { LiveGoldFeed, type FeedState } from "@/lib/live-gold-feed";
++
++export type LiveFeedListener = (state: FeedState) => void;
++
++export interface LiveFeedStoreConfig {
++  /** How often the shared feed reports a new price. Screens can slow this down for themselves. */
++  throttleMs: number;
++  /** How long the socket stays open after the last screen leaves. */
++  graceMs: number;
++  createFeed: (onChange: (state: FeedState) => void, throttleMs: number) => Pick<LiveGoldFeed, "start" | "stop">;
++}
++
++const defaultConfig: LiveFeedStoreConfig = {
++  throttleMs: 250,
++  graceMs: 4_000,
++  createFeed: (onChange, throttleMs) => new LiveGoldFeed(onChange, { throttleMs }),
++};
++
++const idleState: FeedState = { status: "connecting", price: null, updatedAt: null };
++
++let config = defaultConfig;
++let state: FeedState = idleState;
++let feed: Pick<LiveGoldFeed, "start" | "stop"> | null = null;
++let subscribers = 0;
++let closeTimer: ReturnType<typeof setTimeout> | undefined;
++const listeners = new Set<LiveFeedListener>();
++
++/** A new connection starts without a price. Keep showing the last known one while it reconnects. */
++function publish(incoming: FeedState) {
++  state =
++    incoming.price === null && state.price !== null
++      ? { ...incoming, price: state.price, updatedAt: state.updatedAt }
++      : incoming;
++  listeners.forEach((listener) => listener(state));
++}
++
++function closeFeed() {
++  closeTimer = undefined;
++  if (subscribers > 0 || !feed) return;
++  feed.stop();
++  feed = null;
++  // The last price stays, but it is no longer being updated.
++  if (state.status === "live") publish({ ...state, status: "connecting" });
++}
++
++/** Joins the shared connection (opening it if needed). Call the returned function to leave. */
++export function acquireLiveFeed(): () => void {
++  subscribers += 1;
++  clearTimeout(closeTimer);
++  closeTimer = undefined;
++  if (!feed) {
++    feed = config.createFeed(publish, config.throttleMs);
++    feed.start();
++  }
++
++  let released = false;
++  return () => {
++    if (released) return;
++    released = true;
++    subscribers -= 1;
++    if (subscribers === 0) closeTimer = setTimeout(closeFeed, config.graceMs);
++  };
++}
++
++export function getLiveFeedState(): FeedState {
++  return state;
++}
++
++export function subscribeLiveFeedState(listener: LiveFeedListener): () => void {
++  listeners.add(listener);
++  return () => {
++    listeners.delete(listener);
++  };
++}
++
++/** For tests: swap the socket factory and timings, or restore the defaults. */
++export function configureLiveFeedStore(overrides?: Partial<LiveFeedStoreConfig>) {
++  clearTimeout(closeTimer);
++  feed?.stop();
++  feed = null;
++  subscribers = 0;
++  state = idleState;
++  listeners.clear();
++  config = { ...defaultConfig, ...overrides };
++}
++
++/** For tests and diagnostics. */
++export function getLiveFeedStats() {
++  return { subscribers, open: feed !== null };
++}
+diff --git a/lib/live-price-sync.ts b/lib/live-price-sync.ts
+new file mode 100644
+index 0000000..9791724
+--- /dev/null
++++ b/lib/live-price-sync.ts
+@@ -0,0 +1,102 @@
++/**
++ * Sends the live price to the backend, politely.
++ *
++ * Every phone that has the app open could do this, so it must stay cheap for the phone, the network
++ * and the server:
++ *  - at most one request per interval, shared by every tab of the same browser (Web Locks + storage),
++ *  - the first request is spread over the interval, so devices that opened at the same moment do not
++ *    all call together,
++ *  - when the server answers "not updated" (it already has a fresh price) or the call fails, the next
++ *    attempt waits twice as long (up to a ceiling); after a successful update it returns to normal,
++ *  - the lock is held for the whole request, so two tabs can never post at once.
++ */
++export interface PostResult {
++  ok: boolean;
++  data?: { updated?: boolean } | null;
++}
++
++export interface PriceSyncOptions {
++  post: (price: number) => Promise<PostResult>;
++  baseMs?: number;
++  maxMs?: number;
++  /** Random extra wait added to every interval, so devices drift apart. */
++  jitterMs?: number;
++  /** Delay before the very first attempt is allowed, as a fraction of `baseMs`. */
++  initialSpread?: boolean;
++  now?: () => number;
++  random?: () => number;
++  storage?: Pick<Storage, "getItem" | "setItem"> | null;
++  locks?: LockManager | undefined;
++}
++
++const STORAGE_KEY = "helper-live-gold-price-next-update";
++const LOCK_NAME = "helper-live-gold-price-update";
++
++export function createPriceSync({
++  post,
++  baseMs = 15_000,
++  maxMs = 120_000,
++  jitterMs = 3_000,
++  initialSpread = true,
++  now = Date.now,
++  random = Math.random,
++  storage = null,
++  locks,
++}: PriceSyncOptions) {
++  let intervalMs = baseMs;
++  let nextAt = initialSpread ? now() + random() * baseMs : 0;
++  let inFlight = false;
++
++  const storedNextAt = () => {
++    try {
++      return Number(storage?.getItem(STORAGE_KEY)) || 0;
++    } catch {
++      return 0;
++    }
++  };
++  const storeNextAt = (value: number) => {
++    nextAt = value;
++    try {
++      storage?.setItem(STORAGE_KEY, String(value));
++    } catch {
++      // The in-memory schedule still protects this tab.
++    }
++  };
++
++  async function attempt(price: number) {
++    // Another tab may have posted, or asked everyone to wait, since this tab last looked.
++    if (now() < Math.max(nextAt, storedNextAt())) return;
++    inFlight = true;
++    // Claim the slot first, so a second tab that checks while the request is running stays out.
++    storeNextAt(now() + intervalMs);
++    let updated = false;
++    try {
++      const result = await post(price);
++      updated = result.ok && result.data?.updated !== false;
++    } catch {
++      updated = false;
++    }
++    intervalMs = updated ? baseMs : Math.min(intervalMs * 2, maxMs);
++    storeNextAt(now() + intervalMs + random() * jitterMs);
++    inFlight = false;
++  }
++
++  return {
++    /** Offers the newest price. Posts it only if this device is due and no other tab is posting. */
++    async offer(price: number): Promise<void> {
++      if (inFlight || !Number.isFinite(price) || price <= 0) return;
++      if (now() < Math.max(nextAt, storedNextAt())) return;
++      if (locks) {
++        await locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
++          if (lock) await attempt(price);
++        });
++        return;
++      }
++      await attempt(price);
++    },
++    /** For tests. */
++    get intervalMs() {
++      return intervalMs;
++    },
++  };
++}
+diff --git a/lib/number-format.ts b/lib/number-format.ts
+new file mode 100644
+index 0000000..334475e
+--- /dev/null
++++ b/lib/number-format.ts
+@@ -0,0 +1,22 @@
++/**
++ * Cached Intl.NumberFormat instances.
++ * Creating a formatter is slow compared with using one, and animated numbers format on every frame,
++ * so each distinct (locale, options) pair is created once and reused.
++ */
++const cache = new Map<string, Intl.NumberFormat>();
++
++export function getNumberFormat(locale: string, options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
++  const key = `${locale}|${options.style ?? ""}|${options.currency ?? ""}|${options.minimumFractionDigits ?? ""}|${options.maximumFractionDigits ?? ""}`;
++  let format = cache.get(key);
++  if (!format) {
++    format = new Intl.NumberFormat(locale, options);
++    cache.set(key, format);
++  }
++  return format;
++}
++
++/** A number with an explicit sign and a real minus sign: "+1.25%", "−0.40%", "0.00%". */
++export function formatSigned(value: number, locale: string, options: Intl.NumberFormatOptions = {}, suffix = ""): string {
++  const sign = value > 0 ? "+" : value < 0 ? "\u2212" : "";
++  return `${sign}${getNumberFormat(locale, options).format(Math.abs(value))}${suffix}`;
++}
+diff --git a/providers/language-provider.tsx b/providers/language-provider.tsx
+index 15701db..5fddb0f 100644
+--- a/providers/language-provider.tsx
++++ b/providers/language-provider.tsx
+@@ -62,6 +62,7 @@ const translations = {
+     landingMarketConnecting: "កំពុងភ្ជាប់ទីផ្សារ…",
+     landingMarketReconnecting: "កំពុងភ្ជាប់ឡើងវិញ…",
+     landingMarketSource: "តម្លៃផ្ទាល់ពី National Gold",
++    landingMarketCta: "តាមដានផលប័ត្រមាសផ្ទាល់ខ្លួនរបស់អ្នកក្នុង Telegram",
+     enterFullscreen: "ពេញអេក្រង់",
+     exitFullscreen: "ចាកចេញពីពេញអេក្រង់",
+     fullscreenUnavailable: "កម្មវិធីរុករកនេះមិនអនុញ្ញាតឱ្យបើកពេញអេក្រង់ទេ។",
+@@ -423,6 +424,7 @@ const translations = {
+     landingMarketConnecting: "Connecting to market…",
+     landingMarketReconnecting: "Reconnecting to market…",
+     landingMarketSource: "Live price from National Gold",
++    landingMarketCta: "Track your own gold portfolio in Telegram",
+     enterFullscreen: "Full screen",
+     exitFullscreen: "Exit full screen",
+     fullscreenUnavailable: "Full screen is unavailable in this browser.",
+@@ -784,6 +786,7 @@ const translations = {
+     landingMarketConnecting: "正在连接市场…",
+     landingMarketReconnecting: "正在重新连接…",
+     landingMarketSource: "来自 National Gold 的实时金价",
++    landingMarketCta: "在 Telegram 中追踪你自己的黄金投资组合",
+     enterFullscreen: "全屏显示",
+     exitFullscreen: "退出全屏",
+     fullscreenUnavailable: "此浏览器不支持全屏显示。",
+diff --git a/providers/query-provider.tsx b/providers/query-provider.tsx
+index 9034a7b..0d4f91c 100644
+--- a/providers/query-provider.tsx
++++ b/providers/query-provider.tsx
+@@ -9,6 +9,9 @@ export function QueryProvider({ children }: { children: ReactNode }) {
+       defaultOptions: {
+         queries: {
+           retry: 1,
++          // Data fetched in the last 30 seconds is fresh enough: coming back to a screen, or back to the
++          // app from another one, does not refetch it. A query can still set its own staleTime.
++          staleTime: 30_000,
+         },
+       },
+     }),
+diff --git a/providers/theme-boot.ts b/providers/theme-boot.ts
+index d811436..6d00b25 100644
+--- a/providers/theme-boot.ts
++++ b/providers/theme-boot.ts
+@@ -4,7 +4,10 @@ import { ACCENTS, ANIMATION_SPEED, DEFAULT_APPEARANCE, STORAGE_KEY, TEXT_SCALE }
+  * Runs in <head> before first paint so the saved theme, accent and layout are applied immediately.
+  * Without it the page paints in the default dark theme and then flips once React loads,
+  * which looked like wrong colours when the user had chosen light or a custom accent.
+- * Mirrors the logic in ThemeProvider (kept deliberately small and dependency free).
++ * Mirrors the logic in ThemeProvider (kept deliberately small and dependency free). The performance
++ * mode ("lite" on iPhones and weak devices) must be decided here too, or the first paint, and
++ * everything until React has loaded, would run with full blur and animations. The device test below
++ * mirrors isLowEndDevice() in theme-config.ts: keep the two in sync.
+  */
+ export const themeBootScript = `(function(){try{
+ var K=${JSON.stringify(STORAGE_KEY)},A=${JSON.stringify(ACCENTS)},T=${JSON.stringify(TEXT_SCALE)},S=${JSON.stringify(ANIMATION_SPEED)},D=${JSON.stringify(DEFAULT_APPEARANCE)};
+@@ -24,6 +27,9 @@ set("theme",th);set("accent",ac);set("surface",g("surface"));set("corners",g("co
+ set("animationStyle",g("animationStyle"));set("layout",g("layout"));set("width",g("contentWidth"));set("density",g("density"));
+ set("textSize",g("textSize"));set("motion",g("motion")===false?"off":"on");set("haptics",g("haptics")===false?"off":"on");
+ set("bgDim",g("backgroundIntensity")<100?"true":"false");
++var ua=navigator.userAgent,mt=navigator.maxTouchPoints||0,cores=navigator.hardwareConcurrency,mem=navigator.deviceMemory;
++var low=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(typeof mem==="number"&&mem<=2)||(typeof cores==="number"&&cores>0&&(cores<=2||(mt>0&&cores<=4)));
++var pf=g("performance");set("perf",pf==="lite"||(pf==="auto"&&low)?"lite":"full");
+ r.style.setProperty("--accent",col);r.style.setProperty("--accent-rgb",((v>>16)&255)+" "+((v>>8)&255)+" "+(v&255));
+ r.style.setProperty("--glass-blur",Math.min(g("blur")*0.32,12)+"px");r.style.setProperty("--speed",String(S[g("animationSpeed")]||1));
+ r.style.setProperty("--bg-opacity",String(g("backgroundIntensity")/100));r.style.fontSize=T[g("textSize")]||"16px";
