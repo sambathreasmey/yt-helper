@@ -1,0 +1,80 @@
+diff --git a/app/performance.css b/app/performance.css
+index 28c33b7..5b16546 100644
+--- a/app/performance.css
++++ b/app/performance.css
+@@ -1006,3 +1006,7 @@
+ :root[data-perf="lite"] .landing-market-chart-title > span i,
+ :root[data-perf="lite"] .gold-live-dot,
+ :root[data-perf="lite"] .live-mode-dot { animation: none !important; }
++
++/* Performance glance: a period without data yet keeps its tile, muted. */
++.gold-performance-chip[data-empty="true"] { opacity: 0.7; }
++.gold-performance-chip[data-empty="true"] strong { color: var(--mut); font-weight: 600; }
+diff --git a/features/gold-trading/gold-price-performance.tsx b/features/gold-trading/gold-price-performance.tsx
+index 2fca481..30e2c60 100644
+--- a/features/gold-trading/gold-price-performance.tsx
++++ b/features/gold-trading/gold-price-performance.tsx
+@@ -102,18 +102,23 @@ export function GoldPricePerformanceSummary({
+           </span>
+           {!open && (
+             <span className="gold-performance-glance">
+-              {compactKeys
+-                .filter((key) => availablePeriods.some((period) => period.key === key))
+-                .map((key) => {
+-                  const period = periods.find((item) => item.key === key)!;
+-                  const value = Number(performance[key].percentage);
+-                  return (
+-                    <span className="gold-performance-chip" key={key}>
+-                      <small>{t(period.label)}</small>
+-                      <strong className={trendClass(value)}>{formatPercent(value, locale)}</strong>
+-                    </span>
+-                  );
+-                })}
++              {/* Always the same three tiles. A period the server has no number for yet shows a dash. */}
++              {compactKeys.map((key) => {
++                const period = periods.find((item) => item.key === key)!;
++                const available = availablePeriods.some((item) => item.key === key);
++                const value = available ? Number(performance[key].percentage) : null;
++                return (
++                  <span
++                    className="gold-performance-chip"
++                    data-empty={available ? undefined : "true"}
++                    key={key}
++                    title={available ? undefined : t("performanceNotEnoughData")}
++                  >
++                    <small>{t(period.label)}</small>
++                    <strong className={trendClass(value)}>{value === null ? "\u2014" : formatPercent(value, locale)}</strong>
++                  </span>
++                );
++              })}
+             </span>
+           )}
+           <ChevronDown aria-hidden="true" className="gold-performance-chevron" size={18} />
+diff --git a/providers/language-provider.tsx b/providers/language-provider.tsx
+index 5fddb0f..930f0f5 100644
+--- a/providers/language-provider.tsx
++++ b/providers/language-provider.tsx
+@@ -142,6 +142,7 @@ const translations = {
+     performanceYesterday: "ម្សិលមិញ",
+     performance7Days: "៧ ថ្ងៃ",
+     performance30Days: "៣០ ថ្ងៃ",
++    performanceNotEnoughData: "មិនទាន់មានប្រវត្តិតម្លៃគ្រប់គ្រាន់",
+     performance6Months: "៦ ខែ",
+     performance1Year: "១ ឆ្នាំ",
+     performance5Years: "៥ ឆ្នាំ",
+@@ -504,6 +505,7 @@ const translations = {
+     performanceYesterday: "Yesterday",
+     performance7Days: "7 Days",
+     performance30Days: "30 Days",
++    performanceNotEnoughData: "Not enough price history yet",
+     performance6Months: "6 Months",
+     performance1Year: "1 Year",
+     performance5Years: "5 Years",
+@@ -866,6 +868,7 @@ const translations = {
+     performanceYesterday: "昨天",
+     performance7Days: "7 天",
+     performance30Days: "30 天",
++    performanceNotEnoughData: "价格历史数据尚不足",
+     performance6Months: "6 个月",
+     performance1Year: "1 年",
+     performance5Years: "5 年",
