@@ -102,18 +102,23 @@ export function GoldPricePerformanceSummary({
           </span>
           {!open && (
             <span className="gold-performance-glance">
-              {compactKeys
-                .filter((key) => availablePeriods.some((period) => period.key === key))
-                .map((key) => {
-                  const period = periods.find((item) => item.key === key)!;
-                  const value = Number(performance[key].percentage);
-                  return (
-                    <span className="gold-performance-chip" key={key}>
-                      <small>{t(period.label)}</small>
-                      <strong className={trendClass(value)}>{formatPercent(value, locale)}</strong>
-                    </span>
-                  );
-                })}
+              {/* Always the same three tiles. A period the server has no number for yet shows a dash. */}
+              {compactKeys.map((key) => {
+                const period = periods.find((item) => item.key === key)!;
+                const available = availablePeriods.some((item) => item.key === key);
+                const value = available ? Number(performance[key].percentage) : null;
+                return (
+                  <span
+                    className="gold-performance-chip"
+                    data-empty={available ? undefined : "true"}
+                    key={key}
+                    title={available ? undefined : t("performanceNotEnoughData")}
+                  >
+                    <small>{t(period.label)}</small>
+                    <strong className={trendClass(value)}>{value === null ? "\u2014" : formatPercent(value, locale)}</strong>
+                  </span>
+                );
+              })}
             </span>
           )}
           <ChevronDown aria-hidden="true" className="gold-performance-chevron" size={18} />

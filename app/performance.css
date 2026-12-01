@@ -1006,3 +1006,7 @@
 :root[data-perf="lite"] .landing-market-chart-title > span i,
 :root[data-perf="lite"] .gold-live-dot,
 :root[data-perf="lite"] .live-mode-dot { animation: none !important; }
+
+/* Performance glance: a period without data yet keeps its tile, muted. */
+.gold-performance-chip[data-empty="true"] { opacity: 0.7; }
+.gold-performance-chip[data-empty="true"] strong { color: var(--mut); font-weight: 600; }
