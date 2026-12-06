@@ -82,8 +82,10 @@ function GlobalSettingsForm({ onSaved }: { onSaved: (message: string) => void })
   const update = (patch: Partial<GlobalAppSettingsData>) => setSettings((current) => ({ ...current, ...patch }));
 
   function sendBroadcast(kind: TelegramBroadcastKind) {
-    const label = kind === "maintenance" ? "maintenance notice" : "app-wide announcement";
-    if (window.confirm(`Send the saved ${label} to all active Telegram users now? This cannot be undone.`)) {
+    const label = kind === "maintenance"
+      ? "saved maintenance notice"
+      : kind === "platinum_update" ? "Platinum feature update" : "saved app-wide announcement";
+    if (window.confirm(`Send the ${label} to all active Telegram users now? This cannot be undone.`)) {
       broadcastMutation.mutate(kind);
     }
   }
@@ -163,6 +165,23 @@ function GlobalSettingsForm({ onSaved }: { onSaved: (message: string) => void })
             <Send aria-hidden="true" size={15} />
             {broadcastMutation.isPending && broadcastMutation.variables === "announcement" ? "Sending…" : "Send announcement on Telegram"}
           </Button>
+          <div className="space-y-2 border-t border-line pt-3">
+            <p className="text-xs text-muted">
+              Send the Platinum live-price and trade-notification update to active users in their preferred language.
+            </p>
+            <Button
+              className="w-full"
+              disabled={!draftIsSaved || broadcastMutation.isPending || settingsQuery.isPending || settingsQuery.isError}
+              onClick={() => sendBroadcast("platinum_update")}
+              type="button"
+              variant="outline"
+            >
+              <Send aria-hidden="true" size={15} />
+              {broadcastMutation.isPending && broadcastMutation.variables === "platinum_update"
+                ? "Sending…"
+                : "Send Platinum update on Telegram"}
+            </Button>
+          </div>
         </div>
       )}
 

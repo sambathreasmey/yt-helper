@@ -130,7 +130,7 @@ export type GlobalAppSettings = {
   frontend_gold_price_updates_enabled: boolean;
 };
 
-export type TelegramBroadcastKind = "maintenance" | "announcement";
+export type TelegramBroadcastKind = "maintenance" | "announcement" | "platinum_update";
 
 export type TelegramBroadcastResult = {
   total: number;
