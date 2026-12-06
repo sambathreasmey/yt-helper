@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ChartNoAxesCombined, ChevronRight, Plus } from "lucide-react";
+import { Bell, ChartNoAxesCombined, ChevronRight, Coins, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AppHeader } from "@/components/app-header";
@@ -48,6 +48,8 @@ import {
 } from "@/features/gold-trading/gold-format";
 import { GoldSummary } from "@/features/gold-trading/gold-summary";
 import { GoldPricePerformanceSummary } from "@/features/gold-trading/gold-price-performance";
+import { SilverTrading } from "@/features/gold-trading/silver-trading";
+import { PlatinumTrading } from "@/features/gold-trading/platinum-trading";
 import { revalueGoldOverview } from "@/features/gold-trading/gold-valuation";
 import { GoldNewsBar, GoldNewsScreen } from "@/features/gold-trading/gold-news-section";
 import {
@@ -81,6 +83,7 @@ export function GoldTrading() {
   const [order, setOrder] = useState("desc");
   const [tab, setTab] = useState<Tab>("holdings");
   const [screen, setScreen] = useState<GoldScreen>("trading");
+  const [selectedMetal, setSelectedMetal] = useState<"gold" | "silver" | "platinum">("gold");
   const [liveModeVisible, setLiveModeVisible] = useState(false);
   // `sheet` keeps its last value after closing so the sheet can finish its exit animation with the same content.
   const [sheet, setSheet] = useState<{ kind: SheetKind; id: number | null }>({ kind: "buy", id: null });
@@ -319,9 +322,25 @@ export function GoldTrading() {
     );
   }
 
+  if (selectedMetal === "silver") {
+    return <SilverTrading onBack={() => setSelectedMetal("gold")} />;
+  }
+  if (selectedMetal === "platinum") {
+    return <PlatinumTrading onBack={() => setSelectedMetal("gold")} />;
+  }
+
   return (
     <main className="gold-dashboard mx-auto w-full max-w-[520px] space-y-4">
       <AppHeader avatar={headerAvatar} title={t("goldTrading")} subtitle={t("goldSubtitle")} brandIcon={ChartNoAxesCombined} brandVariant="gold" />
+      <div aria-label={t("silverChooseMetal")} className="silver-metal-tabs" role="group">
+        <button aria-pressed="true" type="button">{t("goldTrading")}</button>
+        <button aria-pressed="false" onClick={() => setSelectedMetal("silver")} type="button">
+          <Coins aria-hidden="true" size={16} />{t("silverTrading")}
+        </button>
+        <button aria-pressed="false" onClick={() => setSelectedMetal("platinum")} type="button">
+          <Coins aria-hidden="true" size={16} />{t("platinumTrading")}
+        </button>
+      </div>
       <GoldNewsBar
         data={goldNewsQuery.data}
         error={goldNewsQuery.error}

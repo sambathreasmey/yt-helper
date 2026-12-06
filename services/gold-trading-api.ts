@@ -1,6 +1,8 @@
 import { API_BASE_URL } from "@/lib/api-config";
 
 export type GoldUnit = "damlung" | "chi" | "hun";
+export type SilverUnit = "troy_ounce" | "gram" | "kilogram";
+export type PlatinumUnit = "troy_ounce" | "gram" | "kilogram";
 export type GoldDirection = "ABOVE" | "BELOW";
 
 export type GoldPrice = {
@@ -79,6 +81,85 @@ export type GoldOverview = {
   transactions: GoldTransaction[];
 };
 
+export type SilverPrice = {
+  price_per_troy_ounce: string;
+  source: string;
+  updated_on: string;
+};
+
+export type SilverHolding = {
+  id: number;
+  unit: SilverUnit;
+  quantity: string;
+  remaining_quantity: string;
+  quantity_grams: string;
+  remaining_grams: string;
+  unit_price: string;
+  total_cost: string;
+  cost_basis: string;
+  market_value: string | null;
+  realized_profit_loss: string;
+  unrealized_profit_loss: string | null;
+  profit_loss: string | null;
+  can_edit: boolean;
+  note: string;
+  created_on: string;
+};
+
+export type SilverTransaction = {
+  id: string;
+  record_id: number;
+  type: "BUY" | "SELL";
+  unit: SilverUnit;
+  quantity: string;
+  unit_price: string;
+  total: string;
+  profit_loss: string | null;
+  note: string;
+  created_on: string;
+};
+
+export type SilverOverview = {
+  current_price: SilverPrice | null;
+  summary: {
+    quantity_grams: string;
+    cost_basis: string;
+    market_value: string | null;
+    realized_profit_loss: string;
+    unrealized_profit_loss: string | null;
+    total_profit_loss: string | null;
+    total_purchase_cost: string;
+  };
+  holdings: SilverHolding[];
+  transactions: SilverTransaction[];
+};
+
+export type SilverPriceAlert = {
+  id: number;
+  target_price_per_troy_ounce: string;
+  direction: GoldDirection;
+  created_on: string;
+  triggered_on: string | null;
+};
+
+export type SilverTradeInput = {
+  unit: SilverUnit;
+  quantity: string;
+  unit_price: string;
+  note: string;
+};
+
+export type PlatinumPrice = SilverPrice;
+export type PlatinumHolding = Omit<SilverHolding, "unit"> & { unit: PlatinumUnit };
+export type PlatinumTransaction = Omit<SilverTransaction, "unit"> & { unit: PlatinumUnit };
+export type PlatinumOverview = Omit<SilverOverview, "current_price" | "holdings" | "transactions"> & {
+  current_price: PlatinumPrice | null;
+  holdings: PlatinumHolding[];
+  transactions: PlatinumTransaction[];
+};
+export type PlatinumPriceAlert = SilverPriceAlert;
+export type PlatinumTradeInput = Omit<SilverTradeInput, "unit"> & { unit: PlatinumUnit };
+
 export type GoldPriceAlert = {
   id: number;
   target_price_per_damlung: string;
@@ -123,12 +204,13 @@ async function request<T>(
   initData: string,
   path: string,
   options: { method?: string; body?: unknown } = {},
+  basePath = "/api/gold",
 ): Promise<T> {
   if (!initData) throw new Error("Telegram session is not ready");
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/api/gold${path}`, {
+    response = await fetch(`${API_BASE_URL}${basePath}${path}`, {
       method: options.method || "GET",
       headers: {
         "X-Telegram-Init-Data": initData,
@@ -165,6 +247,95 @@ export const getGoldOverview = (
   order = "desc",
 ): Promise<GoldOverview> =>
   request(initData, `/overview?sort_by=${sortBy}&order=${order}`);
+
+export const getSilverOverview = (
+  initData: string,
+  sortBy = "profit_loss",
+  order = "desc",
+): Promise<SilverOverview> =>
+  request(initData, `/overview?sort_by=${sortBy}&order=${order}`, {}, "/api/silver");
+
+export const getSilverAlerts = (initData: string): Promise<SilverPriceAlert[]> =>
+  request(initData, "/alerts", {}, "/api/silver");
+
+export const createSilverPurchase = (
+  initData: string,
+  input: SilverTradeInput,
+): Promise<{ id: number; telegram_alert_sent: boolean }> =>
+  request(initData, "/purchases", { method: "POST", body: input }, "/api/silver");
+
+export const updateSilverPurchase = (
+  initData: string,
+  id: number,
+  input: SilverTradeInput,
+): Promise<{ id: number }> =>
+  request(initData, `/purchases/${id}`, { method: "PUT", body: input }, "/api/silver");
+
+export const deleteSilverPurchase = (
+  initData: string,
+  id: number,
+): Promise<{ id: number }> =>
+  request(initData, `/purchases/${id}`, { method: "DELETE" }, "/api/silver");
+
+export const createSilverSale = (
+  initData: string,
+  input: SilverTradeInput,
+): Promise<{ id: number; realized_profit_loss: string; telegram_alert_sent: boolean }> =>
+  request(initData, "/sales", { method: "POST", body: input }, "/api/silver");
+
+export const createSilverPriceAlert = (
+  initData: string,
+  targetPricePerTroyOunce: string,
+  direction: GoldDirection,
+): Promise<{ id: number }> =>
+  request(initData, "/alerts", {
+    method: "POST",
+    body: { target_price_per_troy_ounce: targetPricePerTroyOunce, direction },
+  }, "/api/silver");
+
+export const deleteSilverPriceAlert = (
+  initData: string,
+  id: number,
+): Promise<{ id: number }> =>
+  request(initData, `/alerts/${id}`, { method: "DELETE" }, "/api/silver");
+
+export const getPlatinumOverview = (
+  initData: string,
+  sortBy = "profit_loss",
+  order = "desc",
+): Promise<PlatinumOverview> =>
+  request(initData, `/overview?sort_by=${sortBy}&order=${order}`, {}, "/api/platinum");
+
+export const getPlatinumAlerts = (initData: string): Promise<PlatinumPriceAlert[]> =>
+  request(initData, "/alerts", {}, "/api/platinum");
+
+export const createPlatinumPurchase = (
+  initData: string,
+  input: PlatinumTradeInput,
+): Promise<{ id: number; telegram_alert_sent: boolean }> =>
+  request(initData, "/purchases", { method: "POST", body: input }, "/api/platinum");
+
+export const deletePlatinumPurchase = (initData: string, id: number): Promise<{ id: number }> =>
+  request(initData, `/purchases/${id}`, { method: "DELETE" }, "/api/platinum");
+
+export const createPlatinumSale = (
+  initData: string,
+  input: PlatinumTradeInput,
+): Promise<{ id: number; realized_profit_loss: string; telegram_alert_sent: boolean }> =>
+  request(initData, "/sales", { method: "POST", body: input }, "/api/platinum");
+
+export const createPlatinumPriceAlert = (
+  initData: string,
+  targetPricePerTroyOunce: string,
+  direction: GoldDirection,
+): Promise<{ id: number }> =>
+  request(initData, "/alerts", {
+    method: "POST",
+    body: { target_price_per_troy_ounce: targetPricePerTroyOunce, direction },
+  }, "/api/platinum");
+
+export const deletePlatinumPriceAlert = (initData: string, id: number): Promise<{ id: number }> =>
+  request(initData, `/alerts/${id}`, { method: "DELETE" }, "/api/platinum");
 
 export const getGoldPriceHistory = (initData: string): Promise<GoldPriceHistoryPoint[]> =>
   request(initData, "/price/history");

@@ -197,6 +197,26 @@ export const updateGoldPriceFromLiveFeed = (
     useAuth: false,
   });
 
+export const updateSilverPriceFromLiveFeed = (
+  pricePerTroyOunce: number,
+): Promise<ApiResult<{ updated: boolean; reason?: string }>> =>
+  apiRequest("/api/silver/price/frontend", {
+    method: "POST",
+    body: { price_per_troy_ounce: pricePerTroyOunce },
+    retry: false,
+    useAuth: false,
+  });
+
+export const updatePlatinumPriceFromLiveFeed = (
+  pricePerTroyOunce: number,
+): Promise<ApiResult<{ updated: boolean; reason?: string }>> =>
+  apiRequest("/api/platinum/price/frontend", {
+    method: "POST",
+    body: { price_per_troy_ounce: pricePerTroyOunce },
+    retry: false,
+    useAuth: false,
+  });
+
 export const sendGlobalTelegramNotification = (
   kind: TelegramBroadcastKind,
 ): Promise<ApiResult<TelegramBroadcastResult>> =>

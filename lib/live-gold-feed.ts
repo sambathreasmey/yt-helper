@@ -2,8 +2,8 @@
  * Direct live gold price feed from the livepriceofgold.com Socket.IO WebSocket.
  * It speaks the same minimal Engine.IO v4 / Socket.IO protocol as the GitHub Action script:
  *   server "0{...}" (open)  ->  client "40" (join)  ->  server "2" (ping)  ->  client "3" (pong)
- *   server '42["update",{"XAUUSD": ...}]' = a price tick (USD per troy ounce)
- * and converts each tick to USD per damlung (ounce price x 1.2, like the backend does).
+ *   server '42["update",{"XAUUSD": ..., "XAGUSD": ..., "XPTUSD": ...}]' = a price tick
+ * Gold is converted to USD per damlung (ounce price x 1.2); silver and platinum stay per troy ounce.
  */
 
 export const LIVE_FEED_URL = "wss://www.livepriceofgold.com/sio/p7012/socket.io/?EIO=4&transport=websocket";
@@ -15,16 +15,35 @@ export interface FeedState {
   status: FeedStatus;
   /** USD per damlung from the latest tick, or null before the first tick. */
   price: number | null;
+  /** USD per troy ounce from the latest XAGUSD tick, or null if the provider omits it. */
+  silverOuncePrice: number | null;
+  /** Time (ms since epoch) of the latest XAGUSD value, independent of gold-only ticks. */
+  silverUpdatedAt: number | null;
+  /** USD per troy ounce from the latest XPTUSD tick, or null if the provider omits it. */
+  platinumOuncePrice: number | null;
+  /** Time (ms since epoch) of the latest XPTUSD value, independent of other metal ticks. */
+  platinumUpdatedAt: number | null;
+  /** Status of the independent platinum WSS connection. */
+  platinumStatus: FeedStatus;
   /** Time (ms since epoch) of the latest tick. */
   updatedAt: number | null;
 }
 
-export type FeedPacket = { kind: "open" } | { kind: "ping" } | { kind: "price"; damlung: number } | { kind: "other" };
+export type FeedPacket =
+  | { kind: "open" }
+  | { kind: "ping" }
+  | { kind: "price"; damlung: number | null; silverOunce: number | null; platinumOunce: number | null }
+  | { kind: "other" };
 
 export function ouncePriceToDamlung(ounce: unknown): number | null {
   const value = typeof ounce === "number" ? ounce : typeof ounce === "string" ? Number(ounce) : Number.NaN;
   if (!Number.isFinite(value) || value <= 0) return null;
   return Math.round(value * TROY_OUNCE_TO_DAMLUNG * 1e6) / 1e6;
+}
+
+export function validOuncePrice(ounce: unknown): number | null {
+  const value = typeof ounce === "number" ? ounce : typeof ounce === "string" ? Number(ounce) : Number.NaN;
+  return Number.isFinite(value) && value > 0 ? value : null;
 }
 
 /** Reads one text frame from the socket. Anything that is not a usable price update is "other". */
@@ -51,8 +70,13 @@ export function parseFeedPacket(raw: string): FeedPacket {
   }
   if (!payload || typeof payload !== "object") return { kind: "other" };
 
-  const damlung = ouncePriceToDamlung((payload as Record<string, unknown>).XAUUSD);
-  return damlung === null ? { kind: "other" } : { kind: "price", damlung };
+  const prices = payload as Record<string, unknown>;
+  const damlung = ouncePriceToDamlung(prices.XAUUSD);
+  const silverOunce = validOuncePrice(prices.XAGUSD);
+  const platinumOunce = validOuncePrice(prices.XPTUSD);
+  return damlung === null && silverOunce === null && platinumOunce === null
+    ? { kind: "other" }
+    : { kind: "price", damlung, silverOunce, platinumOunce };
 }
 
 export interface LiveGoldFeedOptions {
@@ -70,7 +94,16 @@ export interface LiveGoldFeedOptions {
 }
 
 export class LiveGoldFeed {
-  private state: FeedState = { status: "connecting", price: null, updatedAt: null };
+  private state: FeedState = {
+    status: "connecting",
+    price: null,
+    silverOuncePrice: null,
+    silverUpdatedAt: null,
+    platinumOuncePrice: null,
+    platinumUpdatedAt: null,
+    platinumStatus: "connecting",
+    updatedAt: null,
+  };
   private socket: WebSocket | null = null;
   private running = false;
   private attempt = 0;
@@ -171,7 +204,17 @@ export class LiveGoldFeed {
         clearTimeout(this.connectTimer);
         this.attempt = 0;
         const firstTick = this.state.status !== "live";
-        this.state = { status: "live", price: packet.damlung, updatedAt: Date.now() };
+        const now = Date.now();
+        this.state = {
+          status: "live",
+          price: packet.damlung ?? this.state.price,
+          silverOuncePrice: packet.silverOunce ?? this.state.silverOuncePrice,
+          silverUpdatedAt: packet.silverOunce === null ? this.state.silverUpdatedAt : now,
+          platinumOuncePrice: packet.platinumOunce ?? this.state.platinumOuncePrice,
+          platinumUpdatedAt: packet.platinumOunce === null ? this.state.platinumUpdatedAt : now,
+          platinumStatus: packet.platinumOunce === null ? this.state.platinumStatus : "live",
+          updatedAt: now,
+        };
         this.emit(firstTick);
       }
     };

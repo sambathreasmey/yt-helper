@@ -797,6 +797,146 @@
 /* Gold page: portfolio first */
 .gold-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 
+/* Silver trading */
+.silver-metal-tabs,
+.silver-unit-switch,
+.silver-trade-tabs,
+.silver-list-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0.25rem;
+}
+
+.silver-metal-tabs button,
+.silver-unit-switch button,
+.silver-trade-tabs button,
+.silver-list-tabs button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 2rem;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.35rem 0.7rem;
+  color: var(--mut);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.silver-metal-tabs button[aria-pressed="true"],
+.silver-unit-switch button[aria-pressed="true"],
+.silver-trade-tabs button[aria-pressed="true"],
+.silver-list-tabs button[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.silver-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  padding: 0.1rem 0;
+  color: var(--mut);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.silver-price-card,
+.silver-summary-card,
+.silver-trade-card,
+.silver-list-card,
+.silver-alert-card { padding: 1rem; }
+
+.silver-price-card {
+  overflow: hidden;
+  border-color: rgb(148 163 184 / 25%);
+  background:
+    radial-gradient(ellipse at 92% 4%, rgb(226 232 240 / 16%), transparent 50%),
+    linear-gradient(145deg, #26354a, #111b2b 72%);
+  color: #f8fafc;
+}
+
+.silver-price-heading { display: flex; align-items: center; gap: 0.7rem; }
+.silver-metal-mark { display: grid; width: 2.8rem; height: 2.8rem; flex: 0 0 auto; place-items: center; border: 1px solid rgb(226 232 240 / 35%); border-radius: 0.9rem; background: linear-gradient(145deg, #e2e8f0, #8290a4 58%, #526174); color: #263247; box-shadow: 0 7px 20px rgb(0 0 0 / 22%); }
+.silver-price-heading > div { display: grid; gap: 0.2rem; }
+.silver-price-heading strong { color: #f8fafc; font-size: 0.95rem; }
+.silver-price-heading span:not(.silver-metal-mark) { display: inline-flex; align-items: center; gap: 0.35rem; color: rgb(241 245 249 / 65%); font-size: 0.67rem; }
+.silver-price-heading span i { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #f59e0b; }
+.silver-price-heading span[data-live="true"] i { background: #4ade80; box-shadow: 0 0 0 3px rgb(74 222 128 / 15%); }
+.silver-unit-switch { margin: 0.9rem 0 0.65rem; border-color: rgb(255 255 255 / 13%); background: rgb(255 255 255 / 6%); }
+.silver-unit-switch button { min-height: 1.8rem; color: rgb(255 255 255 / 62%); font-size: 0.68rem; }
+.silver-unit-switch button[aria-pressed="true"] { background: linear-gradient(135deg, #f8fafc, #94a3b8); color: #162235; }
+.silver-live-price { color: #f1f5f9; font-size: clamp(2.4rem, 11vw, 3.5rem); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.055em; text-shadow: 0 4px 24px rgb(226 232 240 / 14%); }
+.silver-live-unit { margin-top: 0.1rem; color: rgb(241 245 249 / 68%); font-size: 0.82rem; }
+.silver-dashboard .live-mode-chart { min-height: 7rem; height: 8rem; margin-top: 0.35rem; color: #cbd5e1; }
+.silver-dashboard .live-mode-line { stroke-width: 2.5; filter: drop-shadow(0 0 5px rgb(203 213 225 / 40%)); }
+.silver-dashboard .live-mode-grid { stroke: rgb(226 232 240 / 16%); }
+.silver-feed-notice { margin-top: 0.35rem; color: rgb(241 245 249 / 66%); font-size: 0.7rem; }
+
+.silver-summary-card h2,
+.silver-alert-card h2 { display: flex; align-items: center; gap: 0.45rem; color: var(--tx); font-size: 0.9rem; font-weight: 750; }
+.silver-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.7rem; }
+.silver-summary-grid > div { display: grid; min-width: 0; gap: 0.25rem; border: 1px solid var(--line); border-radius: 0.8rem; background: var(--surface); padding: 0.65rem 0.7rem; }
+.silver-summary-grid span { overflow: hidden; color: var(--mut); font-size: 0.65rem; text-overflow: ellipsis; white-space: nowrap; }
+.silver-summary-grid strong { display: flex; align-items: center; gap: 0.2rem; overflow: hidden; color: var(--tx); font-size: 0.83rem; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.silver-summary-grid [data-trend="up"] strong { color: var(--pl-up); }
+.silver-summary-grid [data-trend="down"] strong { color: var(--pl-down); }
+
+.silver-trade-tabs { margin-bottom: 0.8rem; }
+.silver-trade-form,
+.silver-alert-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+.silver-trade-form label,
+.silver-alert-form label { display: grid; min-width: 0; gap: 0.35rem; color: var(--mut); font-size: 0.68rem; font-weight: 650; }
+.silver-trade-form input,
+.silver-alert-form input,
+.silver-alert-form select { min-width: 0; width: 100%; min-height: 2.55rem; border: 1px solid var(--line); border-radius: 0.7rem; background: var(--surface); padding: 0.45rem 0.6rem; color: var(--tx); font: inherit; font-size: 0.82rem; }
+.silver-trade-form .silver-note-field { grid-column: 1 / -1; }
+.silver-trade-form > button { grid-column: 1 / -1; }
+.silver-trade-form input:focus-visible,
+.silver-alert-form input:focus-visible,
+.silver-alert-form select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.silver-alert-form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-top: 0.75rem; }
+.silver-alert-form label { grid-column: 1 / -1; }
+.silver-alert-form select { min-height: 2.55rem; }
+.silver-alert-form button { min-height: 2.55rem; }
+.silver-form-error { grid-column: 1 / -1; color: var(--danger-text); font-size: 0.72rem; }
+
+.silver-list-tabs { justify-content: flex-start; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 0 0 0.6rem; }
+.silver-list-tabs button { flex: 0 1 auto; color: var(--tx); }
+.silver-list-tabs button[aria-selected="true"] { background: var(--surface-strong); }
+.silver-list-tabs button span { display: inline-grid; min-width: 1.25rem; height: 1.25rem; place-items: center; border-radius: 999px; background: var(--surface-strong); color: var(--mut); font-size: 0.62rem; }
+.silver-record-list { display: grid; gap: 0.55rem; padding-top: 0.65rem; }
+.silver-record { display: flex; min-width: 0; align-items: center; gap: 0.5rem; border: 1px solid var(--line); border-radius: 0.85rem; background: var(--surface); padding: 0.65rem; }
+.silver-record-main,
+.silver-record-value { display: grid; min-width: 0; gap: 0.2rem; }
+.silver-record-main { flex: 1; }
+.silver-record-main strong,
+.silver-record-value strong { overflow: hidden; color: var(--tx); font-size: 0.78rem; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.silver-record-main small,
+.silver-record-value small { overflow: hidden; color: var(--mut); font-size: 0.63rem; text-overflow: ellipsis; white-space: nowrap; }
+.silver-record-value { text-align: right; }
+.silver-icon-button { display: grid; width: 2rem; height: 2rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 0.65rem; background: var(--surface); color: var(--mut); cursor: pointer; }
+.silver-icon-button:hover:not(:disabled) { color: var(--danger-text); }
+.silver-icon-button:disabled { cursor: not-allowed; opacity: 0.5; }
+.silver-empty { padding: 1rem 0.3rem; color: var(--mut); font-size: 0.76rem; text-align: center; }
+.silver-alert-list { display: grid; gap: 0.4rem; margin-top: 0.7rem; }
+.silver-alert-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); padding: 0.4rem 0.5rem 0.4rem 0.7rem; color: var(--mut); font-size: 0.7rem; }
+.silver-alert-row strong { color: var(--tx); font-variant-numeric: tabular-nums; }
+
 /* Price performance: a one-line glance that expands into the full table */
 .gold-performance-card { padding: 0.7rem 1rem; }
 

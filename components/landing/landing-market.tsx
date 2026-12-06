@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, ArrowDownRight, ArrowUpRight, Maximize, Minimize, Scale } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowUpRight, Coins, Maximize, Minimize, Scale } from "lucide-react";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { AnimatedNumber } from "@/components/animated-number";
 import { GoldBullionArt } from "@/components/gold-bullion-art";
@@ -17,14 +17,33 @@ import { usePageVisible } from "@/hooks/use-page-visible";
 import { formatSigned } from "@/lib/number-format";
 import { useLanguage, type TranslationKey } from "@/providers/language-provider";
 
-type MarketUnit = "damlung" | "chi" | "hun";
+type MarketMetal = "gold" | "silver" | "platinum";
+type MarketUnit = "damlung" | "chi" | "hun" | "troy_ounce" | "gram" | "kilogram";
 type FeedStatus = "connecting" | "live" | "failed";
 type Direction = "up" | "down" | "flat";
 
-const MARKET_UNITS: { id: MarketUnit; label: TranslationKey; divisor: number }[] = [
+interface MarketUnitOption {
+  id: MarketUnit;
+  label: TranslationKey;
+  divisor: number;
+}
+
+const GOLD_MARKET_UNITS: MarketUnitOption[] = [
   { id: "damlung", label: "damlungUnit", divisor: 1 },
   { id: "chi", label: "chiUnit", divisor: 10 },
   { id: "hun", label: "hunUnit", divisor: 100 },
+];
+
+const SILVER_MARKET_UNITS: MarketUnitOption[] = [
+  { id: "troy_ounce", label: "silverTroyOunce", divisor: 1 },
+  { id: "gram", label: "silverGram", divisor: 31.1034768 },
+  { id: "kilogram", label: "silverKilogram", divisor: 31.1034768 / 1000 },
+];
+
+const PLATINUM_MARKET_UNITS: MarketUnitOption[] = [
+  { id: "troy_ounce", label: "platinumTroyOunce", divisor: 1 },
+  { id: "gram", label: "platinumGram", divisor: 31.1034768 },
+  { id: "kilogram", label: "platinumKilogram", divisor: 31.1034768 / 1000 },
 ];
 
 const CHART_WINDOWS = [
@@ -53,11 +72,14 @@ interface MarketFormat {
 
 interface MarketHeroProps {
   price: number | null;
+  metal: MarketMetal;
+  onMetalChange: (metal: MarketMetal) => void;
   unit: MarketUnit;
   unitLabel: string;
   format: MarketFormat;
   status: FeedStatus;
   statusText: string;
+  sourceText: string;
   direction: Direction;
   /** Change since the first price of this visit, in the selected unit. */
   change: number | null;
@@ -66,11 +88,14 @@ interface MarketHeroProps {
 
 const MarketHero = memo(function MarketHero({
   price,
+  metal,
+  onMetalChange,
   unit,
   unitLabel,
   format,
   status,
   statusText,
+  sourceText,
   direction,
   change,
   changePercent,
@@ -79,6 +104,17 @@ const MarketHero = memo(function MarketHero({
   return (
     <div className="landing-market-hero">
       <div className="landing-market-price-panel">
+        <div aria-label={t("silverChooseMetal")} className="landing-market-metal-switch" role="group">
+          <button aria-pressed={metal === "gold"} onClick={() => onMetalChange("gold")} type="button">
+            {t("goldPrice")}
+          </button>
+          <button aria-pressed={metal === "silver"} onClick={() => onMetalChange("silver")} type="button">
+            {t("silverPrice")}
+          </button>
+          <button aria-pressed={metal === "platinum"} onClick={() => onMetalChange("platinum")} type="button">
+            {t("platinumPrice")}
+          </button>
+        </div>
         <div className="landing-market-brandline">
           <span className="landing-market-status" data-status={status}>
             <i />
@@ -86,7 +122,7 @@ const MarketHero = memo(function MarketHero({
           </span>
           <span className="landing-market-source">
             <Activity aria-hidden="true" size={15} />
-            {t("landingMarketSource")}
+            {sourceText}
           </span>
         </div>
         <div className="landing-market-price-row">
@@ -107,11 +143,11 @@ const MarketHero = memo(function MarketHero({
       </div>
       <div className="landing-market-brand">
         <div className="landing-market-brand-copy">
-          <p className="landing-market-eyebrow">{t("landingMarketTitle")}</p>
-          <p className="landing-market-description">{t("landingMarketDescription")}</p>
+          <p className="landing-market-eyebrow">{t(metal === "gold" ? "landingMarketTitle" : metal === "silver" ? "landingSilverMarketTitle" : "landingPlatinumMarketTitle")}</p>
+          <p className="landing-market-description">{t(metal === "gold" ? "landingMarketDescription" : metal === "silver" ? "landingSilverMarketDescription" : "landingPlatinumMarketDescription")}</p>
         </div>
         <div className="landing-market-art">
-          <GoldBullionArt />
+          {metal === "gold" ? <GoldBullionArt /> : <Coins aria-hidden="true" className="landing-market-silver-art" strokeWidth={1.2} />}
         </div>
       </div>
     </div>
@@ -121,6 +157,7 @@ const MarketHero = memo(function MarketHero({
 interface MarketChartPanelProps {
   price: number | null;
   series: TickerPoint[];
+  units: MarketUnitOption[];
   status: FeedStatus;
   statusText: string;
   unit: MarketUnit;
@@ -137,6 +174,7 @@ interface MarketChartPanelProps {
 const MarketChartPanel = memo(function MarketChartPanel({
   price,
   series,
+  units,
   status,
   statusText,
   unit,
@@ -150,7 +188,7 @@ const MarketChartPanel = memo(function MarketChartPanel({
   onToggleFullscreen,
 }: MarketChartPanelProps) {
   const { t } = useLanguage();
-  const selected = MARKET_UNITS.find((item) => item.id === unit) ?? MARKET_UNITS[0];
+  const selected = units.find((item) => item.id === unit) ?? units[0];
   const windowMs = CHART_WINDOWS.find((item) => item.id === chartWindow)?.ms ?? CHART_WINDOWS[1].ms;
 
   return (
@@ -172,7 +210,7 @@ const MarketChartPanel = memo(function MarketChartPanel({
             ))}
           </div>
           <div aria-label={t("pricePerUnit", { unit: t(selected.label) })} className="landing-market-units">
-            {MARKET_UNITS.map((item) => (
+            {units.map((item) => (
               <button aria-pressed={unit === item.id} key={item.id} onClick={() => onUnitChange(item.id)} type="button">
                 {t(item.label)}
               </button>
@@ -222,11 +260,13 @@ const MarketActivity = memo(function MarketActivity({
   entries,
   divisor,
   statusText,
+  sourceText,
   locale,
 }: {
   entries: TickerPoint[];
   divisor: number;
   statusText: string;
+  sourceText: string;
   locale: string;
 }) {
   const { t } = useLanguage();
@@ -249,7 +289,7 @@ const MarketActivity = memo(function MarketActivity({
                   {new Date(entry.t).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                 </time>
                 <strong>{formatUsd(String(entry.p / divisor), locale)}</strong>
-                <small>{t("landingMarketSource")}</small>
+                <small>{sourceText}</small>
               </div>
             </li>
           ))}
@@ -265,6 +305,7 @@ const MarketStats = memo(function MarketStats({
   high,
   low,
   unit,
+  metal,
   direction,
   change,
   format,
@@ -272,6 +313,7 @@ const MarketStats = memo(function MarketStats({
   high: number | null;
   low: number | null;
   unit: MarketUnit;
+  metal: MarketMetal;
   direction: Direction;
   change: number | null;
   format: MarketFormat;
@@ -288,7 +330,7 @@ const MarketStats = memo(function MarketStats({
       </div>
       <div>
         <span className="landing-market-stat-icon">
-          <GoldIcon aria-hidden="true" size={23} />
+          {metal === "gold" ? <GoldIcon aria-hidden="true" size={23} /> : <Coins aria-hidden="true" size={23} />}
         </span>
         <span className="landing-market-stat-label">{t("liveLow")}</span>
         <strong>{low === null ? "—" : <AnimatedNumber duration={500} format={format.price} key={unit} value={low} />}</strong>
@@ -323,15 +365,25 @@ export function LandingMarket() {
   const [sectionRef, nearScreen] = useInView<HTMLElement>(FEED_ROOT_MARGIN);
   const pageVisible = usePageVisible();
   const active = nearScreen && pageVisible;
-
-  const feed = useLiveGoldFeed(active);
-  const session = useMarketSession(feed.price, feed.updatedAt);
+  const [metal, setMetal] = useState<MarketMetal>("gold");
+  const feed = useLiveGoldFeed(active, 250, { includePlatinum: metal === "platinum" });
+  const goldSession = useMarketSession(feed.price, feed.updatedAt);
+  const silverSession = useMarketSession(feed.silverOuncePrice, feed.silverUpdatedAt);
+  const platinumSession = useMarketSession(feed.platinumOuncePrice, feed.platinumUpdatedAt);
   const [unit, setUnit] = useState<MarketUnit>("damlung");
   const [chartWindow, setChartWindow] = useState<ChartWindow>("2m");
   const fullscreen = useFullscreen<HTMLDivElement>();
-
-  const selected = MARKET_UNITS.find((item) => item.id === unit) ?? MARKET_UNITS[0];
+  const onMetalChange = useCallback((next: MarketMetal) => {
+    setMetal(next);
+    setUnit(next === "gold" ? "damlung" : "troy_ounce");
+  }, []);
+  const units = metal === "gold"
+    ? GOLD_MARKET_UNITS
+    : metal === "silver" ? SILVER_MARKET_UNITS : PLATINUM_MARKET_UNITS;
+  const selected = units.find((item) => item.id === unit) ?? units[0];
   const { divisor } = selected;
+  const session = metal === "gold" ? goldSession : metal === "silver" ? silverSession : platinumSession;
+  const rawPrice = metal === "gold" ? feed.price : metal === "silver" ? feed.silverOuncePrice : feed.platinumOuncePrice;
 
   const format = useMemo<MarketFormat>(
     () => ({
@@ -342,17 +394,42 @@ export function LandingMarket() {
   );
   const formatClock = useCallback((time: number) => new Date(time).toLocaleTimeString(locale), [locale]);
 
-  // Everything is stored in USD per damlung and converted to the selected unit only for display.
+  // Session prices stay in the feed's base unit; conversions only affect display.
   const chartSeries = useMemo(() => session.prices.map((point) => ({ t: point.t, p: point.p / divisor })), [session.prices, divisor]);
   const activityEntries = useMemo(
     () => [...session.activity].reverse().map((entry) => ({ t: entry.t, p: entry.p })),
     [session.activity],
   );
 
-  const statusText =
-    feed.status === "live" ? t("liveBadge") : feed.status === "failed" ? t("landingMarketReconnecting") : t("landingMarketConnecting");
-  const price = feed.price === null ? null : feed.price / divisor;
-  const sinceStart = feed.price !== null && session.startPrice !== null ? feed.price - session.startPrice : null;
+  const selectedFeedIsLive = metal === "gold"
+    ? feed.status === "live" && feed.price !== null
+    : metal === "silver"
+      ? feed.status === "live"
+        && feed.silverOuncePrice !== null
+        && feed.silverUpdatedAt !== null
+        && feed.updatedAt !== null
+        && feed.updatedAt - feed.silverUpdatedAt <= 60_000
+      : feed.platinumStatus === "live"
+        && feed.platinumOuncePrice !== null
+        && feed.platinumUpdatedAt !== null
+        && Date.now() - feed.platinumUpdatedAt <= 60_000;
+  const selectedStatus = metal === "platinum" ? feed.platinumStatus : feed.status;
+  const marketStatus: FeedStatus = !selectedFeedIsLive && selectedStatus === "live" ? "connecting" : selectedStatus;
+  const statusText = metal !== "gold" && !selectedFeedIsLive && selectedStatus === "live"
+    ? t(metal === "silver" ? "landingSilverUnavailable" : "landingPlatinumUnavailable")
+    : marketStatus === "live"
+      ? t("liveBadge")
+      : marketStatus === "failed"
+        ? t("landingMarketReconnecting")
+        : t("landingMarketConnecting");
+  const sourceText = t(metal === "gold"
+    ? "landingMarketSource"
+    : metal === "silver" ? "landingSilverMarketSource" : "landingPlatinumMarketSource");
+  const price = rawPrice === null ? null : rawPrice / divisor;
+  const selectedUpdatedAt = metal === "gold"
+    ? feed.updatedAt
+    : metal === "silver" ? feed.silverUpdatedAt : feed.platinumUpdatedAt;
+  const sinceStart = rawPrice !== null && session.startPrice !== null ? rawPrice - session.startPrice : null;
   const direction = directionOf(sinceStart ?? 0);
   const change = sinceStart === null ? null : sinceStart / divisor;
   const changePercent =
@@ -361,12 +438,13 @@ export function LandingMarket() {
   return (
     <section aria-labelledby="market-title" className="landing-market-section reveal" id="market" ref={sectionRef}>
       <h2 className="sr-only" id="market-title">
-        {t("landingMarketTitle")}
+        {t(metal === "gold" ? "landingMarketTitle" : metal === "silver" ? "landingSilverMarketTitle" : "landingPlatinumMarketTitle")}
       </h2>
       <div
         className="landing-market-card"
         data-active={active ? "true" : "false"}
-        data-status={feed.status}
+        data-metal={metal}
+        data-status={marketStatus}
         data-trend={direction}
         ref={fullscreen.ref}
       >
@@ -378,8 +456,11 @@ export function LandingMarket() {
           changePercent={changePercent}
           direction={direction}
           format={format}
+          metal={metal}
+          onMetalChange={onMetalChange}
           price={price}
-          status={feed.status}
+          sourceText={sourceText}
+          status={marketStatus}
           statusText={statusText}
           unit={unit}
           unitLabel={t(selected.label)}
@@ -397,11 +478,12 @@ export function LandingMarket() {
             onWindowChange={setChartWindow}
             price={price}
             series={chartSeries}
-            status={feed.status}
+            status={marketStatus}
             statusText={statusText}
+            units={units}
             unit={unit}
           />
-          <MarketActivity divisor={divisor} entries={activityEntries} locale={locale} statusText={statusText} />
+          <MarketActivity divisor={divisor} entries={activityEntries} locale={locale} sourceText={sourceText} statusText={statusText} />
         </div>
 
         <MarketStats
@@ -410,15 +492,18 @@ export function LandingMarket() {
           format={format}
           high={session.high === null ? null : session.high / divisor}
           low={session.low === null ? null : session.low / divisor}
+          metal={metal}
           unit={unit}
         />
 
         <div className="landing-market-footer">
           <p className="landing-market-updated">
-            {feed.updatedAt ? t("updated", { date: new Date(feed.updatedAt).toLocaleTimeString(locale) }) : "\u00A0"}
+            {selectedUpdatedAt ? t("updated", { date: new Date(selectedUpdatedAt).toLocaleTimeString(locale) }) : "\u00A0"}
           </p>
           <div className="landing-market-cta">
-            <p>{t("landingMarketCta")}</p>
+            <p>{t(metal === "gold"
+              ? "landingMarketCta"
+              : metal === "silver" ? "landingSilverMarketCta" : "landingPlatinumMarketCta")}</p>
             <TelegramCta id="landing-market-cta" size="md" />
           </div>
         </div>

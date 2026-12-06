@@ -27,10 +27,9 @@ export interface PriceSyncOptions {
   random?: () => number;
   storage?: Pick<Storage, "getItem" | "setItem"> | null;
   locks?: LockManager | undefined;
+  storageKey?: string;
+  lockName?: string;
 }
-
-const STORAGE_KEY = "helper-live-gold-price-next-update";
-const LOCK_NAME = "helper-live-gold-price-update";
 
 export function createPriceSync({
   post,
@@ -42,6 +41,8 @@ export function createPriceSync({
   random = Math.random,
   storage = null,
   locks,
+  storageKey = "helper-live-gold-price-next-update",
+  lockName = "helper-live-gold-price-update",
 }: PriceSyncOptions) {
   let intervalMs = baseMs;
   let nextAt = initialSpread ? now() + random() * baseMs : 0;
@@ -49,7 +50,7 @@ export function createPriceSync({
 
   const storedNextAt = () => {
     try {
-      return Number(storage?.getItem(STORAGE_KEY)) || 0;
+      return Number(storage?.getItem(storageKey)) || 0;
     } catch {
       return 0;
     }
@@ -57,7 +58,7 @@ export function createPriceSync({
   const storeNextAt = (value: number) => {
     nextAt = value;
     try {
-      storage?.setItem(STORAGE_KEY, String(value));
+      storage?.setItem(storageKey, String(value));
     } catch {
       // The in-memory schedule still protects this tab.
     }
@@ -87,7 +88,7 @@ export function createPriceSync({
       if (inFlight || !Number.isFinite(price) || price <= 0) return;
       if (now() < Math.max(nextAt, storedNextAt())) return;
       if (locks) {
-        await locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
+        await locks.request(lockName, { ifAvailable: true }, async (lock) => {
           if (lock) await attempt(price);
         });
         return;

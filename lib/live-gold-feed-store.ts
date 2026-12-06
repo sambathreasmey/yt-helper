@@ -13,38 +13,65 @@
  *  - after the grace period with nobody using it, the socket closes.
  */
 import { LiveGoldFeed, type FeedState } from "@/lib/live-gold-feed";
+import { LivePlatinumFeed, type PlatinumFeedState } from "@/lib/live-platinum-feed";
 
 export type LiveFeedListener = (state: FeedState) => void;
+type FeedController = { start: () => void; stop: () => void };
 
 export interface LiveFeedStoreConfig {
   /** How often the shared feed reports a new price. Screens can slow this down for themselves. */
   throttleMs: number;
   /** How long the socket stays open after the last screen leaves. */
   graceMs: number;
-  createFeed: (onChange: (state: FeedState) => void, throttleMs: number) => Pick<LiveGoldFeed, "start" | "stop">;
+  createFeed: (onChange: (state: FeedState) => void, throttleMs: number) => FeedController;
+  createPlatinumFeed: (onChange: (state: PlatinumFeedState) => void) => FeedController;
 }
 
 const defaultConfig: LiveFeedStoreConfig = {
   throttleMs: 250,
   graceMs: 4_000,
   createFeed: (onChange, throttleMs) => new LiveGoldFeed(onChange, { throttleMs }),
+  createPlatinumFeed: (onChange) => new LivePlatinumFeed(onChange),
 };
 
-const idleState: FeedState = { status: "connecting", price: null, updatedAt: null };
+const idleState: FeedState = {
+  status: "connecting",
+  price: null,
+  silverOuncePrice: null,
+  silverUpdatedAt: null,
+  platinumOuncePrice: null,
+  platinumUpdatedAt: null,
+  platinumStatus: "connecting",
+  updatedAt: null,
+};
 
 let config = defaultConfig;
 let state: FeedState = idleState;
-let feed: Pick<LiveGoldFeed, "start" | "stop"> | null = null;
+let feed: FeedController | null = null;
+let platinumFeed: FeedController | null = null;
 let subscribers = 0;
+let platinumSubscribers = 0;
 let closeTimer: ReturnType<typeof setTimeout> | undefined;
+let platinumCloseTimer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<LiveFeedListener>();
 
-/** A new connection starts without a price. Keep showing the last known one while it reconnects. */
+/** Keep independent feed state when the primary gold/silver socket reports a new tick. */
 function publish(incoming: FeedState) {
-  state =
-    incoming.price === null && state.price !== null
-      ? { ...incoming, price: state.price, updatedAt: state.updatedAt }
-      : incoming;
+  state = {
+    ...incoming,
+    price: incoming.price ?? state.price,
+    silverOuncePrice: incoming.silverOuncePrice ?? state.silverOuncePrice,
+    silverUpdatedAt: incoming.silverUpdatedAt ?? state.silverUpdatedAt,
+    updatedAt: incoming.updatedAt ?? state.updatedAt,
+    platinumOuncePrice: state.platinumOuncePrice,
+    platinumUpdatedAt: state.platinumUpdatedAt,
+    platinumStatus: state.platinumStatus,
+  };
+  listeners.forEach((listener) => listener(state));
+}
+
+function publishPlatinum(incoming: PlatinumFeedState) {
+  state = { ...state, ...incoming };
   listeners.forEach((listener) => listener(state));
 }
 
@@ -57,8 +84,16 @@ function closeFeed() {
   if (state.status === "live") publish({ ...state, status: "connecting" });
 }
 
-/** Joins the shared connection (opening it if needed). Call the returned function to leave. */
-export function acquireLiveFeed(): () => void {
+function closePlatinumFeed() {
+  platinumCloseTimer = undefined;
+  if (platinumSubscribers > 0 || !platinumFeed) return;
+  platinumFeed.stop();
+  platinumFeed = null;
+  publishPlatinum({ ...state, platinumStatus: "connecting" });
+}
+
+/** Joins the shared feed. Request the separate platinum socket only on screens that display it. */
+export function acquireLiveFeed(includePlatinum = false): () => void {
   subscribers += 1;
   clearTimeout(closeTimer);
   closeTimer = undefined;
@@ -66,12 +101,27 @@ export function acquireLiveFeed(): () => void {
     feed = config.createFeed(publish, config.throttleMs);
     feed.start();
   }
+  if (includePlatinum) {
+    platinumSubscribers += 1;
+    clearTimeout(platinumCloseTimer);
+    platinumCloseTimer = undefined;
+    if (!platinumFeed) {
+      platinumFeed = config.createPlatinumFeed(publishPlatinum);
+      platinumFeed.start();
+    }
+  }
 
   let released = false;
   return () => {
     if (released) return;
     released = true;
     subscribers -= 1;
+    if (includePlatinum) {
+      platinumSubscribers -= 1;
+      if (platinumSubscribers === 0) {
+        platinumCloseTimer = setTimeout(closePlatinumFeed, config.graceMs);
+      }
+    }
     if (subscribers === 0) closeTimer = setTimeout(closeFeed, config.graceMs);
   };
 }
@@ -90,9 +140,13 @@ export function subscribeLiveFeedState(listener: LiveFeedListener): () => void {
 /** For tests: swap the socket factory and timings, or restore the defaults. */
 export function configureLiveFeedStore(overrides?: Partial<LiveFeedStoreConfig>) {
   clearTimeout(closeTimer);
+  clearTimeout(platinumCloseTimer);
   feed?.stop();
+  platinumFeed?.stop();
   feed = null;
+  platinumFeed = null;
   subscribers = 0;
+  platinumSubscribers = 0;
   state = idleState;
   listeners.clear();
   config = { ...defaultConfig, ...overrides };
@@ -100,5 +154,5 @@ export function configureLiveFeedStore(overrides?: Partial<LiveFeedStoreConfig>)
 
 /** For tests and diagnostics. */
 export function getLiveFeedStats() {
-  return { subscribers, open: feed !== null };
+  return { subscribers, open: feed !== null, platinumSubscribers, platinumOpen: platinumFeed !== null };
 }
