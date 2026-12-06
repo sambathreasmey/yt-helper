@@ -5,9 +5,10 @@ import { useEffect, useState } from "react";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { useLanguage } from "@/providers/language-provider";
 
-const STORAGE_KEY = "gold-keep-screen-on";
+const STORAGE_KEY = "metal-keep-screen-on";
+const LEGACY_STORAGE_KEY = "gold-keep-screen-on";
 
-/** Small switch that keeps the screen awake while the gold trading page is open. On by default. */
+/** Small switch that keeps the screen awake while a metal trading page is open. On by default. */
 export function GoldKeepAwake() {
   const { t } = useLanguage();
   const [enabled, setEnabled] = useState(true);
@@ -16,7 +17,9 @@ export function GoldKeepAwake() {
   // Read the saved choice after mount so server and client markup match.
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(STORAGE_KEY) === "off") setEnabled(false);
+      const savedChoice = window.localStorage.getItem(STORAGE_KEY)
+        ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (savedChoice === "off") setEnabled(false);
     } catch {
       // Storage can be unavailable; keep the default.
     }

@@ -9,9 +9,13 @@ import type {
   GoldPricePerformance,
   GoldPricePerformancePeriod,
   GoldUnit,
+  SilverUnit,
 } from "@/services/gold-trading-api";
-import { pricePerUnit, unitLabelKey, units } from "@/features/gold-trading/gold-format";
+import { pricePerUnit, unitLabelKey } from "@/features/gold-trading/gold-format";
 import { formatSigned } from "@/lib/number-format";
+
+type PerformanceMetal = "gold" | "silver" | "platinum";
+type PerformanceUnit = GoldUnit | SilverUnit;
 
 const periods: Array<{
   key: GoldPricePerformancePeriod;
@@ -57,12 +61,19 @@ function formatAmount(value: number, locale: string, fractionDigits: number): st
 
 export function GoldPricePerformanceSummary({
   performance,
+  metal = "gold",
 }: {
   performance: GoldPricePerformance;
+  metal?: PerformanceMetal;
 }) {
   const { t, locale } = useLanguage();
-  const [unit, setUnit] = useState<GoldUnit>("damlung");
+  const [unit, setUnit] = useState<PerformanceUnit>(metal === "gold" ? "damlung" : "troy_ounce");
   const [open, setOpen] = useState(readOpen);
+  const title = t(
+    metal === "gold"
+      ? "goldPricePerformance"
+      : metal === "silver" ? "silverPricePerformance" : "platinumPricePerformance",
+  );
   const toggleOpen = () => {
     setOpen((current) => {
       try {
@@ -73,7 +84,28 @@ export function GoldPricePerformanceSummary({
       return !current;
     });
   };
-  const fractionDigits = unit === "damlung" ? 2 : unit === "chi" ? 3 : 4;
+  const selectableUnits: PerformanceUnit[] = metal === "gold"
+    ? ["damlung", "chi", "hun"]
+    : ["troy_ounce", "gram", "kilogram"];
+  const fractionDigits = unit === "damlung" || unit === "troy_ounce"
+    ? 2
+    : unit === "chi" ? 3 : unit === "hun" || unit === "gram" ? 4 : 2;
+  const performanceUnitLabel = (option: PerformanceUnit) => {
+    if (option === "damlung" || option === "chi" || option === "hun") {
+      return t(unitLabelKey(option));
+    }
+    if (option === "troy_ounce") return t(metal === "platinum" ? "platinumTroyOunce" : "silverTroyOunce");
+    if (option === "gram") return t(metal === "platinum" ? "platinumGram" : "silverGram");
+    return t(metal === "platinum" ? "platinumKilogram" : "silverKilogram");
+  };
+  const convertAmountForUnit = (amount: number) => {
+    if (unit === "damlung" || unit === "chi" || unit === "hun") {
+      return Number(pricePerUnit(String(amount), unit));
+    }
+    if (unit === "gram") return amount / 31.1034768;
+    if (unit === "kilogram") return amount * (1000 / 31.1034768);
+    return amount;
+  };
   const availablePeriods = periods.filter(({ key }) => {
     const change = performance[key];
     if (change.amount === null || change.percentage === null) return false;
@@ -84,7 +116,7 @@ export function GoldPricePerformanceSummary({
 
   return (
     <Card
-      aria-label={t("goldPricePerformance")}
+      aria-label={title}
       className="gold-performance-card"
       role="region"
     >
@@ -98,7 +130,7 @@ export function GoldPricePerformanceSummary({
         >
           <span className="gold-performance-heading">
             <ChartNoAxesCombined aria-hidden="true" size={18} />
-            <span>{t("goldPricePerformance")}</span>
+            <span>{title}</span>
           </span>
           {!open && (
             <span className="gold-performance-glance">
@@ -129,14 +161,14 @@ export function GoldPricePerformanceSummary({
       <div className="gold-performance-controls">
         <span>{t("performanceUnit")}</span>
         <div aria-label={t("performanceUnit")} className="gold-performance-units" role="group">
-          {units.map((option) => (
+          {selectableUnits.map((option) => (
             <button
               aria-pressed={unit === option}
               key={option}
               onClick={() => setUnit(option)}
               type="button"
             >
-              {t(unitLabelKey(option))}
+              {performanceUnitLabel(option)}
             </button>
           ))}
         </div>
@@ -162,7 +194,7 @@ export function GoldPricePerformanceSummary({
               : null;
             const amountForUnit = validAmount === null
               ? null
-              : Number(pricePerUnit(String(validAmount), unit));
+              : convertAmountForUnit(validAmount);
 
             return (
               <tr key={key}>

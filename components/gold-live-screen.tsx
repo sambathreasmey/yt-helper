@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Clock3, Signal, TrendingDown, TrendingUp, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Clock3, Coins, Signal, TrendingDown, TrendingUp, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatedNumber } from "@/components/animated-number";
 import { GoldBullionArt } from "@/components/gold-bullion-art";
@@ -29,6 +29,7 @@ interface Point {
 
 export interface GoldLiveModeProps {
   frontendPriceUpdatesEnabled: boolean;
+  metal?: "gold" | "silver" | "platinum";
   onOpenChange: (open: boolean) => void;
   price: number | null;
   yesterdayPrice: number | null;
@@ -43,6 +44,7 @@ export type LiveScreenProps = Omit<GoldLiveModeProps, "onOpenChange"> & { onClos
 
 export default function LiveScreen({
   frontendPriceUpdatesEnabled,
+  metal = "gold",
   price: polledPrice,
   yesterdayPrice,
   dataUpdatedAt: polledAt,
@@ -51,11 +53,35 @@ export default function LiveScreen({
   onClose,
 }: LiveScreenProps) {
   const { t, locale } = useLanguage();
-  // Prices come straight from the market feed. If it is not reachable, fall back to the server price.
-  const feed = useLiveGoldFeed(frontendPriceUpdatesEnabled, 250, { syncToBackend: true });
-  const feedLive = feed.status === "live" && feed.price !== null;
-  const price = feedLive ? feed.price : polledPrice;
-  const dataUpdatedAt = feedLive ? (feed.updatedAt ?? 0) : polledAt;
+  const feedEnabled = metal === "gold" ? frontendPriceUpdatesEnabled : true;
+  const feed = useLiveGoldFeed(feedEnabled, 250, {
+    includePlatinum: metal === "platinum",
+    syncToBackend: frontendPriceUpdatesEnabled && metal === "gold",
+    syncSilverToBackend: frontendPriceUpdatesEnabled && metal === "silver",
+    syncPlatinumToBackend: frontendPriceUpdatesEnabled && metal === "platinum",
+  });
+  const streamPrice = metal === "gold"
+    ? feed.price
+    : metal === "silver" ? feed.silverOuncePrice : feed.platinumOuncePrice;
+  const streamUpdatedAt = metal === "gold"
+    ? feed.updatedAt
+    : metal === "silver" ? feed.silverUpdatedAt : feed.platinumUpdatedAt;
+  const streamLive = metal === "gold"
+    ? feed.status === "live"
+    : metal === "silver" ? feed.status === "live" : feed.platinumStatus === "live";
+  const feedLive = feedEnabled
+    && streamLive
+    && streamPrice !== null
+    && streamUpdatedAt !== null
+    && Date.now() - streamUpdatedAt <= 60_000;
+  const price = feedLive ? streamPrice : polledPrice;
+  const dataUpdatedAt = feedLive ? streamUpdatedAt ?? 0 : polledAt;
+  const priceLabel = metal === "gold" ? t("goldPrice")
+    : metal === "silver" ? t("silverPrice") : t("platinumPrice");
+  const unitLabel = metal === "gold" ? t("damlungUnit")
+    : metal === "silver" ? t("silverTroyOunce") : t("platinumTroyOunce");
+  const sourceLabel = metal === "gold" ? t("landingMarketSource")
+    : metal === "silver" ? t("landingSilverMarketSource") : t("platinumLiveSource");
   const formatPrice = useCallback((value: number) => formatUsd(String(value), locale), [locale]);
   // The chart starts with what the backend already knows about the last few minutes, not empty.
   const [openedAt] = useState(() => Date.now());
@@ -128,8 +154,8 @@ export default function LiveScreen({
   }, [baseline, price]);
 
   const trend = change?.trend ?? "flat";
-  const updatedTime = feedLive && feed.updatedAt
-    ? new Date(feed.updatedAt).toLocaleTimeString(locale)
+  const updatedTime = feedLive && dataUpdatedAt
+    ? new Date(dataUpdatedAt).toLocaleTimeString(locale)
     : updatedOn
       ? formatUtcTimestamp(updatedOn, locale)
       : "—";
@@ -138,7 +164,7 @@ export default function LiveScreen({
     <div aria-label={t("liveModeTitle")} aria-modal="true" className="live-mode" data-trend={trend} role="dialog">
       <div aria-hidden="true" className="live-mode-map" />
       <div aria-hidden="true" className="live-mode-art">
-        <GoldBullionArt />
+        {metal === "gold" ? <GoldBullionArt /> : <Coins aria-hidden="true" size={150} />}
       </div>
       <div className="live-mode-top">
         <div className="live-mode-status">
@@ -147,7 +173,7 @@ export default function LiveScreen({
             {t("liveBadge")}
           </span>
           <Signal aria-hidden="true" className="live-mode-signal" size={18} />
-          <span className="live-mode-status-source">{feedLive ? t("landingMarketSource") : t("liveSourcePolling")}</span>
+          <span className="live-mode-status-source">{feedLive ? sourceLabel : t("liveSourcePolling")}</span>
         </div>
         <div className="live-mode-header-actions">
           <div className="live-mode-clock">
@@ -163,8 +189,10 @@ export default function LiveScreen({
 
       <div className="live-mode-body">
         <div className="live-mode-heading">
-          <GoldIcon aria-hidden="true" size={30} />
-          <p className="live-mode-label">{t("goldPrice")}</p>
+          {metal === "gold"
+            ? <GoldIcon aria-hidden="true" size={30} />
+            : <Coins aria-hidden="true" size={30} />}
+          <p className="live-mode-label">{priceLabel}</p>
         </div>
         <LiveTicker
           chartLabel={t("priceChart")}
@@ -175,7 +203,7 @@ export default function LiveScreen({
           showLastLabel
           waitingText={`${t("liveBadge")}\u2026`}
         >
-          <p className="live-mode-unit">/ {t("damlungUnit")}</p>
+          <p className="live-mode-unit">/ {unitLabel}</p>
 
           {change && (
             <div className="live-mode-change">

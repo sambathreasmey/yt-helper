@@ -7,7 +7,14 @@ import { ShareImageSheet, type ShareImageJob } from "@/components/share-image-sh
 import { formatProfit, formatQuantity, formatShortDate, formatUsd } from "@/features/gold-trading/gold-format";
 import type { GoldSummaryCardData, Trend } from "@/lib/gold-summary-card";
 import { useLanguage } from "@/providers/language-provider";
-import type { GoldOverview } from "@/services/gold-trading-api";
+import type {
+  GoldOverview,
+  PlatinumOverview,
+  SilverOverview,
+} from "@/services/gold-trading-api";
+
+type Summary = GoldOverview["summary"] | SilverOverview["summary"] | PlatinumOverview["summary"];
+type SummaryMetal = "gold" | "silver" | "platinum";
 
 function trendOf(value: number | null): Trend {
   if (value === null || Math.round(value * 100) === 0) return "flat";
@@ -21,11 +28,20 @@ const SHEET_EXIT_MS = 280;
  * "…" button for the portfolio summary card. It opens a menu of options; for now there is one,
  * "Share as image". To add an option, push another entry into `actions` below.
  */
-export function GoldSummaryMenu({ summary }: { summary: GoldOverview["summary"] }) {
+export function GoldSummaryMenu({
+  summary,
+  metal = "gold",
+}: {
+  summary: Summary;
+  metal?: SummaryMetal;
+}) {
   const { t, locale } = useLanguage();
   const [job, setJob] = useState<ShareImageJob | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
+  const quantityLabel = metal === "gold"
+    ? t("goldHeld")
+    : metal === "silver" ? t("silverQuantity") : t("platinumQuantity");
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
@@ -37,6 +53,14 @@ export function GoldSummaryMenu({ summary }: { summary: GoldOverview["summary"] 
       const realized = Number(summary.realized_profit_loss);
       const value = summary.market_value === null ? null : Number(summary.market_value);
       const invested = Number(summary.total_purchase_cost);
+      const profitLossLabel = metal === "gold"
+        ? t("totalProfitLoss")
+        : metal === "silver" ? t("silverProfitLoss") : t("platinumProfitLoss");
+      const quantityValue = "quantity_hun" in summary
+        ? `${formatQuantity(Number(summary.quantity_hun) / 100, locale)} ${t("damlungUnit")}`
+        : `${formatQuantity(Number(summary.quantity_grams), locale)} ${
+          metal === "silver" ? t("silverGram") : t("platinumGram")
+        }`;
       const money = (amount: number | null) => (amount === null ? "\u2014" : formatUsd(String(amount), locale));
       const profit = (amount: number | null) => (amount === null ? "\u2014" : formatProfit(String(amount), locale));
 
@@ -51,16 +75,12 @@ export function GoldSummaryMenu({ summary }: { summary: GoldOverview["summary"] 
         subtitle: t("portfolio"),
         date: formatShortDate(new Date().toISOString(), locale),
         footer: window.location.host,
-        heroLabel: t("totalProfitLoss"),
+        heroLabel: profitLossLabel,
         heroValue: profit(total),
         heroTrend: trendOf(total),
         heroPercent,
         tiles: [
-          {
-            label: t("goldHeld"),
-            value: `${formatQuantity(Number(summary.quantity_hun) / 100, locale)} ${t("damlungUnit")}`,
-            masked: mask.goldHeld,
-          },
+          { label: quantityLabel, value: quantityValue, masked: mask.goldHeld },
           { label: t("costBasis"), value: money(Number(summary.cost_basis)), masked: mask.costBasis },
           { label: t("currentValue"), value: money(value) },
         ],
@@ -81,21 +101,21 @@ export function GoldSummaryMenu({ summary }: { summary: GoldOverview["summary"] 
     const initial = makeData({});
 
     setJob({
-      fileName: "helper-gold-portfolio.png",
+      fileName: `helper-${metal}-portfolio.png`,
       shareTitle: initial.brand,
       shareText: `${initial.heroLabel}: ${initial.heroValue}`,
       alt: initial.heroLabel,
       optionsTitle: t("shareMaskTitle"),
-      storageKey: "helper-summary-mask",
+      storageKey: metal === "gold" ? "helper-summary-mask" : `helper-${metal}-summary-mask`,
       options: [
-        { id: "goldHeld", label: t("goldHeld") },
+        { id: "goldHeld", label: quantityLabel },
         { id: "costBasis", label: t("costBasis") },
         { id: "realized", label: t("realizedPL") },
       ],
       // The canvas drawing code is only downloaded when someone actually shares.
       render: async (mask) => (await import("@/lib/gold-summary-card")).renderGoldSummaryCard(makeData(mask)),
     });
-  }, [locale, summary, t]);
+  }, [locale, metal, summary, t]);
 
   const actions: MenuAction[] = [
     {

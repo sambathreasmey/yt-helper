@@ -1,16 +1,26 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Bell, Coins, Minus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Bell, Coins, FileText, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppHeader } from "@/components/app-header";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { GoldKeepAwake } from "@/components/gold-keep-awake";
+import { GoldLiveMode } from "@/components/gold-live-mode";
 import { LiveTicker, type TickerPoint } from "@/components/live-ticker";
+import { GoldPricePerformanceSummary } from "@/features/gold-trading/gold-price-performance";
+import { MetalSummary } from "@/features/gold-trading/metal-summary";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useGlobalAppSettings } from "@/hooks/use-global-app-settings";
 import { useLiveGoldFeed } from "@/hooks/use-live-gold-feed";
 import { useTelegram } from "@/hooks/use-telegram";
-import { formatUsd } from "@/features/gold-trading/gold-format";
+import {
+  getLiveModeActive,
+  LIVE_MODE_REFRESH_MS,
+  subscribeLiveMode,
+} from "@/lib/live-mode-state";
+import { formatProfit, formatUsd } from "@/features/gold-trading/gold-format";
 import { useLanguage, type TranslationKey } from "@/providers/language-provider";
 import {
   createSilverPriceAlert,
@@ -26,7 +36,7 @@ import {
 } from "@/services/gold-trading-api";
 
 const GRAMS_PER_TROY_OUNCE = 31.1034768;
-const HISTORY_LIMIT = 120;
+const HISTORY_LIMIT = 240;
 const SILVER_UNITS: SilverUnit[] = ["troy_ounce", "gram", "kilogram"];
 
 function perUnitPrice(pricePerOunce: number, unit: SilverUnit) {
@@ -65,14 +75,30 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
   const globalSettings = useGlobalAppSettings();
   const silverPriceUpdatesEnabled = globalSettings.data?.frontend_gold_price_updates_enabled === true
     && globalSettings.data.github_gold_price_updates_enabled !== true;
-  const feed = useLiveGoldFeed(Boolean(initData), 1000, {
+  const [liveModeVisible, setLiveModeVisible] = useState(false);
+  const [sortBy, setSortBy] = useState("profit_loss");
+  const [order, setOrder] = useState("desc");
+  const [tradeSheetOpen, setTradeSheetOpen] = useState(false);
+  const [alertsSheetOpen, setAlertsSheetOpen] = useState(false);
+  const [telegramAlertFailed, setTelegramAlertFailed] = useState(false);
+  const [fabVisible, setFabVisible] = useState(false);
+  const liveModeNeedsPolling = useSyncExternalStore(subscribeLiveMode, getLiveModeActive, () => false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const feed = useLiveGoldFeed(Boolean(initData) && !liveModeVisible, 1000, {
     syncSilverToBackend: silverPriceUpdatesEnabled,
   });
+  const silverFeedIsFresh = feed.status === "live"
+    && feed.silverOuncePrice !== null
+    && feed.silverUpdatedAt !== null
+    && Date.now() - feed.silverUpdatedAt <= 60_000;
   const overviewQuery = useQuery({
-    queryKey: ["silver-overview", initData],
-    queryFn: () => getSilverOverview(initData),
+    queryKey: ["silver-overview", initData, sortBy, order],
+    queryFn: () => getSilverOverview(initData, sortBy, order),
     enabled: Boolean(initData),
-    refetchInterval: 30_000,
+    placeholderData: keepPreviousData,
+    refetchInterval: liveModeVisible
+      ? liveModeNeedsPolling ? LIVE_MODE_REFRESH_MS : false
+      : 30_000,
     refetchIntervalInBackground: false,
     staleTime: 5_000,
   });
@@ -84,11 +110,6 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
     refetchIntervalInBackground: false,
   });
   const serverPrice = Number(overviewQuery.data?.current_price?.price_per_troy_ounce);
-  const silverFeedIsFresh = feed.status === "live"
-    && feed.silverOuncePrice !== null
-    && feed.silverUpdatedAt !== null
-    && feed.updatedAt !== null
-    && feed.updatedAt - feed.silverUpdatedAt <= 60_000;
   const livePrice = silverFeedIsFresh
     ? feed.silverOuncePrice
     : Number.isFinite(serverPrice) && serverPrice > 0 ? serverPrice : null;
@@ -101,12 +122,25 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
   const [targetPrice, setTargetPrice] = useState("");
   const [alertDirection, setAlertDirection] = useState<GoldDirection>("ABOVE");
   const [activeTab, setActiveTab] = useState<"holdings" | "activity">("holdings");
+  useEffect(() => {
+    const element = actionsRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setFabVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const displayedPrice = livePrice === null ? null : perUnitPrice(livePrice, unit);
   const formatMoney = useCallback((value: number) => formatUsd(String(value), locale), [locale]);
   const statusText = feed.status === "live"
     ? silverFeedIsFresh ? t("silverLiveSource") : t("silverFeedUnavailable")
     : feed.status === "failed" ? t("silverFeedUnavailable") : t("silverConnecting");
+  const handleLiveModeVisibility = useCallback((visible: boolean) => {
+    setLiveModeVisible(visible);
+  }, []);
 
   const overview = overviewQuery.data;
   const summary = useMemo(() => {
@@ -132,10 +166,12 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
     mutationFn: (input: SilverTradeInput) => tradeMode === "BUY"
       ? createSilverPurchase(initData, input)
       : createSilverSale(initData, input),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
+      setTelegramAlertFailed(!result.telegram_alert_sent);
       setQuantity("");
       setNote("");
       await queryClient.invalidateQueries({ queryKey: ["silver-overview", initData] });
+      if (result.telegram_alert_sent) setTradeSheetOpen(false);
     },
   });
   const deletePurchaseMutation = useMutation({
@@ -156,6 +192,7 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
 
   const submitTrade = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setTelegramAlertFailed(false);
     tradeMutation.mutate({ unit, quantity, unit_price: unitPrice, note });
   };
   const submitAlert = (event: React.FormEvent<HTMLFormElement>) => {
@@ -163,8 +200,23 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
     createAlertMutation.mutate();
   };
   const alerts = alertsQuery.data ?? [];
+  const activeAlerts = alerts.filter((alert) => !alert.triggered_on).length;
   const holdings = overview?.holdings ?? [];
   const transactions = overview?.transactions ?? [];
+  const summaryForCard = summary && overview ? {
+    ...overview.summary,
+    quantity_grams: String(summary.quantityGrams),
+    cost_basis: String(summary.costBasis),
+    market_value: summary.marketValue === null ? null : String(summary.marketValue),
+    realized_profit_loss: String(summary.realized),
+    unrealized_profit_loss: summary.unrealized === null ? null : String(summary.unrealized),
+    total_profit_loss: summary.profitLoss === null ? null : String(summary.profitLoss),
+  } : null;
+  const onSortChange = (value: string) => {
+    const [nextSort, nextOrder] = value.split(":");
+    setSortBy(nextSort);
+    setOrder(nextOrder);
+  };
 
   return (
     <main className="gold-dashboard silver-dashboard mx-auto w-full max-w-[520px] space-y-4">
@@ -214,74 +266,81 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
         )}
       </Card>
 
-      <Card className="silver-summary-card">
-        <h2>{t("silverPortfolio")}</h2>
-        <div className="silver-summary-grid">
-          <div><span>{t("silverQuantity")}</span><strong>{summary ? `${summary.quantityGrams.toLocaleString(locale, { maximumFractionDigits: 3 })} ${t("silverGram")}` : "—"}</strong></div>
-          <div><span>{t("silverMarketValue")}</span><strong>{summary?.marketValue === null || !summary ? "—" : formatMoney(summary.marketValue)}</strong></div>
-          <div><span>{t("silverCostBasis")}</span><strong>{summary ? formatMoney(summary.costBasis) : "—"}</strong></div>
-          <div data-trend={summary?.profitLoss === null || !summary ? "flat" : summary.profitLoss >= 0 ? "up" : "down"}>
-            <span>{t("silverProfitLoss")}</span>
-            <strong>
-              {summary?.profitLoss === null || !summary ? "—" : (
-                <>
-                  {summary.profitLoss > 0 ? <ArrowUpRight aria-hidden="true" size={15} /> : summary.profitLoss < 0 ? <ArrowDownRight aria-hidden="true" size={15} /> : <Minus aria-hidden="true" size={15} />}
-                  {formatMoney(summary.profitLoss)}
-                </>
-              )}
-            </strong>
+      {summaryForCard && <MetalSummary metal="silver" summary={summaryForCard} />}
+
+      <div className="gold-actions" ref={actionsRef}>
+        <Button
+          className="gold-primary-action"
+          onClick={() => {
+            setTradeMode("BUY");
+            setTelegramAlertFailed(false);
+            setTradeSheetOpen(true);
+          }}
+          type="button"
+          variant="primary"
+        >
+          <Plus aria-hidden="true" size={18} /> {t("silverBuy")}
+        </Button>
+        <Button className="gold-alert-button" onClick={() => setAlertsSheetOpen(true)} type="button">
+          <Bell aria-hidden="true" size={17} /> {t("quickAlert")}
+          {activeAlerts > 0 && <span className="gold-badge">{activeAlerts}</span>}
+        </Button>
+      </div>
+      <div className="gold-tools-row">
+        <GoldKeepAwake />
+        <GoldLiveMode
+          dataUpdatedAt={overviewQuery.dataUpdatedAt}
+          frontendPriceUpdatesEnabled={silverPriceUpdatesEnabled}
+          history={history}
+          metal="silver"
+          onOpenChange={handleLiveModeVisibility}
+          price={livePrice}
+          updatedOn={overview?.current_price?.updated_on}
+          yesterdayPrice={null}
+        />
+      </div>
+      {overview?.price_performance && (
+        <GoldPricePerformanceSummary metal="silver" performance={overview.price_performance} />
+      )}
+      {overviewQuery.error && <p className="status-error rounded-xl px-4 py-3 text-sm" role="alert">{overviewQuery.error.message}</p>}
+      {alertsQuery.error && <p className="status-error rounded-xl px-4 py-3 text-sm" role="alert">{alertsQuery.error.message}</p>}
+
+      <Card className="gold-list-card silver-list-card">
+        <div className="gold-list-head">
+          <div className="gold-tabs" role="tablist">
+            <button aria-selected={activeTab === "holdings"} className="gold-tab" onClick={() => setActiveTab("holdings")} role="tab" type="button">{t("silverHoldings")} <span className="gold-tab-count">{holdings.length}</span></button>
+            <button aria-selected={activeTab === "activity"} className="gold-tab" onClick={() => setActiveTab("activity")} role="tab" type="button">{t("tabHistory")} <span className="gold-tab-count">{transactions.length}</span></button>
           </div>
+          <select
+            aria-label={t(activeTab === "holdings" ? "sortHoldings" : "sortTransactions")}
+            className="gold-sort-select"
+            onChange={(event) => onSortChange(event.target.value)}
+            value={`${sortBy}:${order}`}
+          >
+            <option value="profit_loss:desc">{t(activeTab === "holdings" ? "bestPL" : "highestPL")}</option>
+            <option value="profit_loss:asc">{t(activeTab === "holdings" ? "worstPL" : "lowestPL")}</option>
+            <option value="created_on:desc">{t("newestFirst")}</option>
+            <option value="created_on:asc">{t("oldestFirst")}</option>
+          </select>
         </div>
-      </Card>
-
-      <Card className="silver-trade-card">
-        <div className="silver-trade-tabs" role="tablist">
-          <button aria-pressed={tradeMode === "BUY"} onClick={() => setTradeMode("BUY")} type="button">{t("silverBuy")}</button>
-          <button aria-pressed={tradeMode === "SELL"} onClick={() => setTradeMode("SELL")} type="button">{t("silverSell")}</button>
-        </div>
-        <form className="silver-trade-form" onSubmit={submitTrade}>
-          <label>
-            {t("silverQuantity")} · {unitLabel(unit, t)}
-            <input min="0.00000001" onChange={(event) => setQuantity(event.target.value)} required step="any" type="number" value={quantity} />
-          </label>
-          <label>
-            {t("silverUnitPrice")} · USD / {unitLabel(unit, t)}
-            <input
-              min="0.00000001"
-              onChange={(event) => setUnitPrice(event.target.value)}
-              required
-              step="any"
-              type="number"
-              value={unitPrice || (displayedPrice === null ? "" : displayedPrice.toFixed(unit === "gram" ? 4 : 2))}
-            />
-          </label>
-          <label className="silver-note-field">
-            {t("silverNote")}
-            <input maxLength={500} onChange={(event) => setNote(event.target.value)} value={note} />
-          </label>
-          <Button disabled={tradeMutation.isPending || livePrice === null} type="submit" variant={tradeMode === "BUY" ? "primary" : "secondary"}>
-            {tradeMutation.isPending ? t("liveUpdating") : tradeMode === "BUY" ? t("silverBuy") : t("silverSell")}
-          </Button>
-          {tradeMutation.error && <p className="silver-form-error" role="alert">{tradeMutation.error.message}</p>}
-        </form>
-      </Card>
-
-      <Card className="silver-list-card">
-        <div className="silver-list-tabs" role="tablist">
-          <button aria-selected={activeTab === "holdings"} onClick={() => setActiveTab("holdings")} role="tab" type="button">{t("silverHoldings")} <span>{holdings.length}</span></button>
-          <button aria-selected={activeTab === "activity"} onClick={() => setActiveTab("activity")} role="tab" type="button">{t("silverActivity")} <span>{transactions.length}</span></button>
-        </div>
+        {deletePurchaseMutation.error && <p className="silver-form-error px-3 pt-2" role="alert">{deletePurchaseMutation.error.message}</p>}
         {activeTab === "holdings" ? (
-          <div className="silver-record-list">
+          <div className="gold-list-body silver-record-list">
             {holdings.length === 0 ? <p className="silver-empty">{t("silverNoHoldings")}</p> : holdings.map((holding) => (
               <article className="silver-record" key={holding.id}>
                 <div className="silver-record-main">
-                  <strong>{holding.quantity} {unitLabel(holding.unit, t)}</strong>
+                  <strong>{Number(holding.remaining_quantity).toLocaleString(locale, { maximumFractionDigits: 4 })} {unitLabel(holding.unit, t)}</strong>
                   <small>{new Date(holding.created_on).toLocaleDateString(locale)} · {formatMoney(Number(holding.unit_price))} / {unitLabel(holding.unit, t)}</small>
                 </div>
                 <div className="silver-record-value">
-                  <strong>{holding.market_value === null ? "—" : formatMoney(Number(holding.market_value))}</strong>
-                  <small>{t("silverRemaining")}: {Number(holding.remaining_quantity).toLocaleString(locale, { maximumFractionDigits: 4 })}</small>
+                  <strong className={holding.profit_loss === null ? "text-muted" : Number(holding.profit_loss) < 0 ? "pl-down" : "pl-up"}>
+                    {formatProfit(holding.profit_loss, locale)}
+                  </strong>
+                  <small>
+                    {holding.profit_loss === null || Number(holding.total_cost) <= 0
+                      ? "—"
+                      : `${Number(holding.profit_loss) > 0 ? "+" : ""}${((Number(holding.profit_loss) / Number(holding.total_cost)) * 100).toLocaleString(locale, { maximumFractionDigits: 2 })}%`}
+                  </small>
                 </div>
                 {holding.can_edit && (
                   <button
@@ -298,7 +357,7 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
             ))}
           </div>
         ) : (
-          <div className="silver-record-list">
+          <div className="gold-list-body silver-record-list">
             {transactions.length === 0 ? <p className="silver-empty">{t("silverNoActivity")}</p> : transactions.map((transaction) => (
               <article className="silver-record" key={transaction.id}>
                 <div className="silver-record-main">
@@ -315,33 +374,94 @@ export function SilverTrading({ onBack }: { onBack: () => void }) {
         )}
       </Card>
 
-      <Card className="silver-alert-card">
-        <h2><Bell aria-hidden="true" size={18} />{t("silverAlerts")}</h2>
-        <form className="silver-alert-form" onSubmit={submitAlert}>
-          <label>
-            {t("silverTargetPrice")} · USD / {t("silverTroyOunce")}
-            <input min="0.000001" onChange={(event) => setTargetPrice(event.target.value)} required step="any" type="number" value={targetPrice} />
-          </label>
-          <select aria-label={t("silverAlertDirection")} onChange={(event) => setAlertDirection(event.target.value as GoldDirection)} value={alertDirection}>
-            <option value="ABOVE">{t("silverAbove")}</option>
-            <option value="BELOW">{t("silverBelow")}</option>
-          </select>
-          <Button disabled={createAlertMutation.isPending} type="submit">{t("silverAddAlert")}</Button>
-        </form>
-        {createAlertMutation.error && <p className="silver-form-error" role="alert">{createAlertMutation.error.message}</p>}
-        <div className="silver-alert-list">
-          {alerts.map((alert) => (
-            <div className="silver-alert-row" key={alert.id}>
-              <span>{alert.direction === "ABOVE" ? t("silverAbove") : t("silverBelow")} <strong>{formatMoney(Number(alert.target_price_per_troy_ounce))}</strong> / {t("silverTroyOunce")}</span>
-              <button aria-label={`${t("delete")} ${t("silverAlerts")}`} className="silver-icon-button" disabled={deleteAlertMutation.isPending} onClick={() => deleteAlertMutation.mutate(alert.id)} type="button">
-                <Trash2 aria-hidden="true" size={15} />
-              </button>
-            </div>
-          ))}
-        </div>
-        {deletePurchaseMutation.error && <p className="silver-form-error" role="alert">{deletePurchaseMutation.error.message}</p>}
-        {deleteAlertMutation.error && <p className="silver-form-error" role="alert">{deleteAlertMutation.error.message}</p>}
-      </Card>
+      <button
+        aria-label={t("silverBuy")}
+        className="gold-fab"
+        data-visible={fabVisible && !tradeSheetOpen && !alertsSheetOpen ? "true" : "false"}
+        onClick={() => {
+          setTradeMode("BUY");
+          setTelegramAlertFailed(false);
+          setTradeSheetOpen(true);
+        }}
+        tabIndex={fabVisible && !tradeSheetOpen && !alertsSheetOpen ? 0 : -1}
+        type="button"
+      >
+        <Plus aria-hidden="true" size={24} strokeWidth={2.4} />
+      </button>
+      <BottomSheet
+        description={t("silverDescription")}
+        icon={<FileText size={17} />}
+        onClose={() => setTradeSheetOpen(false)}
+        open={tradeSheetOpen}
+        title={tradeMode === "BUY" ? t("silverBuy") : t("silverSell")}
+      >
+        <Card className="silver-trade-card">
+          <div className="silver-trade-tabs" role="tablist">
+            <button aria-pressed={tradeMode === "BUY"} onClick={() => setTradeMode("BUY")} type="button">{t("silverBuy")}</button>
+            <button aria-pressed={tradeMode === "SELL"} onClick={() => setTradeMode("SELL")} type="button">{t("silverSell")}</button>
+          </div>
+          <form className="silver-trade-form" onSubmit={submitTrade}>
+            <label>
+              {t("silverQuantity")} · {unitLabel(unit, t)}
+              <input min="0.00000001" onChange={(event) => setQuantity(event.target.value)} required step="any" type="number" value={quantity} />
+            </label>
+            <label>
+              {t("silverUnitPrice")} · USD / {unitLabel(unit, t)}
+              <input
+                min="0.00000001"
+                onChange={(event) => setUnitPrice(event.target.value)}
+                required
+                step="any"
+                type="number"
+                value={unitPrice || (displayedPrice === null ? "" : displayedPrice.toFixed(unit === "gram" ? 4 : 2))}
+              />
+            </label>
+            <label className="silver-note-field">
+              {t("silverNote")}
+              <input maxLength={500} onChange={(event) => setNote(event.target.value)} value={note} />
+            </label>
+            <Button disabled={tradeMutation.isPending || livePrice === null} type="submit" variant={tradeMode === "BUY" ? "primary" : "secondary"}>
+              {tradeMutation.isPending ? t("liveUpdating") : tradeMode === "BUY" ? t("silverBuy") : t("silverSell")}
+            </Button>
+            {telegramAlertFailed && <p className="silver-form-error" role="alert">{t("silverTelegramFailed")}</p>}
+            {tradeMutation.error && <p className="silver-form-error" role="alert">{tradeMutation.error.message}</p>}
+          </form>
+        </Card>
+      </BottomSheet>
+      <BottomSheet
+        description={t("silverDescription")}
+        icon={<Bell size={17} />}
+        onClose={() => setAlertsSheetOpen(false)}
+        open={alertsSheetOpen}
+        title={t("silverAlerts")}
+      >
+        <Card className="silver-alert-card">
+          <form className="silver-alert-form" onSubmit={submitAlert}>
+            <label>
+              {t("silverTargetPrice")} · USD / {t("silverTroyOunce")}
+              <input min="0.000001" onChange={(event) => setTargetPrice(event.target.value)} required step="any" type="number" value={targetPrice} />
+            </label>
+            <select aria-label={t("silverAlertDirection")} onChange={(event) => setAlertDirection(event.target.value as GoldDirection)} value={alertDirection}>
+              <option value="ABOVE">{t("silverAbove")}</option>
+              <option value="BELOW">{t("silverBelow")}</option>
+            </select>
+            <Button disabled={createAlertMutation.isPending} type="submit">{t("silverAddAlert")}</Button>
+          </form>
+          {alertsQuery.error && <p className="silver-form-error" role="alert">{alertsQuery.error.message}</p>}
+          {createAlertMutation.error && <p className="silver-form-error" role="alert">{createAlertMutation.error.message}</p>}
+          {deleteAlertMutation.error && <p className="silver-form-error" role="alert">{deleteAlertMutation.error.message}</p>}
+          <div className="silver-alert-list">
+            {alerts.map((alert) => (
+              <div className="silver-alert-row" key={alert.id}>
+                <span>{alert.direction === "ABOVE" ? t("silverAbove") : t("silverBelow")} <strong>{formatMoney(Number(alert.target_price_per_troy_ounce))}</strong> / {t("silverTroyOunce")}</span>
+                <button aria-label={`${t("delete")} ${t("silverAlerts")}`} className="silver-icon-button" disabled={deleteAlertMutation.isPending} onClick={() => deleteAlertMutation.mutate(alert.id)} type="button">
+                  <Trash2 aria-hidden="true" size={15} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </BottomSheet>
     </main>
   );
 }

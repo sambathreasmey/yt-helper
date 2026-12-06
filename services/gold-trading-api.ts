@@ -121,6 +121,7 @@ export type SilverTransaction = {
 
 export type SilverOverview = {
   current_price: SilverPrice | null;
+  price_performance?: GoldPricePerformance;
   summary: {
     quantity_grams: string;
     cost_basis: string;
