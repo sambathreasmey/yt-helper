@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import type { ReactNode } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Save, TrendingUp } from "lucide-react";
+import { Save, TrendingUp } from "@/components/icons";
 import { GoldIcon } from "@/components/icons/gold-icon";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";

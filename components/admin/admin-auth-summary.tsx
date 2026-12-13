@@ -14,7 +14,7 @@ import {
   Users,
   UserX,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,11 +58,30 @@ export function AdminLogin({ onLoggedIn }: { onLoggedIn: () => void }) {
         <CardDescription className="mt-1">Secure control center for Telegram users, alerts &amp; live feeds.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 p-0 pt-4">
-        <form onSubmit={submit} className="space-y-3">
-          <Input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
-          <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-          {error && <p className="text-xs text-red-400">{error}</p>}
-          <Button type="submit" variant="primary" className="w-full" disabled={busy || !username || !password}>
+        <form onSubmit={submit} className="space-y-3" noValidate>
+          <Input
+            aria-invalid={Boolean(error)}
+            aria-label="Username"
+            autoComplete="username"
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <Input
+            aria-invalid={Boolean(error)}
+            aria-label="Password"
+            autoComplete="current-password"
+            placeholder="Password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {error && (
+            <p className="status-error rounded-xl px-3 py-2 text-xs font-medium" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" variant="primary" className="min-h-11 w-full cursor-pointer" disabled={busy || !username || !password}>
             {busy ? "Signing in..." : "Sign in"}
           </Button>
         </form>
@@ -110,14 +129,25 @@ export function SummaryTiles({
   ];
   return (
     <section aria-label="Admin overview" className="admin-stats">
-      {items.map(([label, value, Icon, tone]) => (
-        <div className="admin-stat" data-tone={tone} key={label} title={STAT_TITLES[label] || label}>
+      {items.map(([label, value, Icon, tone], index) => (
+        <div
+          className="admin-stat stagger-slide-item"
+          data-tone={tone}
+          key={label}
+          style={{ "--stagger": index } as React.CSSProperties}
+          title={STAT_TITLES[label] || label}
+        >
           <Icon aria-hidden="true" size={15} strokeWidth={2.3} />
           <b className="tabular-nums">{summary ? Number(value) || 0 : "–"}</b>
           <small>{label}</small>
         </div>
       ))}
-      <button className="admin-stat admin-stat-action" onClick={onOpenActivity} type="button">
+      <button
+        className="admin-stat admin-stat-action stagger-slide-item"
+        onClick={onOpenActivity}
+        style={{ "--stagger": 7 } as React.CSSProperties}
+        type="button"
+      >
         <Clock3 aria-hidden="true" size={15} strokeWidth={2.3} />
         <b>More</b>
         <small>Activity</small>

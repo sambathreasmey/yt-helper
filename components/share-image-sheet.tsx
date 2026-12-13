@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Download, Eye, EyeOff, Share2 } from "lucide-react";
+import { Copy, Download, Eye, EyeOff, Share2 } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";

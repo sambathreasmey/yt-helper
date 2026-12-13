@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, ArrowDownRight, ArrowUpRight, Coins, Maximize, Minimize, Scale } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowUpRight, Maximize, Minimize, PlatinumIcon, Scale, SilverIcon } from "@/components/icons";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { AnimatedNumber } from "@/components/animated-number";
 import { GoldBullionArt } from "@/components/gold-bullion-art";
@@ -147,7 +147,13 @@ const MarketHero = memo(function MarketHero({
           <p className="landing-market-description">{t(metal === "gold" ? "landingMarketDescription" : metal === "silver" ? "landingSilverMarketDescription" : "landingPlatinumMarketDescription")}</p>
         </div>
         <div className="landing-market-art">
-          {metal === "gold" ? <GoldBullionArt /> : <Coins aria-hidden="true" className="landing-market-silver-art" strokeWidth={1.2} />}
+          {metal === "gold" ? (
+            <GoldBullionArt />
+          ) : metal === "silver" ? (
+            <SilverIcon aria-hidden="true" className="landing-market-silver-art" strokeWidth={1.35} />
+          ) : (
+            <PlatinumIcon aria-hidden="true" className="landing-market-silver-art" strokeWidth={1.35} />
+          )}
         </div>
       </div>
     </div>
@@ -330,7 +336,13 @@ const MarketStats = memo(function MarketStats({
       </div>
       <div>
         <span className="landing-market-stat-icon">
-          {metal === "gold" ? <GoldIcon aria-hidden="true" size={23} /> : <Coins aria-hidden="true" size={23} />}
+          {metal === "gold" ? (
+            <GoldIcon aria-hidden="true" size={23} />
+          ) : metal === "silver" ? (
+            <SilverIcon aria-hidden="true" size={23} />
+          ) : (
+            <PlatinumIcon aria-hidden="true" size={23} />
+          )}
         </span>
         <span className="landing-market-stat-label">{t("liveLow")}</span>
         <strong>{low === null ? "—" : <AnimatedNumber duration={500} format={format.price} key={unit} value={low} />}</strong>
@@ -366,6 +378,7 @@ export function LandingMarket() {
   const pageVisible = usePageVisible();
   const active = nearScreen && pageVisible;
   const [metal, setMetal] = useState<MarketMetal>("gold");
+  const [metalDir, setMetalDir] = useState<"next" | "prev">("next");
   const feed = useLiveGoldFeed(active, 250, { includePlatinum: metal === "platinum" });
   const goldSession = useMarketSession(feed.price, feed.updatedAt);
   const silverSession = useMarketSession(feed.silverOuncePrice, feed.silverUpdatedAt);
@@ -374,7 +387,11 @@ export function LandingMarket() {
   const [chartWindow, setChartWindow] = useState<ChartWindow>("2m");
   const fullscreen = useFullscreen<HTMLDivElement>();
   const onMetalChange = useCallback((next: MarketMetal) => {
-    setMetal(next);
+    const order: Record<MarketMetal, number> = { gold: 0, silver: 1, platinum: 2 };
+    setMetal((prev) => {
+      setMetalDir(order[next] >= order[prev] ? "next" : "prev");
+      return next;
+    });
     setUnit(next === "gold" ? "damlung" : "troy_ounce");
   }, []);
   const units = metal === "gold"
@@ -466,7 +483,7 @@ export function LandingMarket() {
           unitLabel={t(selected.label)}
         />
 
-        <div className="landing-market-dashboard">
+        <div className="landing-market-dashboard market-metal-slide" data-dir={metalDir} key={`market-${metal}`}>
           <MarketChartPanel
             chartWindow={chartWindow}
             formatClock={formatClock}

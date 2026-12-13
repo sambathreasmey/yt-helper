@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { Share2 } from "@/components/icons";
 import { useCallback, useState } from "react";
 import { ShareImageSheet, type ShareImageJob } from "@/components/share-image-sheet";
 import { formatShortDate, formatUsd, pricePerUnit, unitLabelKey } from "@/features/gold-trading/gold-format";

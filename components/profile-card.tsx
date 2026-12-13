@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, memo } from "react";
-import { UserRound } from "lucide-react";
+import { UserRound } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TelegramProfile } from "@/services/telegram-client";

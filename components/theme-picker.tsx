@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Palette } from "lucide-react";
+import { ChevronDown, Palette } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/providers/theme-provider";
 import { cn } from "@/lib/utils";

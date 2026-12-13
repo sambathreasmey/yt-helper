@@ -1,6 +1,6 @@
 "use client";
 
-import { Sun, SunDim } from "lucide-react";
+import { Sun, SunDim } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import { useLanguage } from "@/providers/language-provider";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Globe2, Save, Send } from "lucide-react";
+import { Globe2, Save, Send } from "@/components/icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { SheetTabs } from "@/components/sheet-tabs";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ExternalLink, Repeat2, RotateCcw, RotateCw, Send, Star } from "lucide-react";
+import { ArrowLeft, ExternalLink, Repeat2, RotateCcw, RotateCw, Send, Star } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useYouTubePlayer } from "@/hooks/use-youtube-player";
 import { useLanguage } from "@/providers/language-provider";

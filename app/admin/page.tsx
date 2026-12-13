@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Globe2, LayoutDashboard, LogOut, Megaphone, Send, ShieldCheck, Timer } from "lucide-react";
+import { Globe2, LayoutDashboard, LogOut, Megaphone, Send, ShieldCheck, Timer } from "@/components/icons";
 import { GoldIcon } from "@/components/icons/gold-icon";
 import { AdminBackButton } from "@/components/admin/admin-back-button";
 import { AppToast } from "@/components/app-toast";
@@ -75,7 +75,7 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
     <PullToRefresh onRefresh={refreshAll}>
       <main className="admin-page mx-auto w-full max-w-[1100px] space-y-3 p-2 sm:space-y-4 sm:p-4">
         <AdminBackButton />
-        <header className="admin-toolbar relative z-[60] flex items-center justify-between gap-3 rounded-[28px] border border-border px-4 py-3 shadow-glass sm:px-5">
+        <header className="admin-toolbar admin-menubar-v2 relative z-[60] flex flex-wrap items-center justify-between gap-3 rounded-[26px] border border-border px-4 py-3 shadow-glass sm:px-5">
           <div className="admin-toolbar-brand flex min-w-0 items-center gap-3">
             <span className="admin-toolbar-icon" aria-hidden="true"><LayoutDashboard size={21} /></span>
             <div className="min-w-0">
@@ -94,6 +94,11 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
               <p className="mt-0.5 text-[11px] text-muted sm:text-xs">Executive operations &amp; Telegram control center</p>
             </div>
           </div>
+          <nav aria-label="Dashboard sections" className="admin-quick-nav">
+            <a href="#admin-overview">Overview</a>
+            <a href="#admin-controls">Controls</a>
+            <a href="#admin-users">Users</a>
+          </nav>
           <div className="flex items-center gap-2">
             <ThemePicker />
             <Button size="sm" onClick={onSignOut}><LogOut aria-hidden="true" size={15} /><span className="hidden sm:inline">Sign out</span></Button>
@@ -102,10 +107,10 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
 
         {error && <p className="status-error flex items-center gap-2 rounded-xl px-3 py-2 text-xs" role="alert"><ShieldCheck aria-hidden="true" size={16} />{error}</p>}
 
-        <div className="admin-section-label">Live overview</div>
+        <div className="admin-section-label" id="admin-overview">Live overview</div>
         <SummaryTiles onOpenActivity={() => open("activity")} summary={summary} />
 
-        <div className="admin-section-label">App controls</div>
+        <div className="admin-section-label" id="admin-controls">App controls</div>
         <section aria-label="Manage the app" className="admin-tiles">
           <AdminTile
             icon={GoldIcon}
@@ -158,7 +163,7 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
           <AdminTile icon={Send} onClick={() => open("message")} status="Private Telegram message" title="Message a user" tone="green" />
         </section>
 
-        <div className="admin-section-label">User directory</div>
+        <div className="admin-section-label" id="admin-users">User directory</div>
         <UserList onSelect={(chatId) => { setSelectedChatId(chatId); open("user"); }} />
       </main>
 

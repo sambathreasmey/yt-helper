@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, CirclePlay, Megaphone, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Megaphone, ShieldCheck, YouTubeIcon } from "@/components/icons";
 import { GoldIcon } from "@/components/icons/gold-icon";
 import { GoldPageSkeleton } from "@/components/gold-skeleton";
 import { PullToRefresh } from "@/components/pull-to-refresh";
@@ -200,7 +200,7 @@ export function AppFeatureShell() {
           )}
           {youtubeEnabled || goldEnabled ? (
             <div className="content-shell mx-auto w-full max-w-[520px] pb-24">
-              <div className="feature-page-enter" key={visibleFeature}>
+              <div className="feature-page-enter" data-dir={switchDirection ?? undefined} key={visibleFeature}>
                 {visibleFeature === "gold" ? <GoldTrading /> : <YouTubeHelper />}
               </div>
             </div>
@@ -217,56 +217,85 @@ export function AppFeatureShell() {
         </>
       )}
       </PullToRefresh>
-      {(!maintenanceMode || isAdmin) && (
-        <nav
-          className="feature-nav-dock glass fixed bottom-[calc(var(--tg-safe-area-inset-bottom,0px)+12px)] left-1/2 z-40 flex w-[min(520px,calc(100vw-32px))] -translate-x-1/2 items-center rounded-full p-1.5"
-          aria-label={t("featureNavigation")}
-          data-switch-direction={switchDirection ?? undefined}
-          data-hidden={!navVisible ? "true" : undefined}
-          data-item-count={(maintenanceMode ? 0 : Number(youtubeEnabled) + Number(goldEnabled)) + Number(isAdmin)}
-          aria-hidden={!navVisible}
-          inert={!navVisible}
-        >
-          {!maintenanceMode && (
-            (youtubeEnabled && goldEnabled) || (isAdmin && (youtubeEnabled || goldEnabled))
-          ) && (
-            <span aria-hidden="true" className="feature-nav-indicator" data-feature={visibleFeature} />
-          )}
-          {!maintenanceMode && youtubeEnabled && (
-            <button
-              className={`${featureButtonClass} ${visibleFeature === "youtube" ? "is-active" : "text-muted hover:text-foreground"}`}
-              style={visibleFeature === "youtube" ? selectedFeatureStyle : undefined}
-              onClick={() => selectFeature("youtube")}
-              type="button"
-              aria-current={visibleFeature === "youtube" ? "page" : undefined}
-            >
-              <CirclePlay aria-hidden="true" size={22} strokeWidth={2.2} />
-              <span>{t("youtube")}</span>
-            </button>
-          )}
-          {!maintenanceMode && goldEnabled && (
-            <button
-              className={`${featureButtonClass} ${visibleFeature === "gold" ? "is-active" : "text-muted hover:text-foreground"}`}
-              style={visibleFeature === "gold" ? selectedFeatureStyle : undefined}
-              onClick={() => selectFeature("gold")}
-              type="button"
-              aria-current={visibleFeature === "gold" ? "page" : undefined}
-            >
-              <GoldIcon aria-hidden="true" size={22} strokeWidth={2.2} />
-              <span>{t("goldTrading")}</span>
-            </button>
-          )}
-          {isAdmin && (
-            <Link
-              className={`${featureButtonClass} text-muted hover:text-foreground`}
-              href="/admin"
-            >
-              <ShieldCheck aria-hidden="true" size={22} strokeWidth={2.2} />
-              <span>{t("adminMenu")}</span>
-            </Link>
-          )}
-        </nav>
-      )}
+      {(!maintenanceMode || isAdmin) && (() => {
+        const dockItems = [
+          ...(!maintenanceMode && youtubeEnabled ? ["youtube" as const] : []),
+          ...(!maintenanceMode && goldEnabled ? ["gold" as const] : []),
+          ...(isAdmin ? ["admin" as const] : []),
+        ];
+        const activeDockIndex = Math.max(
+          0,
+          dockItems.indexOf(maintenanceMode ? "admin" : visibleFeature),
+        );
+        return (
+          <nav
+            className="feature-nav-dock nav-dock-v2 glass fixed bottom-[calc(var(--tg-safe-area-inset-bottom,0px)+12px)] left-1/2 z-40 w-[min(460px,calc(100vw-24px))] -translate-x-1/2 rounded-full p-1.5"
+            aria-label={t("featureNavigation")}
+            data-active-feature={maintenanceMode ? "admin" : visibleFeature}
+            data-switch-direction={switchDirection ?? undefined}
+            data-hidden={!navVisible ? "true" : undefined}
+            data-item-count={dockItems.length}
+            style={
+              {
+                "--dock-cols": dockItems.length,
+                "--dock-index": activeDockIndex,
+              } as React.CSSProperties
+            }
+            aria-hidden={!navVisible}
+            inert={!navVisible}
+          >
+            {dockItems.length > 1 && (
+              <span
+                aria-hidden="true"
+                className="nav-dock-slider"
+                data-feature={maintenanceMode ? "admin" : visibleFeature}
+              />
+            )}
+            {!maintenanceMode && youtubeEnabled && (
+              <button
+                className={`${featureButtonClass} nav-dock-item ${visibleFeature === "youtube" ? "is-active" : "text-muted hover:text-foreground"}`}
+                data-tab="youtube"
+                style={visibleFeature === "youtube" ? selectedFeatureStyle : undefined}
+                onClick={() => selectFeature("youtube")}
+                type="button"
+                aria-current={visibleFeature === "youtube" ? "page" : undefined}
+              >
+                <span aria-hidden="true" className="nav-dock-pod">
+                  <YouTubeIcon size={22} />
+                </span>
+                <span className="nav-dock-label">{t("youtube")}</span>
+              </button>
+            )}
+            {!maintenanceMode && goldEnabled && (
+              <button
+                className={`${featureButtonClass} nav-dock-item ${visibleFeature === "gold" ? "is-active" : "text-muted hover:text-foreground"}`}
+                data-tab="gold"
+                style={visibleFeature === "gold" ? selectedFeatureStyle : undefined}
+                onClick={() => selectFeature("gold")}
+                type="button"
+                aria-current={visibleFeature === "gold" ? "page" : undefined}
+              >
+                <span aria-hidden="true" className="nav-dock-pod">
+                  <GoldIcon size={22} />
+                </span>
+                <span className="nav-dock-label">{t("goldTrading")}</span>
+              </button>
+            )}
+            {isAdmin && (
+              <Link
+                className={`${featureButtonClass} nav-dock-item text-muted hover:text-foreground`}
+                data-tab="admin"
+                href="/admin"
+              >
+                <span aria-hidden="true" className="nav-dock-pod">
+                  <ShieldCheck size={21} strokeWidth={2} />
+                </span>
+                <span className="nav-dock-label">{t("adminMenu")}</span>
+              </Link>
+            )}
+          </nav>
+        );
+      })()}
     </>
   );
 }

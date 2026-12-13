@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Play } from "lucide-react";
+import { ChevronDown, Play } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { HomeScreenDemo } from "@/components/home-screen-demo";
 import { useLanguage } from "@/providers/language-provider";

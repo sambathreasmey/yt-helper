@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { ChevronRight, Flame, Plus, Smartphone } from "lucide-react";
+import { ChevronRight, Flame, Plus, Smartphone } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { HomeScreenGuide } from "@/components/home-screen-guide";
 import { useLanguage } from "@/providers/language-provider";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ComponentType, type CSSProperties } from "react";
-import { Check, RotateCcw, Sparkles, WandSparkles, type LucideProps } from "lucide-react";
+import { Check, RotateCcw, Sparkles, WandSparkles, type LucideProps } from "@/components/icons";
 import { useTheme } from "@/providers/theme-provider";
 import { cn } from "@/lib/utils";
 import { useLanguage, type TranslationKey } from "@/providers/language-provider";

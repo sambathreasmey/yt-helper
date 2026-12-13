@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Clock3, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Clock3, Minus } from "@/components/icons";
 import { LiveTicker, type TickerPoint } from "@/components/live-ticker";
 import { pricePerUnit, unitLabelKey, units } from "@/features/gold-trading/gold-format";
 import type { GoldUnit } from "@/services/gold-trading-api";

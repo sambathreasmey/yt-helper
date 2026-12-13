@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
-import { Play, X } from "lucide-react";
+import { Play, X } from "@/components/icons";
 import { useLanguage } from "@/providers/language-provider";
 
 export function WelcomeBannerDemo() {

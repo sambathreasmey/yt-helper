@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { UserRound } from "lucide-react";
+import { UserRound } from "@/components/icons";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { SheetTabs } from "@/components/sheet-tabs";
 import { UserAvatar } from "@/components/admin/user-avatar";

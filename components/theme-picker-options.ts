@@ -29,7 +29,7 @@ import {
   Grid3X3,
   Maximize2,
   type LucideProps,
-} from "lucide-react";
+} from "@/components/icons";
 import type { Appearance } from "@/providers/theme-config";
 import type { TranslationKey } from "@/providers/language-provider";
 

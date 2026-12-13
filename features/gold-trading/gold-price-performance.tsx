@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartNoAxesCombined, ChevronDown } from "lucide-react";
+import { ChartNoAxesCombined, ChevronDown } from "@/components/icons";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";

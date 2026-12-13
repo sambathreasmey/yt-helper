@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Megaphone } from "lucide-react";
+import { ExternalLink, Megaphone } from "@/components/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/providers/language-provider";

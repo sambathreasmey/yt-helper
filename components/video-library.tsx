@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Clock3, Play, Star } from "lucide-react";
+import { Clock3, Play, Star } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getVideoThumbnail } from "@/services/youtube";

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { formatUserName, type UserNameLike } from "@/components/admin/ui";
 
 interface AvatarUser extends UserNameLike {

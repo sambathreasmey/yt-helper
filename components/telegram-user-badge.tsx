@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { UserRound } from "lucide-react";
+import { UserRound } from "@/components/icons";
 import type { TelegramProfile } from "@/services/telegram-client";
 
 export function TelegramUserBadge({ profile }: { profile: TelegramProfile | null }) {

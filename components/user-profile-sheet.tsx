@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, UserRound } from "lucide-react";
+import { Crown, UserRound } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { useTelegram } from "@/hooks/use-telegram";

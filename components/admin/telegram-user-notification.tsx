@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Send, UserRound } from "lucide-react";
+import { Send, UserRound } from "@/components/icons";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";

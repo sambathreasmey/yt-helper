@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Send } from "lucide-react";
+import { ArrowRight, Send } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/providers/language-provider";
 import { cn } from "@/lib/utils";

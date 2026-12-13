@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Clock3, Coins, Signal, TrendingDown, TrendingUp, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Clock3, Coins, Signal, TrendingDown, TrendingUp, X } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatedNumber } from "@/components/animated-number";
 import { GoldBullionArt } from "@/components/gold-bullion-art";

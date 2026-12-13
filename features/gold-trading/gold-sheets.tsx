@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownToLine, ArrowUpFromLine, Bell, FileText, Pencil, Trash2, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Bell, FileText, Pencil, Trash2, Wallet } from "@/components/icons";
 import { GoldIcon } from "@/components/icons/gold-icon";
 import { useState, type FormEvent } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";

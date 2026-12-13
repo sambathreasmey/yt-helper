@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpFromLine, ChartNoAxesCombined, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowUpFromLine, ChartNoAxesCombined, TrendingDown, TrendingUp } from "@/components/icons";
 import { memo, useCallback } from "react";
 import { AnimatedNumber } from "@/components/animated-number";
 import { GoldSummaryMenu } from "@/components/gold-summary-menu";

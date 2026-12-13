@@ -1,13 +1,13 @@
 "use client";
 
 import { memo, useState, type ReactNode } from "react";
-import { CirclePlay, Clapperboard, Film, Headphones, Play, type LucideIcon } from "lucide-react";
+import { CirclePlay, Clapperboard, Film, Headphones, Play, YouTubeIcon, type LucideIcon } from "@/components/icons";
 import { ThemePicker } from "@/components/theme-picker";
 import { useTheme } from "@/providers/theme-provider";
 import { useLanguage } from "@/providers/language-provider";
 
 const appIconComponents: Record<string, LucideIcon> = {
-  "circle-play": CirclePlay,
+  "circle-play": YouTubeIcon,
   play: Play,
   film: Film,
   clapperboard: Clapperboard,
@@ -45,7 +45,7 @@ function AppHeaderImpl({
   const brandClass = brandVariant === "gold" ? "gold-brand-mark" : "youtube-brand-mark";
 
   return (
-    <header className="youtube-header mb-5 flex min-h-14 items-center gap-3" data-layout-slot="header">
+    <header className="youtube-header app-topbar-v2 mb-5 flex min-h-14 items-center gap-3" data-brand={brandVariant} data-layout-slot="header">
       {avatar ? (
         <button
           aria-label={avatar.label}

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { ArrowRight, Play, Sparkles } from "lucide-react";
+import { ArrowRight, Play, Sparkles, YouTubeIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/providers/language-provider";
@@ -45,9 +45,9 @@ function HomeHeroImpl({ countdown, countdownDurationSeconds, loading = false, on
         <Sparkles aria-hidden="true" size={11} />
         YouTube · 1-Tap
       </span>
-      <span className="youtube-hero-copy relative z-10 flex min-w-0 items-center gap-3">
-        <span className="youtube-hero-logo grid size-[4.25rem] shrink-0 place-items-center rounded-[1.35rem]">
-          <Play aria-hidden="true" className="fill-current" size={39} strokeWidth={1.7} />
+      <span className="youtube-hero-copy relative z-10 flex min-w-0 items-center gap-3.5">
+        <span className="youtube-hero-logo grid size-[4.35rem] shrink-0 place-items-center rounded-[1.4rem]">
+          <YouTubeIcon aria-hidden="true" size={40} />
         </span>
         <span className="min-w-0">
           <span className="block text-xl font-extrabold tracking-tight">{t("openYouTube")}</span>

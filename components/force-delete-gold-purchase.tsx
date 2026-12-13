@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { AlertTriangle, Trash2 } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useTelegram } from "@/hooks/use-telegram";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis, Share2 } from "lucide-react";
+import { Ellipsis, Share2 } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionMenuSheet, type MenuAction } from "@/components/action-menu-sheet";
 import { ShareImageSheet, type ShareImageJob } from "@/components/share-image-sheet";

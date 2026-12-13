@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, ExternalLink, Newspaper } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, Newspaper } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/providers/language-provider";

@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ChartNoAxesCombined, ChevronRight, Coins, Plus } from "lucide-react";
+import { Bell, ChartNoAxesCombined, ChevronRight, PlatinumIcon, Plus, SilverIcon } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AppHeader } from "@/components/app-header";
@@ -72,17 +72,34 @@ type GoldScreen = "trading" | "news";
 
 const TOAST_MS = 3400;
 
+const METAL_ORDER: Record<"gold" | "silver" | "platinum", number> = {
+  gold: 0,
+  silver: 1,
+  platinum: 2,
+};
+
 export function GoldTrading() {
   const [selectedMetal, setSelectedMetal] = useState<"gold" | "silver" | "platinum">("gold");
-  const handleSelectMetal = useCallback((metal: "gold" | "silver" | "platinum") => setSelectedMetal(metal), []);
+  const [metalDir, setMetalDir] = useState<"next" | "prev">("next");
+  const handleSelectMetal = useCallback((metal: "gold" | "silver" | "platinum") => {
+    setSelectedMetal((prev) => {
+      if (prev === metal) return prev;
+      setMetalDir(METAL_ORDER[metal] >= METAL_ORDER[prev] ? "next" : "prev");
+      return metal;
+    });
+  }, []);
 
-  if (selectedMetal === "silver") {
-    return <SilverTrading onBack={() => setSelectedMetal("gold")} onSelectMetal={handleSelectMetal} />;
-  }
-  if (selectedMetal === "platinum") {
-    return <PlatinumTrading onBack={() => setSelectedMetal("gold")} onSelectMetal={handleSelectMetal} />;
-  }
-  return <GoldTradingView onSelectMetal={handleSelectMetal} />;
+  return (
+    <div className="metal-view-slide" data-dir={metalDir} key={selectedMetal}>
+      {selectedMetal === "silver" ? (
+        <SilverTrading onBack={() => handleSelectMetal("gold")} onSelectMetal={handleSelectMetal} />
+      ) : selectedMetal === "platinum" ? (
+        <PlatinumTrading onBack={() => handleSelectMetal("gold")} onSelectMetal={handleSelectMetal} />
+      ) : (
+        <GoldTradingView onSelectMetal={handleSelectMetal} />
+      )}
+    </div>
+  );
 }
 
 function GoldTradingView({
@@ -344,16 +361,16 @@ function GoldTradingView({
 
   return (
     <main className="gold-dashboard mx-auto w-full max-w-[520px] space-y-4">
-      <AppHeader avatar={headerAvatar} title={t("goldTrading")} subtitle={t("goldSubtitle")} brandIcon={ChartNoAxesCombined} brandVariant="gold" />
+      <AppHeader avatar={headerAvatar} title={t("goldTrading")} subtitle={t("goldSubtitle")} brandIcon={GoldIcon} brandVariant="gold" />
       <div aria-label={t("silverChooseMetal")} className="silver-metal-tabs metal-switcher" data-active-metal="gold" role="group">
         <button aria-pressed="true" data-metal="gold" type="button">
           <GoldIcon aria-hidden="true" size={15} />{t("goldTrading")}
         </button>
         <button aria-pressed="false" data-metal="silver" onClick={() => onSelectMetal("silver")} type="button">
-          <Coins aria-hidden="true" size={15} />{t("silverTrading")}
+          <SilverIcon aria-hidden="true" size={15} />{t("silverTrading")}
         </button>
         <button aria-pressed="false" data-metal="platinum" onClick={() => onSelectMetal("platinum")} type="button">
-          <Coins aria-hidden="true" size={15} />{t("platinumTrading")}
+          <PlatinumIcon aria-hidden="true" size={15} />{t("platinumTrading")}
         </button>
       </div>
       <GoldNewsBar
@@ -502,7 +519,7 @@ function GoldTradingView({
           </select>
         </div>
 
-        <div className="gold-list-body" role="tabpanel">
+        <div className="gold-list-body tab-slide-enter" data-dir={tab === "history" ? "next" : "prev"} key={tab} role="tabpanel">
           {overviewQuery.isPending && <GoldHoldingsSkeleton />}
 
           {tab === "holdings" && overview && (
@@ -518,7 +535,7 @@ function GoldTradingView({
                   </Button>
                 </div>
               )}
-              {overview.holdings.map((holding) => {
+              {overview.holdings.map((holding, index) => {
                 const unit = t(unitLabelKey(holding.unit));
                 const profitLoss = holding.profit_loss === null ? Number.NaN : Number(holding.profit_loss);
                 const totalCost = Number(holding.total_cost);
@@ -528,9 +545,10 @@ function GoldTradingView({
                     : null;
                 return (
                   <button
-                    className="gold-holding-row"
+                    className="gold-holding-row stagger-slide-item"
                     key={holding.id}
                     onClick={() => openSheet("holding", holding.id)}
+                    style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
                     type="button"
                   >
                     <span aria-hidden="true" className="gold-row-badge">#{holding.id}</span>
@@ -564,10 +582,14 @@ function GoldTradingView({
               {overview.transactions.length === 0 && (
                 <p className="gold-empty-state text-sm text-muted">{t("historyEmpty")}</p>
               )}
-              {overview.transactions.map((transaction) => {
+              {overview.transactions.map((transaction, index) => {
                 const unit = t(unitLabelKey(transaction.unit));
                 return (
-                  <div key={transaction.id} className="gold-transaction-row flex items-center justify-between gap-3">
+                  <div
+                    key={transaction.id}
+                    className="gold-transaction-row stagger-slide-item flex items-center justify-between gap-3"
+                    style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
+                  >
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                         <span className="gold-transaction-type" data-type={transaction.type}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Coins, FileText, Plus, Trash2 } from "lucide-react";
+import { Bell, FileText, PlatinumIcon, Plus, SilverIcon, Trash2 } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppHeader } from "@/components/app-header";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -426,24 +426,26 @@ export function PreciousMetalTrading({
   const activeAlerts = alerts.filter((alert) => !alert.triggered_on).length;
   const transactions = overview?.transactions ?? [];
 
+  const MetalBrandIcon = metal === "platinum" ? PlatinumIcon : SilverIcon;
+
   return (
     <main className="gold-dashboard silver-dashboard mx-auto w-full max-w-[520px] space-y-4" data-metal={metal}>
-      <AppHeader brandIcon={Coins} brandVariant="gold" subtitle={t(copy.description)} title={t(copy.title)} />
+      <AppHeader brandIcon={MetalBrandIcon} brandVariant="gold" subtitle={t(copy.description)} title={t(copy.title)} />
       <div aria-label={t("silverChooseMetal")} className="silver-metal-tabs metal-switcher" data-active-metal={metal} role="group">
         <button aria-pressed="false" data-metal="gold" onClick={() => selectMetal("gold")} type="button">
           <GoldIcon aria-hidden="true" size={15} />{t("goldTrading")}
         </button>
         <button aria-pressed={metal === "silver"} data-metal="silver" onClick={() => selectMetal("silver")} type="button">
-          <Coins aria-hidden="true" size={15} />{t("silverTrading")}
+          <SilverIcon aria-hidden="true" size={15} />{t("silverTrading")}
         </button>
         <button aria-pressed={metal === "platinum"} data-metal="platinum" onClick={() => selectMetal("platinum")} type="button">
-          <Coins aria-hidden="true" size={15} />{t("platinumTrading")}
+          <PlatinumIcon aria-hidden="true" size={15} />{t("platinumTrading")}
         </button>
       </div>
 
       <Card className="silver-price-card" data-metal={metal}>
         <div className="silver-price-heading">
-          <span className="silver-metal-mark"><Coins aria-hidden="true" size={22} /></span>
+          <span className="silver-metal-mark"><MetalBrandIcon aria-hidden="true" size={22} /></span>
           <div>
             <strong>{t(copy.price)}</strong>
             <span data-live={feedIsFresh ? "true" : "false"}>
@@ -538,25 +540,29 @@ export function PreciousMetalTrading({
         </div>
         {deletePurchaseMutation.error && <p className="silver-form-error px-3 pt-2" role="alert">{deletePurchaseMutation.error.message}</p>}
         {activeTab === "holdings" ? (
-          <div className="gold-list-body silver-record-list">
+          <div className="gold-list-body silver-record-list tab-slide-enter" data-dir="prev" key="holdings">
             {holdings.length === 0 ? (
               <div className="empty-portfolio-card">
                 <span aria-hidden="true" className="empty-portfolio-icon" data-metal={metal}>
-                  <Coins size={24} strokeWidth={1.9} />
+                  <MetalBrandIcon size={24} strokeWidth={1.9} />
                 </span>
                 <p className="text-sm font-medium text-muted">{t(copy.noHoldings)}</p>
                 <Button className="empty-portfolio-cta" onClick={openBuySheet} size="sm" type="button" variant="primary">
                   <Plus aria-hidden="true" size={15} /> {t("firstPurchaseCta")}
                 </Button>
               </div>
-            ) : holdings.map((holding) => {
+            ) : holdings.map((holding, index) => {
               const pl = holding.profit_loss === null ? Number.NaN : Number(holding.profit_loss);
               const totalCost = Number(holding.total_cost);
               const pct = Number.isFinite(pl) && Number.isFinite(totalCost) && totalCost > 0
                 ? (pl / totalCost) * 100
                 : null;
               return (
-                <article className="silver-record" key={holding.id}>
+                <article
+                  className="silver-record stagger-slide-item"
+                  key={holding.id}
+                  style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
+                >
                   <div className="silver-record-main">
                     <strong>{Number(holding.remaining_quantity).toLocaleString(locale, { maximumFractionDigits: 4 })} {unitLabel(holding.unit)}</strong>
                     <small>{new Date(holding.created_on).toLocaleDateString(locale)} · {formatMoney(Number(holding.unit_price))} / {unitLabel(holding.unit)}</small>
@@ -591,9 +597,13 @@ export function PreciousMetalTrading({
             })}
           </div>
         ) : (
-          <div className="gold-list-body silver-record-list">
-            {transactions.length === 0 ? <p className="silver-empty">{t(copy.noActivity)}</p> : transactions.map((transaction) => (
-              <article className="silver-record" key={transaction.id}>
+          <div className="gold-list-body silver-record-list tab-slide-enter" data-dir="next" key="activity">
+            {transactions.length === 0 ? <p className="silver-empty">{t(copy.noActivity)}</p> : transactions.map((transaction, index) => (
+              <article
+                className="silver-record stagger-slide-item"
+                key={transaction.id}
+                style={{ "--stagger": Math.min(index, 7) } as React.CSSProperties}
+              >
                 <div className="silver-record-main">
                   <strong>{transaction.type === "BUY" ? t(copy.buy) : t(copy.sell)} · {transaction.quantity} {unitLabel(transaction.unit)}</strong>
                   <small>{new Date(transaction.created_on).toLocaleString(locale)}</small>
@@ -634,11 +644,22 @@ export function PreciousMetalTrading({
           <form className="silver-trade-form" onSubmit={submitTrade}>
             <label>
               {t(copy.quantity)} · {unitLabel(unit)}
-              <input min="0.00000001" onChange={(event) => setQuantity(event.target.value)} required step="any" type="number" value={quantity} />
+              <input
+                aria-invalid={quantity !== "" && (!Number.isFinite(Number(quantity)) || Number(quantity) <= 0)}
+                inputMode="decimal"
+                min="0.00000001"
+                onChange={(event) => setQuantity(event.target.value)}
+                required
+                step="any"
+                type="number"
+                value={quantity}
+              />
             </label>
             <label>
               {t(copy.unitPrice)} · USD / {unitLabel(unit)}
               <input
+                aria-invalid={effectiveUnitPrice !== "" && (!Number.isFinite(Number(effectiveUnitPrice)) || Number(effectiveUnitPrice) <= 0)}
+                inputMode="decimal"
                 min="0.00000001"
                 onChange={(event) => {
                   setUnitPriceTouched(true);

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, RefreshCw } from "lucide-react";
+import { ArrowDown, RefreshCw } from "@/components/icons";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/providers/language-provider";
