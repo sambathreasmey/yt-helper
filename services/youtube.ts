@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "@/lib/api-client";
+
 const VIDEO_ID = /^[\w-]{11}$/;
 const VIDEO_HOSTS = new Set<string>(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"]);
 
@@ -29,8 +31,10 @@ export function parseYouTubeVideoId(value: string | null | undefined): string | 
 
 export async function fetchVideoTitle(videoId: string): Promise<string> {
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://youtu.be/${videoId}`)}`,
+      {},
+      8_000,
     );
     if (!response.ok) return videoId;
     const result = (await response.json()) as { title?: unknown };

@@ -88,10 +88,14 @@ export function createPriceSync({
       if (inFlight || !Number.isFinite(price) || price <= 0) return;
       if (now() < Math.max(nextAt, storedNextAt())) return;
       if (locks) {
-        await locks.request(lockName, { ifAvailable: true }, async (lock) => {
-          if (lock) await attempt(price);
-        });
-        return;
+        try {
+          await locks.request(lockName, { ifAvailable: true }, async (lock) => {
+            if (lock) await attempt(price);
+          });
+          return;
+        } catch {
+          // Some WebViews throw SecurityError for Web Locks; fall back to local schedule.
+        }
       }
       await attempt(price);
     },

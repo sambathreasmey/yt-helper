@@ -39,6 +39,7 @@ function AdvertisementForm({ onSaved }: { onSaved: (message: string) => void }) 
   const queryClient = useQueryClient();
   const settingQuery = useAdvertisementQuery();
   const [setting, setSetting] = useState(settingQuery.data ?? EMPTY_ADVERTISEMENT);
+  const [dirty, setDirty] = useState(false);
   const saveMutation = useMutation({
     mutationFn: async (value: AdvertisementSettingData) => {
       const response = await updateAdvertisementSetting(value);
@@ -48,6 +49,8 @@ function AdvertisementForm({ onSaved }: { onSaved: (message: string) => void }) 
       return response.data;
     },
     onSuccess: async (savedSetting) => {
+      setDirty(false);
+      setSetting(savedSetting);
       queryClient.setQueryData(QUERY_KEY, savedSetting);
       await queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       onSaved("Advertisement settings saved.");
@@ -55,8 +58,8 @@ function AdvertisementForm({ onSaved }: { onSaved: (message: string) => void }) 
   });
 
   useEffect(() => {
-    if (settingQuery.data) setSetting(settingQuery.data);
-  }, [settingQuery.data]);
+    if (settingQuery.data && !dirty) setSetting(settingQuery.data);
+  }, [dirty, settingQuery.data]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +73,10 @@ function AdvertisementForm({ onSaved }: { onSaved: (message: string) => void }) 
   }
 
   const valid = !setting.enabled || Boolean(setting.title.trim() && setting.message.trim());
-  const update = (patch: Partial<AdvertisementSettingData>) => setSetting((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<AdvertisementSettingData>) => {
+    setDirty(true);
+    setSetting((current) => ({ ...current, ...patch }));
+  };
 
   return (
     <form className="space-y-3" onSubmit={submit}>

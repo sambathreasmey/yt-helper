@@ -6,13 +6,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getAutoRedirectSetting, updateAutoRedirectSetting } from "@/services/dashboard-api";
+import { AUTO_REDIRECT_QUERY_KEY, getAutoRedirectSetting, updateAutoRedirectSetting } from "@/services/dashboard-api";
 
 const DEFAULT_SECONDS = 3;
 
 export function useAutoRedirectQuery() {
   return useQuery({
-    queryKey: ["admin", "auto-redirect"],
+    queryKey: AUTO_REDIRECT_QUERY_KEY,
     queryFn: async () => {
       const response = await getAutoRedirectSetting();
       if (!response.ok || !response.data) {
@@ -39,7 +39,7 @@ function AutoRedirectForm({ onSaved }: { onSaved: (message: string) => void }) {
       return response.data;
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["admin", "auto-redirect"] });
+      await queryClient.invalidateQueries({ queryKey: AUTO_REDIRECT_QUERY_KEY });
       onSaved("Auto-redirect setting saved.");
     },
   });

@@ -651,7 +651,7 @@
 
 .admin-session-user strong {
   overflow: hidden;
-  color: var(--fg);
+  color: var(--tx);
   font-size: 0.8rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -1608,11 +1608,11 @@
   width: 100%;
   min-width: 0;
   resize: vertical;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface-strong);
   padding: 0.8rem 1rem;
-  color: var(--fg);
+  color: var(--tx);
   font: inherit;
   font-size: 0.875rem;
 }
@@ -1626,7 +1626,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  color: var(--fg);
+  color: var(--tx);
   font-size: 0.8rem;
   line-height: 1.4;
 }
@@ -1647,7 +1647,7 @@
 
 .admin-global-feature-grid .admin-global-toggle {
   align-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 0.85rem;
   background: var(--surface);
   padding: 0.7rem;
@@ -1655,11 +1655,11 @@
 
 .admin-global-select {
   min-height: 3rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface-strong);
   padding: 0.65rem 0.85rem;
-  color: var(--fg);
+  color: var(--tx);
   font-size: 0.875rem;
 }
 
@@ -1687,7 +1687,7 @@
     radial-gradient(ellipse at 0% 0%, rgb(250 204 21 / 17%), transparent 65%),
     var(--glass-sheen);
   padding: 0.85rem 1rem;
-  color: var(--fg);
+  color: var(--tx);
   box-shadow: 0 10px 24px rgb(161 98 7 / 10%);
 }
 
@@ -1764,7 +1764,7 @@
 }
 
 .global-maintenance h1 {
-  color: var(--fg);
+  color: var(--tx);
   font-size: 1.25rem;
   font-weight: 850;
 }
@@ -3495,7 +3495,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.45rem;
-  color: var(--fg);
+  color: var(--tx);
   font-size: 0.92rem;
   font-weight: 700;
 }
@@ -3523,7 +3523,7 @@ body {
   border-radius: 0.55rem;
   background: var(--surface);
   padding: 0.24rem 0.48rem;
-  color: var(--fg);
+  color: var(--tx);
   font-size: 0.7rem;
   font-weight: 600;
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronRight, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,24 +23,39 @@ const PLAN_OPTIONS = [
   { value: "false", label: "Non-premium" },
 ];
 
-export function UserList({ onSelect }) {
+type FilterKey = "search" | "status" | "is_premium";
+
+export function UserList({ onSelect }: { onSelect: (chatId: string | number) => void }) {
   const [filters, setFilters] = useState({ search: "", status: "", is_premium: "" });
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(filters.search), 250);
+    return () => window.clearTimeout(timer);
+  }, [filters.search]);
+
+  const queryFilters = {
+    search: debouncedSearch,
+    status: filters.status,
+    is_premium: filters.is_premium,
+  };
+
   const usersQuery = useQuery({
-    queryKey: ["admin", "users", filters, page, PAGE_SIZE],
+    queryKey: ["admin", "users", queryFilters, page, PAGE_SIZE],
     queryFn: async () => {
-      const response = await listUsers({ ...filters, page, page_size: PAGE_SIZE });
+      const response = await listUsers({ ...queryFilters, page, page_size: PAGE_SIZE });
       if (!response.ok || !response.data) {
         throw new Error(response.message || "Unable to load users");
       }
       return response.data;
     },
+    placeholderData: keepPreviousData,
   });
   const data = usersQuery.data;
 
   // Any filter change goes back to page 1.
-  function updateFilter(key, value) {
+  function updateFilter(key: FilterKey, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));
     setPage(1);
   }

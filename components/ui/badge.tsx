@@ -1,6 +1,11 @@
+import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function Badge({ className, children, ...props }) {
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+  children?: ReactNode;
+}
+
+export function Badge({ className, children, ...props }: BadgeProps) {
   return (
     <span
       className={cn(

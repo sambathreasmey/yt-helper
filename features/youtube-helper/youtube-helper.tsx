@@ -14,7 +14,7 @@ import { useTheme } from "@/providers/theme-provider";
 import { useLanguage } from "@/providers/language-provider";
 import { useTelegram } from "@/hooks/use-telegram";
 import { useVideoLibrary } from "@/hooks/use-video-library";
-import { getAutoRedirectSetting } from "@/services/dashboard-api";
+import { AUTO_REDIRECT_QUERY_KEY, getAutoRedirectSetting } from "@/services/dashboard-api";
 import { fetchVideoTitle, parseYouTubeVideoId } from "@/services/youtube";
 import { impactTelegram, openTelegramLink } from "@/services/telegram-client";
 import type { LibraryVideo } from "@/services/library-storage";
@@ -41,7 +41,7 @@ export function YouTubeHelper() {
   const { telegram, profile } = useTelegram();
   const library = useVideoLibrary(telegram);
   const autoRedirectQuery = useQuery({
-    queryKey: ["app-settings", "auto-redirect"],
+    queryKey: AUTO_REDIRECT_QUERY_KEY,
     queryFn: async () => {
       const response = await getAutoRedirectSetting();
       if (!response.ok || !response.data) {
@@ -56,6 +56,9 @@ export function YouTubeHelper() {
   const [video, setVideo] = useState<CurrentVideo | null>(null);
   const [countdown, setCountdown] = useState<number | null>(null);
   const didInitialize = useRef(false);
+  const redirectTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(redirectTimerRef.current), []);
 
   const playVideo = useCallback((videoId: string) => {
     setCountdown(null);
@@ -101,12 +104,16 @@ export function YouTubeHelper() {
     // Redirect from a timer, not directly inside the tap, to match the countdown redirect.
     if (countdown !== null) {
       setCountdown(null);
-      window.setTimeout(() => navigateToYouTube(), TAP_REDIRECT_DELAY_MS);
+      window.clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = window.setTimeout(() => navigateToYouTube(), TAP_REDIRECT_DELAY_MS);
       return;
     }
     const delay = autoRedirectQuery.data ?? DEFAULT_AUTO_REDIRECT_SECONDS;
     if (delay > 0) setCountdown(delay);
-    else window.setTimeout(() => navigateToYouTube(), TAP_REDIRECT_DELAY_MS);
+    else {
+      window.clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = window.setTimeout(() => navigateToYouTube(), TAP_REDIRECT_DELAY_MS);
+    }
   }, [autoRedirectQuery.data, countdown, navigateToYouTube]);
 
   useEffect(() => {
@@ -158,11 +165,12 @@ export function YouTubeHelper() {
 
   // Warm the player chunk once the home screen is idle so the first play does not wait on it.
   useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1500));
-    const handle = idle(() => { void loadYouTubePlayer(); });
-    return () => {
-      if (window.cancelIdleCallback && typeof handle === "number") window.cancelIdleCallback(handle);
-    };
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(() => { void loadYouTubePlayer(); });
+      return () => window.cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(() => { void loadYouTubePlayer(); }, 1500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   function shareVideo() {

@@ -105,6 +105,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const lite = appearance.performance === "lite" || (appearance.performance === "auto" && lowEnd);
 
+  useEffect(() => () => window.clearTimeout(switchTimer.current), []);
+
   useEffect(() => {
     const telegram = window.Telegram?.WebApp;
     const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");

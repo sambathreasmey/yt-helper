@@ -42,6 +42,30 @@ export interface GoldLiveModeProps {
 
 export type LiveScreenProps = Omit<GoldLiveModeProps, "onOpenChange"> & { onClose: () => void };
 
+function LiveClock({ locale }: { locale: string }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const tick = () => {
+      if (!document.hidden) setNow(Date.now());
+    };
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+
+  return (
+    <div className="live-mode-clock">
+      <Clock3 aria-hidden="true" size={17} />
+      <span>{new Date(now).toLocaleTimeString(locale)}</span>
+      <small>{new Date(now).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" })}</small>
+    </div>
+  );
+}
+
 export default function LiveScreen({
   frontendPriceUpdatesEnabled,
   metal = "gold",
@@ -83,6 +107,11 @@ export default function LiveScreen({
   const sourceLabel = metal === "gold" ? t("landingMarketSource")
     : metal === "silver" ? t("landingSilverMarketSource") : t("platinumLiveSource");
   const formatPrice = useCallback((value: number) => formatUsd(String(value), locale), [locale]);
+  const formatAbsDiff = useCallback((value: number) => formatUsd(String(Math.abs(value)), locale), [locale]);
+  const formatPercentDiff = useCallback(
+    (value: number) => `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${Math.abs(value).toFixed(2)}%`,
+    [],
+  );
   // The chart starts with what the backend already knows about the last few minutes, not empty.
   const [openedAt] = useState(() => Date.now());
   const [series, setSeries] = useState<Point[]>(() =>
@@ -90,7 +119,6 @@ export default function LiveScreen({
       .filter((point) => point.t >= openedAt - MAX_RANGE_SECONDS * 1000 && point.t < openedAt)
       .slice(-MAX_POINTS),
   );
-  const [now, setNow] = useState(() => Date.now());
   const [rangeSeconds, setRangeSeconds] = useState<(typeof LIVE_RANGES)[number]["seconds"]>(120);
 
   // Keep the screen on and tell the page to refresh the price faster while this screen is open.
@@ -113,12 +141,6 @@ export default function LiveScreen({
     };
   }, [onClose]);
 
-  // A ticking clock: proves the screen is alive, and drives the "x seconds ago" feeling.
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
   // One chart point per second (the newest value wins).
   useEffect(() => {
     if (price === null || !Number.isFinite(price)) return;
@@ -131,9 +153,10 @@ export default function LiveScreen({
     });
   }, [price, dataUpdatedAt]);
 
+  const latestPointAt = series.length > 0 ? series[series.length - 1].t : openedAt;
   const visibleSeries = useMemo(
-    () => series.filter((point) => point.t >= now - rangeSeconds * 1000),
-    [now, rangeSeconds, series],
+    () => series.filter((point) => point.t >= latestPointAt - rangeSeconds * 1000),
+    [latestPointAt, rangeSeconds, series],
   );
   const stats = useMemo(() => {
     if (visibleSeries.length === 0) return null;
@@ -176,11 +199,7 @@ export default function LiveScreen({
           <span className="live-mode-status-source">{feedLive ? sourceLabel : t("liveSourcePolling")}</span>
         </div>
         <div className="live-mode-header-actions">
-          <div className="live-mode-clock">
-            <Clock3 aria-hidden="true" size={17} />
-            <span>{new Date(now).toLocaleTimeString(locale)}</span>
-            <small>{new Date(now).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" })}</small>
-          </div>
+          <LiveClock locale={locale} />
           <button aria-label={t("liveClose")} className="live-mode-close" onClick={onClose} type="button">
             <X aria-hidden="true" size={22} />
           </button>
@@ -210,11 +229,11 @@ export default function LiveScreen({
               {change.trend !== "flat" &&
                 (change.trend === "up" ? <ArrowUpRight aria-hidden="true" size={22} /> : <ArrowDownRight aria-hidden="true" size={22} />)}
               <strong>
-                <AnimatedNumber duration={500} format={(value) => formatUsd(String(Math.abs(value)), locale)} value={change.diff} />{" "}
+                <AnimatedNumber duration={500} format={formatAbsDiff} value={change.diff} />{" "}
                 (
                 <AnimatedNumber
                   duration={500}
-                  format={(value) => `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${Math.abs(value).toFixed(2)}%`}
+                  format={formatPercentDiff}
                   value={Math.round(change.percent * 100) / 100}
                 />
                 )

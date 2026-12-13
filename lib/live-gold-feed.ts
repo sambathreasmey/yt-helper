@@ -145,10 +145,15 @@ export class LiveGoldFeed {
 
   stop() {
     this.running = false;
+    this.attempt = 0;
     clearTimeout(this.retryTimer);
     clearTimeout(this.connectTimer);
     clearTimeout(this.emitTimer);
     clearInterval(this.watchdog);
+    this.retryTimer = undefined;
+    this.connectTimer = undefined;
+    this.emitTimer = undefined;
+    this.watchdog = undefined;
     const socket = this.socket;
     this.socket = null;
     if (socket) {
@@ -197,9 +202,21 @@ export class LiveGoldFeed {
       const raw = typeof event.data === "string" ? event.data : event.data instanceof ArrayBuffer ? new TextDecoder().decode(event.data) : "";
       const packet = parseFeedPacket(raw);
       if (packet.kind === "open") {
-        socket.send("40");
+        if (socket.readyState === WebSocket.OPEN) {
+          try {
+            socket.send("40");
+          } catch {
+            // Socket closed before handshake could finish.
+          }
+        }
       } else if (packet.kind === "ping") {
-        socket.send("3");
+        if (socket.readyState === WebSocket.OPEN) {
+          try {
+            socket.send("3");
+          } catch {
+            // Socket closed before pong could be sent.
+          }
+        }
       } else if (packet.kind === "price") {
         clearTimeout(this.connectTimer);
         this.attempt = 0;

@@ -6,7 +6,7 @@ import {
   GLOBAL_APP_SETTINGS_QUERY_KEY,
 } from "@/services/dashboard-api";
 
-export function useGlobalAppSettings() {
+export function useGlobalAppSettings(enabled = true) {
   return useQuery({
     queryKey: GLOBAL_APP_SETTINGS_QUERY_KEY,
     queryFn: async () => {
@@ -16,6 +16,7 @@ export function useGlobalAppSettings() {
       }
       return response.data;
     },
+    enabled,
     retry: false,
     staleTime: 60_000,
     // Admin switches (like frontend price updates) reach phones within a few minutes.

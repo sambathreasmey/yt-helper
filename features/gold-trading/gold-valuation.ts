@@ -48,7 +48,7 @@ function revaluePerformance(
   const updated = { ...performance };
   for (const period of PERFORMANCE_PERIODS) {
     const change = performance[period];
-    if (change.amount === null) continue;
+    if (!change || change.amount === null) continue;
     const baseline = previousPrice - Number(change.amount);
     if (!Number.isFinite(baseline) || baseline <= 0) continue;
 

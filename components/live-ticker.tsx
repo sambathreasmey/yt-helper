@@ -241,18 +241,30 @@ export function LiveTicker({
     let lastTs = 0;
     let yMin: number | null = null;
     let yMax: number | null = null;
-    // Lite mode draws fewer frames; motion-off draws only when something changed.
-    const minInterval = () => (document.documentElement.dataset.perf === "lite" ? 33 : 0);
+    let settled = false;
+    // Lite mode draws fewer frames; settled idle charts throttle to ~10fps instead of burning 60fps.
+    const minInterval = () => {
+      if (document.documentElement.dataset.perf === "lite") return settled ? 150 : 33;
+      return settled ? 100 : 0;
+    };
     // The media query is looked up once, not on every frame.
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reduceMotion = () => !animate || document.documentElement.dataset.motion === "off" || reducedMotion.matches;
 
+    const onVisibilityChange = () => {
+      if (!document.hidden) {
+        dirty.current = true;
+        settled = false;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const frame = (ts: number) => {
       raf = window.requestAnimationFrame(frame);
-      if (!inView.current) return;
+      if (!inView.current || document.hidden) return;
       const reduce = reduceMotion();
       if (reduce && !dirty.current) return;
-      if (lastTs && ts - lastTs < minInterval()) return;
+      if (!dirty.current && lastTs && ts - lastTs < minInterval()) return;
       const dt = lastTs ? Math.min(100, ts - lastTs) : 16;
       lastTs = ts;
       dirty.current = false;
@@ -283,7 +295,10 @@ export function LiveTicker({
       const area = areaRef.current;
       const dot = dotRef.current;
       const points = seriesRef.current;
-      if (!line || !area || !dot || points.length < 2) return;
+      if (!line || !area || !dot || points.length < 2) {
+        settled = shown === target;
+        return;
+      }
 
       const now = Date.now();
       // The window grows with the data (so the line always fills the chart) until it reaches its maximum.
@@ -330,6 +345,12 @@ export function LiveTicker({
       const span = yMax - yMin || 1;
       const yOf = (p: number) => 100 - ((p - yMin!) / span) * 100;
 
+      settled =
+        shown === target &&
+        Math.abs(wantMin - yMin) < span * 0.002 &&
+        Math.abs(wantMax - yMax) < span * 0.002 &&
+        hoverX.current === null;
+
       const coords = visible.map((point) => ({ x: xOf(point.t), y: yOf(point.p) }));
       const head = { x: HEAD_X, y: yOf(shown) };
       coords.push(head);
@@ -360,7 +381,10 @@ export function LiveTicker({
     };
 
     raf = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(raf);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [animate, renderCursor]);
 
   const priceContent = (

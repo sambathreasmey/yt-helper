@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Globe2, LayoutDashboard, LogOut, Megaphone, Send, ShieldCheck, Timer } from "lucide-react";
 import { GoldIcon } from "@/components/icons/gold-icon";
@@ -12,6 +12,7 @@ import { ThemePicker } from "@/components/theme-picker";
 import { useGlobalAppSettings } from "@/hooks/use-global-app-settings";
 import { useViewportLock } from "@/hooks/use-viewport-lock";
 import { ActivitySheet, AdminLogin, SummaryTiles, useAdminSummary, isLoggedIn, logout } from "@/components/admin/admin-auth-summary";
+import { ADMIN_TOKENS_CLEARED_EVENT } from "@/lib/api-client";
 import { UserList } from "@/components/admin/user-list";
 import { UserDetailSheet } from "@/components/admin/user-detail-panel";
 import { GoldPriceSheet, formatPrice, useAdminGoldPriceQuery } from "@/components/admin/gold-price-automation";
@@ -20,7 +21,18 @@ import { AdvertisementSheet, useAdvertisementQuery } from "@/components/admin/ad
 import { GlobalSettingsSheet } from "@/components/admin/global-app-settings";
 import { MessageUserSheet } from "@/components/admin/telegram-user-notification";
 
-function AdminTile({ icon: Icon, tone, title, status, state, onClick }) {
+type AdminSheetKind = "gold" | "redirect" | "ad" | "global" | "message" | "activity" | "user";
+
+interface AdminTileProps {
+  icon: ComponentType<{ size?: number }>;
+  tone: string;
+  title: string;
+  status: string;
+  state?: "on" | "off" | "warn";
+  onClick: () => void;
+}
+
+function AdminTile({ icon: Icon, tone, title, status, state, onClick }: AdminTileProps) {
   return (
     <button className="admin-tile" data-tone={tone} onClick={onClick} type="button">
       <span aria-hidden="true" className="admin-tile-icon"><Icon size={19} /></span>
@@ -35,12 +47,12 @@ function AdminTile({ icon: Icon, tone, title, status, state, onClick }) {
   );
 }
 
-function AdminDashboard({ onSignOut }) {
+function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
   const queryClient = useQueryClient();
   useViewportLock(true);
-  const [sheet, setSheet] = useState("gold");
+  const [sheet, setSheet] = useState<AdminSheetKind>("gold");
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [selectedChatId, setSelectedChatId] = useState(null);
+  const [selectedChatId, setSelectedChatId] = useState<string | number | null>(null);
   const [notice, setNotice] = useState("");
   const { summary, error } = useAdminSummary(true);
   const priceQuery = useAdminGoldPriceQuery();
@@ -48,9 +60,9 @@ function AdminDashboard({ onSignOut }) {
   const redirectQuery = useAutoRedirectQuery();
   const adQuery = useAdvertisementQuery();
 
-  const open = useCallback((kind) => { setSheet(kind); setSheetOpen(true); }, []);
+  const open = useCallback((kind: AdminSheetKind) => { setSheet(kind); setSheetOpen(true); }, []);
   const close = useCallback(() => setSheetOpen(false), []);
-  const saved = useCallback((message) => { setNotice(message); setSheetOpen(false); }, []);
+  const saved = useCallback((message: string) => { setNotice(message); setSheetOpen(false); }, []);
   const clearNotice = useCallback(() => setNotice(""), []);
   const refreshAll = useCallback(() => queryClient.refetchQueries({ type: "active" }), [queryClient]);
 
@@ -85,8 +97,24 @@ function AdminDashboard({ onSignOut }) {
           <AdminTile
             icon={GoldIcon}
             onClick={() => open("gold")}
-            state={globalSettings ? (globalSettings.github_gold_price_updates_enabled ? "on" : "off") : undefined}
-            status={`${globalSettings?.github_gold_price_updates_enabled ? "Auto-update on" : "Auto-update off"}${price ? ` · ${price}` : ""}`}
+            state={
+              globalSettings
+                ? globalSettings.github_gold_price_updates_enabled || globalSettings.frontend_gold_price_updates_enabled
+                  ? "on"
+                  : "off"
+                : undefined
+            }
+            status={
+              !globalSettings
+                ? `Loading…${price ? ` · ${price}` : ""}`
+                : `${
+                    globalSettings.github_gold_price_updates_enabled
+                      ? "GitHub sync on"
+                      : globalSettings.frontend_gold_price_updates_enabled
+                        ? "Frontend sync on"
+                        : "Auto-update off"
+                  }${price ? ` · ${price}` : ""}`
+            }
             title="Gold feed"
             tone="gold"
           />
@@ -140,7 +168,13 @@ export default function AdminPage() {
   useEffect(() => {
     setLoggedIn(isLoggedIn());
     setReady(true);
-  }, []);
+    const onTokensCleared = () => {
+      queryClient.removeQueries({ queryKey: ["admin"] });
+      setLoggedIn(false);
+    };
+    window.addEventListener(ADMIN_TOKENS_CLEARED_EVENT, onTokensCleared);
+    return () => window.removeEventListener(ADMIN_TOKENS_CLEARED_EVENT, onTokensCleared);
+  }, [queryClient]);
 
   if (!ready) return null;
   if (!loggedIn) {

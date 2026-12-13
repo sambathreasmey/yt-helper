@@ -194,7 +194,13 @@ export function PurchaseSheet({
       open={open}
       title={holding ? t("editPurchase") : t("recordPurchase")}
     >
-      <PurchaseForm error={error} holding={holding} onSubmit={onSubmit} pending={pending} />
+      <PurchaseForm
+        error={error}
+        holding={holding}
+        key={holding ? `edit-${holding.id}` : "new"}
+        onSubmit={onSubmit}
+        pending={pending}
+      />
     </BottomSheet>
   );
 }
@@ -288,6 +294,7 @@ export function SellSheet({
           currentPricePerDamlung={currentPricePerDamlung}
           error={error}
           holding={holding}
+          key={holding.id}
           onClose={onClose}
           onSubmit={onSubmit}
           pending={pending}
@@ -449,9 +456,12 @@ function HoldingDetails({
 }) {
   const { t, locale } = useLanguage();
   const unitLabel = t(unitLabelKey(holding.unit));
-  const returnPercent = holding.profit_loss === null
-    ? null
-    : (Number(holding.profit_loss) / Number(holding.total_cost)) * 100;
+  const profitLoss = holding.profit_loss === null ? Number.NaN : Number(holding.profit_loss);
+  const totalCost = Number(holding.total_cost);
+  const returnPercent =
+    Number.isFinite(profitLoss) && Number.isFinite(totalCost) && totalCost > 0
+      ? (profitLoss / totalCost) * 100
+      : null;
 
   return (
     <div className="space-y-3">

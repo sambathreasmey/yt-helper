@@ -31,6 +31,7 @@ export type DashboardUser = {
   username?: string | null;
   first_name?: string | null;
   last_name?: string | null;
+  photo_url?: string | null;
   plan_type?: string | null;
   status: string;
   total_sessions: number;
@@ -234,6 +235,8 @@ export const sendUserTelegramNotification = (
     body: { chat_id: chatId, message },
   });
 
+export const AUTO_REDIRECT_QUERY_KEY = ["app-settings", "auto-redirect"] as const;
+
 export const adminLogin = (
   username: string,
   password: string,
@@ -242,6 +245,7 @@ export const adminLogin = (
     method: "POST",
     body: { username, password },
     retry: false,
+    useAuth: false,
   });
 
 export const getAdminGoldPrice = (): Promise<ApiResult<AdminGoldPrice>> =>

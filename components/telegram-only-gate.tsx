@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isInsideTelegram, getTelegramClient } from "@/services/telegram-client";
 import { useTelegramUserQuery } from "@/hooks/use-telegram-user";
 import { useLanguage } from "@/providers/language-provider";
@@ -20,19 +21,49 @@ function BlockedScreen() {
 
 function BlockedGate({ children }: { children: ReactNode }) {
   const { language } = useLanguage();
-  const [initData, setInitData] = useState<string | undefined>(undefined);
+  const queryClient = useQueryClient();
+  const [clientInfo, setClientInfo] = useState<{
+    checked: boolean;
+    initData?: string;
+    platform?: string;
+    appVersion?: string;
+  }>({ checked: false });
+  const refreshedNewUserRef = useRef(false);
 
   useEffect(() => {
-    setInitData(getTelegramClient()?.initData || undefined);
+    const client = getTelegramClient();
+    setClientInfo({
+      checked: true,
+      initData: client?.initData || undefined,
+      platform: client?.platform || undefined,
+      appVersion: client?.version || undefined,
+    });
   }, []);
 
   // Render the app right away; the register-user request runs in the background and
   // only swaps in the blocked screen if the backend reports the account as blocked.
-  const { data, error, isError } = useTelegramUserQuery(initData, {
+  const { data, error, isError } = useTelegramUserQuery(clientInfo.initData, {
+    platform: clientInfo.platform,
+    appVersion: clientInfo.appVersion,
     appLanguage: language,
   });
 
-  if (initData === undefined) return null;
+  // If this was a first-visit registration, refresh metal queries that may have raced
+  // ahead of POST /telegram-user and received an initial 403.
+  useEffect(() => {
+    if (!data?.is_new_user || refreshedNewUserRef.current) return;
+    refreshedNewUserRef.current = true;
+    void Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["gold-overview"] }),
+      queryClient.invalidateQueries({ queryKey: ["gold-price-history-24h"] }),
+      queryClient.invalidateQueries({ queryKey: ["gold-news"] }),
+      queryClient.invalidateQueries({ queryKey: ["gold-price-alerts"] }),
+      queryClient.invalidateQueries({ queryKey: ["silver-overview"] }),
+      queryClient.invalidateQueries({ queryKey: ["platinum-overview"] }),
+    ]);
+  }, [data?.is_new_user, queryClient]);
+
+  if (!clientInfo.checked) return null;
 
   if (isError && error?.name === "BlockedUserError") return <BlockedScreen />;
   if (data?.user?.status === "BLOCKED") return <BlockedScreen />;

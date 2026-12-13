@@ -17,7 +17,16 @@ function randomSessionId() {
 function validPricePerKg(value: unknown): number | null {
   const price = typeof value === "number" ? value : typeof value === "string" ? Number(value) : Number.NaN;
   if (!Number.isFinite(price) || price <= 0) return null;
-  return (price * GRAMS_PER_TROY_OUNCE) / 1000;
+  return Math.round(((price * GRAMS_PER_TROY_OUNCE) / 1000) * 1e6) / 1e6;
+}
+
+function safeSend(socket: WebSocket, payload: string) {
+  if (socket.readyState !== WebSocket.OPEN) return;
+  try {
+    socket.send(payload);
+  } catch {
+    // Socket may have transitioned to CLOSING/CLOSED mid-frame.
+  }
 }
 
 function parseStompMessage(frame: string): { destination: string; body: unknown } | null {
@@ -71,6 +80,7 @@ export class LivePlatinumFeed {
 
   stop() {
     this.running = false;
+    this.attempt = 0;
     clearTimeout(this.reconnectTimer);
     clearTimeout(this.connectionTimer);
     clearTimeout(this.quoteTimer);
@@ -97,7 +107,19 @@ export class LivePlatinumFeed {
       this.currentUpdatedAt = Date.now();
       clearTimeout(this.quoteTimer);
       this.quoteTimer = setTimeout(() => {
-        if (this.running) this.publish("failed");
+        if (!this.running) return;
+        const staleSocket = this.socket;
+        if (staleSocket) {
+          try {
+            staleSocket.close();
+          } catch {
+            this.publish("failed");
+            this.scheduleRetry();
+          }
+        } else {
+          this.publish("failed");
+          this.scheduleRetry();
+        }
       }, 60_000);
     }
     this.onChange({
@@ -110,7 +132,7 @@ export class LivePlatinumFeed {
   private connect() {
     if (!this.running) return;
     this.publish("connecting");
-    const server = Math.floor(Math.random() * 1000);
+    const server = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
     const session = randomSessionId();
     let socket: WebSocket;
     try {
@@ -129,7 +151,7 @@ export class LivePlatinumFeed {
     socket.onmessage = (event: MessageEvent) => {
       const raw = typeof event.data === "string" ? event.data : "";
       if (raw === "o") {
-        socket.send(JSON.stringify([
+        safeSend(socket, JSON.stringify([
           "CONNECT\naccept-version:1.2,1.1,1.0\nheart-beat:10000,10000\n\n\u0000",
         ]));
         return;
@@ -150,11 +172,11 @@ export class LivePlatinumFeed {
           this.attempt = 0;
           clearInterval(this.heartbeatTimer);
           this.heartbeatTimer = setInterval(() => {
-            if (this.socket === socket && socket.readyState === 1) {
-              socket.send(JSON.stringify(["\n"]));
+            if (this.socket === socket) {
+              safeSend(socket, JSON.stringify(["\n"]));
             }
           }, 10_000);
-          socket.send(JSON.stringify(["SUBSCRIBE\nid:sub-ptx-history\ndestination:/t/PTX/USD/14400\n\n\u0000"]));
+          safeSend(socket, JSON.stringify(["SUBSCRIBE\nid:sub-ptx-history\ndestination:/t/PTX/USD/14400\n\n\u0000"]));
         }
         const message = parseStompMessage(value);
         if (!message) continue;
@@ -163,8 +185,8 @@ export class LivePlatinumFeed {
           this.publish("live", pricePerKg);
           if (message.destination.endsWith("/14400") && !historySubscription) {
             historySubscription = true;
-            socket.send(JSON.stringify(["UNSUBSCRIBE\nid:sub-ptx-history\n\n\u0000"]));
-            socket.send(JSON.stringify(["SUBSCRIBE\nid:sub-ptx-live\ndestination:/t/PTX/USD\n\n\u0000"]));
+            safeSend(socket, JSON.stringify(["UNSUBSCRIBE\nid:sub-ptx-history\n\n\u0000"]));
+            safeSend(socket, JSON.stringify(["SUBSCRIBE\nid:sub-ptx-live\ndestination:/t/PTX/USD\n\n\u0000"]));
           }
         }
       }

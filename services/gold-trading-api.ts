@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { fetchWithTimeout } from "@/lib/api-client";
 
 export type GoldUnit = "damlung" | "chi" | "hun";
 export type SilverUnit = "troy_ounce" | "gram" | "kilogram";
@@ -204,22 +205,26 @@ type ApiEnvelope<T> = {
 async function request<T>(
   initData: string,
   path: string,
-  options: { method?: string; body?: unknown } = {},
+  options: { method?: string; body?: unknown; signal?: AbortSignal } = {},
   basePath = "/api/gold",
 ): Promise<T> {
   if (!initData) throw new Error("Telegram session is not ready");
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${basePath}${path}`, {
+    response = await fetchWithTimeout(`${API_BASE_URL}${basePath}${path}`, {
       method: options.method || "GET",
       headers: {
         "X-Telegram-Init-Data": initData,
         ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
       },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: options.signal,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new Error("The trading service request timed out");
+    }
     throw new Error("Could not connect to the gold trading service");
   }
 
@@ -246,15 +251,19 @@ export const getGoldOverview = (
   initData: string,
   sortBy = "profit_loss",
   order = "desc",
-): Promise<GoldOverview> =>
-  request(initData, `/overview?sort_by=${sortBy}&order=${order}`);
+): Promise<GoldOverview> => {
+  const params = new URLSearchParams({ sort_by: sortBy, order });
+  return request(initData, `/overview?${params.toString()}`);
+};
 
 export const getSilverOverview = (
   initData: string,
   sortBy = "profit_loss",
   order = "desc",
-): Promise<SilverOverview> =>
-  request(initData, `/overview?sort_by=${sortBy}&order=${order}`, {}, "/api/silver");
+): Promise<SilverOverview> => {
+  const params = new URLSearchParams({ sort_by: sortBy, order });
+  return request(initData, `/overview?${params.toString()}`, {}, "/api/silver");
+};
 
 export const getSilverAlerts = (initData: string): Promise<SilverPriceAlert[]> =>
   request(initData, "/alerts", {}, "/api/silver");
@@ -304,8 +313,10 @@ export const getPlatinumOverview = (
   initData: string,
   sortBy = "profit_loss",
   order = "desc",
-): Promise<PlatinumOverview> =>
-  request(initData, `/overview?sort_by=${sortBy}&order=${order}`, {}, "/api/platinum");
+): Promise<PlatinumOverview> => {
+  const params = new URLSearchParams({ sort_by: sortBy, order });
+  return request(initData, `/overview?${params.toString()}`, {}, "/api/platinum");
+};
 
 export const getPlatinumAlerts = (initData: string): Promise<PlatinumPriceAlert[]> =>
   request(initData, "/alerts", {}, "/api/platinum");

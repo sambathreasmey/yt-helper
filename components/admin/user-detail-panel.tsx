@@ -9,24 +9,36 @@ import { UserAvatar } from "@/components/admin/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  cancelPremium, deleteSetting, getUserDetail, getUserEvents,
-  grantPremium, saveSetting, setUserStatus, startTrial,
+  cancelPremium,
+  deleteSetting,
+  getUserDetail,
+  getUserEvents,
+  grantPremium,
+  saveSetting,
+  setUserStatus,
+  startTrial,
 } from "@/services/dashboard-api";
 import { useAdminAction } from "@/hooks/use-admin-action";
 import { Field, formatUserName, selectClass } from "@/components/admin/ui";
 
-const PLANS = ["PREMIUM_MONTHLY", "PREMIUM_YEARLY", "PREMIUM_LIFETIME"];
-const STATUSES = ["ACTIVE", "INACTIVE", "BLOCKED"];
-const TABS = [
+const PLANS = ["PREMIUM_MONTHLY", "PREMIUM_YEARLY", "PREMIUM_LIFETIME"] as const;
+const STATUSES = ["ACTIVE", "INACTIVE", "BLOCKED"] as const;
+type DetailTab = "profile" | "plan" | "activity";
+const TABS: Array<{ id: DetailTab; label: string }> = [
   { id: "profile", label: "Profile" },
   { id: "plan", label: "Plan" },
   { id: "activity", label: "Activity" },
 ];
 
-function UserDetailBody({ chatId }) {
+function positiveInt(value: string): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function UserDetailBody({ chatId }: { chatId: string | number }) {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState("profile");
-  const [plan, setPlan] = useState(PLANS[0]);
+  const [tab, setTab] = useState<DetailTab>("profile");
+  const [plan, setPlan] = useState<string>(PLANS[0]);
   const [days, setDays] = useState("30");
   const [trialDays, setTrialDays] = useState("7");
   const [settingKey, setSettingKey] = useState("");
@@ -52,7 +64,7 @@ function UserDetailBody({ chatId }) {
       }
       return response.data || [];
     },
-    enabled: Boolean(chatId),
+    enabled: Boolean(chatId) && tab === "activity",
   });
   const detail = detailQuery.data;
   const events = eventsQuery.data || [];
@@ -78,6 +90,9 @@ function UserDetailBody({ chatId }) {
   const { user: u, subscription, session_stats: stats = {}, referrals = {} } = detail;
   const sub = subscription || {};
   const settings = detail.settings || [];
+  const validDays = positiveInt(days);
+  const validTrialDays = positiveInt(trialDays);
+  const trimmedKey = settingKey.trim();
 
   return (
     <div className="space-y-3">
@@ -139,12 +154,17 @@ function UserDetailBody({ chatId }) {
               <span className="text-xs text-muted">days</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="primary" disabled={busy}
-                onClick={() => run(() => grantPremium(chatId, { plan_type: plan, duration_days: Number(days), payment_provider: "manual" }), "Premium granted")}>
+              <Button
+                variant="primary"
+                disabled={busy || validDays === null}
+                onClick={() => validDays !== null && run(() => grantPremium(chatId, { plan_type: plan, duration_days: validDays, payment_provider: "manual" }), "Premium granted")}
+              >
                 Grant
               </Button>
-              <Button disabled={busy}
-                onClick={() => run(() => cancelPremium(chatId, "Cancelled from admin dashboard"), "Subscription cancelled")}>
+              <Button
+                disabled={busy}
+                onClick={() => run(() => cancelPremium(chatId, "Cancelled from admin dashboard"), "Subscription cancelled")}
+              >
                 Cancel plan
               </Button>
             </div>
@@ -154,7 +174,11 @@ function UserDetailBody({ chatId }) {
             <div className="flex items-center gap-2">
               <Input aria-label="Trial days" className="h-11 w-24 flex-none" type="number" min="1" value={trialDays} onChange={(e) => setTrialDays(e.target.value)} />
               <span className="text-xs text-muted">trial days</span>
-              <Button className="ml-auto" disabled={busy} onClick={() => run(() => startTrial(chatId, Number(trialDays)), "Trial started")}>
+              <Button
+                className="ml-auto"
+                disabled={busy || validTrialDays === null}
+                onClick={() => validTrialDays !== null && run(() => startTrial(chatId, validTrialDays), "Trial started")}
+              >
                 Start trial
               </Button>
             </div>
@@ -178,8 +202,20 @@ function UserDetailBody({ chatId }) {
             <div className="grid grid-cols-[1fr_1fr_auto] gap-2 pt-1">
               <Input aria-label="Setting key" className="h-11 min-w-0" placeholder="key" value={settingKey} onChange={(e) => setSettingKey(e.target.value)} />
               <Input aria-label="Setting value" className="h-11 min-w-0" placeholder="value" value={settingValue} onChange={(e) => setSettingValue(e.target.value)} />
-              <Button variant="primary" disabled={busy || !settingKey}
-                onClick={() => run(() => saveSetting(chatId, settingKey, { value: settingValue, type: "STRING" }), "Setting saved")}>
+              <Button
+                variant="primary"
+                disabled={busy || !trimmedKey}
+                onClick={() =>
+                  run(async () => {
+                    const res = await saveSetting(chatId, trimmedKey, { value: settingValue, type: "STRING" });
+                    if (res.ok) {
+                      setSettingKey("");
+                      setSettingValue("");
+                    }
+                    return res;
+                  }, "Setting saved")
+                }
+              >
                 Save
               </Button>
             </div>
@@ -203,7 +239,15 @@ function UserDetailBody({ chatId }) {
   );
 }
 
-export function UserDetailSheet({ chatId, open, onClose }) {
+export function UserDetailSheet({
+  chatId,
+  open,
+  onClose,
+}: {
+  chatId: string | number | null;
+  open: boolean;
+  onClose: () => void;
+}) {
   return (
     <BottomSheet
       description="Account status, premium plan, settings and recent activity."
@@ -212,7 +256,7 @@ export function UserDetailSheet({ chatId, open, onClose }) {
       open={open}
       title="User details"
     >
-      {chatId ? <UserDetailBody chatId={chatId} key={chatId} /> : null}
+      {chatId !== null ? <UserDetailBody chatId={chatId} key={String(chatId)} /> : null}
     </BottomSheet>
   );
 }

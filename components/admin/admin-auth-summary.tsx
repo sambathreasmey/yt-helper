@@ -1,33 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
-  Crown,
   Clock3,
+  Crown,
   Radio,
   Smartphone,
   UserCheck,
   UserPlus,
   Users,
   UserX,
+  type LucideIcon,
 } from "lucide-react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { adminLogin, getSummary } from "@/services/dashboard-api";
-import { storeTokens, getStoredTokens, clearTokens } from "@/lib/api-client";
+import {
+  adminLogin,
+  getSummary,
+  type DashboardSummary,
+  type RecentDashboardSession,
+} from "@/services/dashboard-api";
+import { clearTokens, getStoredTokens, storeTokens } from "@/lib/api-client";
 import { formatUtcTimestamp } from "@/lib/date-format";
 
-export function AdminLogin({ onLoggedIn }) {
+export function AdminLogin({ onLoggedIn }: { onLoggedIn: () => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(event) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -61,7 +67,7 @@ export function AdminLogin({ onLoggedIn }) {
   );
 }
 
-function formatDuration(value) {
+function formatDuration(value: number | null | undefined): string {
   const seconds = Math.max(Number(value) || 0, 0);
   if (seconds < 60) return `${seconds}s`;
   const minutes = Math.floor(seconds / 60);
@@ -69,16 +75,27 @@ function formatDuration(value) {
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
-function formatSessionUser(session) {
+function formatSessionUser(session: RecentDashboardSession): string {
   return [session.first_name, session.last_name].filter(Boolean).join(" ") ||
     (session.username ? `@${session.username}` : String(session.chat_id));
 }
 
+const STAT_TITLES: Record<string, string> = {
+  New: "New today",
+  "24h": "Active in the last 24 hours",
+};
+
 /** All the key numbers in one compact grid, so the dashboard needs no scrolling to read them. */
-export function SummaryTiles({ summary, onOpenActivity }) {
+export function SummaryTiles({
+  summary,
+  onOpenActivity,
+}: {
+  summary: DashboardSummary | null;
+  onOpenActivity: () => void;
+}) {
   const users = summary?.users || {};
   const sessions = summary?.sessions || {};
-  const items = [
+  const items: Array<[string, number | undefined, LucideIcon, string]> = [
     ["Total", users.total_users, Users, "blue"],
     ["Active", users.active_users, UserCheck, "green"],
     ["Blocked", users.blocked_users, UserX, "rose"],
@@ -90,7 +107,7 @@ export function SummaryTiles({ summary, onOpenActivity }) {
   return (
     <section aria-label="Admin overview" className="admin-stats">
       {items.map(([label, value, Icon, tone]) => (
-        <div className="admin-stat" data-tone={tone} key={label} title={{ New: "New today", "24h": "Active in the last 24 hours" }[label] || label}>
+        <div className="admin-stat" data-tone={tone} key={label} title={STAT_TITLES[label] || label}>
           <Icon aria-hidden="true" size={15} strokeWidth={2.3} />
           <b className="tabular-nums">{summary ? Number(value) || 0 : "–"}</b>
           <small>{label}</small>
@@ -106,10 +123,18 @@ export function SummaryTiles({ summary, onOpenActivity }) {
 }
 
 /** User-activity bars and the latest sessions, shown in a sheet instead of two long cards. */
-export function ActivitySheet({ open, onClose, summary }) {
+export function ActivitySheet({
+  open,
+  onClose,
+  summary,
+}: {
+  open: boolean;
+  onClose: () => void;
+  summary: DashboardSummary | null;
+}) {
   const users = summary?.users || {};
   const totalUsers = Math.max(Number(users.total_users) || 0, 0);
-  const chartItems = [
+  const chartItems: Array<[string, number | undefined, string]> = [
     ["Active users", users.active_users, "green"],
     ["Premium users", users.premium_users, "gold"],
     ["Blocked users", users.blocked_users, "rose"],
@@ -177,7 +202,7 @@ export function ActivitySheet({ open, onClose, summary }) {
   );
 }
 
-export function useAdminSummary(enabled) {
+export function useAdminSummary(enabled: boolean) {
   const query = useQuery({
     queryKey: ["admin", "summary"],
     queryFn: async () => {
@@ -196,10 +221,10 @@ export function useAdminSummary(enabled) {
   };
 }
 
-export function isLoggedIn() {
+export function isLoggedIn(): boolean {
   return Boolean(getStoredTokens().access);
 }
 
-export function logout() {
+export function logout(): void {
   clearTokens();
 }

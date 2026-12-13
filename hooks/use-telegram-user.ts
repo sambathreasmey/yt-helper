@@ -18,7 +18,7 @@ export function useTelegramUserQuery(
   } = {},
 ) {
   return useQuery<TelegramUserData | null, Error>({
-    queryKey: [...TELEGRAM_USER_QUERY_KEY, initData, profile.appLanguage],
+    queryKey: [...TELEGRAM_USER_QUERY_KEY, initData],
     queryFn: () => registerTelegramUser(initData as string, profile),
     enabled: Boolean(initData),
     retry: (failureCount, error) => error.name !== "BlockedUserError" && failureCount < 2,

@@ -73,6 +73,23 @@ type GoldScreen = "trading" | "news";
 const TOAST_MS = 3400;
 
 export function GoldTrading() {
+  const [selectedMetal, setSelectedMetal] = useState<"gold" | "silver" | "platinum">("gold");
+  const handleBackToGold = useCallback(() => setSelectedMetal("gold"), []);
+
+  if (selectedMetal === "silver") {
+    return <SilverTrading onBack={handleBackToGold} />;
+  }
+  if (selectedMetal === "platinum") {
+    return <PlatinumTrading onBack={handleBackToGold} />;
+  }
+  return <GoldTradingView onSelectMetal={setSelectedMetal} />;
+}
+
+function GoldTradingView({
+  onSelectMetal,
+}: {
+  onSelectMetal: (metal: "gold" | "silver" | "platinum") => void;
+}) {
   const { telegram, profile } = useTelegram();
   const { t, locale } = useLanguage();
   const { appearance } = useTheme();
@@ -83,7 +100,6 @@ export function GoldTrading() {
   const [order, setOrder] = useState("desc");
   const [tab, setTab] = useState<Tab>("holdings");
   const [screen, setScreen] = useState<GoldScreen>("trading");
-  const [selectedMetal, setSelectedMetal] = useState<"gold" | "silver" | "platinum">("gold");
   const [liveModeVisible, setLiveModeVisible] = useState(false);
   // `sheet` keeps its last value after closing so the sheet can finish its exit animation with the same content.
   const [sheet, setSheet] = useState<{ kind: SheetKind; id: number | null }>({ kind: "buy", id: null });
@@ -107,7 +123,7 @@ export function GoldTrading() {
   const liveModeUsingFeed = liveModeVisible && frontendPriceUpdatesEnabled && !liveModeNeedsPolling;
   const handleLiveModeVisibility = useCallback((visible: boolean) => {
     setLiveModeVisible(visible);
-    setLiveModeActive(visible);
+    if (!visible) setLiveModeActive(false);
   }, []);
   const overviewQuery = useQuery({
     queryKey: ["gold-overview", initData, sortBy, order],
@@ -277,6 +293,10 @@ export function GoldTrading() {
 
   // Show a floating "+" shortcut once the action buttons have scrolled out of view.
   useEffect(() => {
+    if (screen !== "trading") {
+      setFabVisible(false);
+      return undefined;
+    }
     const element = actionsRef.current;
     if (!element || typeof IntersectionObserver === "undefined") return undefined;
     const observer = new IntersectionObserver(
@@ -285,7 +305,7 @@ export function GoldTrading() {
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [overviewQuery.isPending]);
+  }, [overviewQuery.isPending, screen]);
 
   const [profileOpen, setProfileOpen] = useState(false);
   const headerAvatar = useMemo(
@@ -322,22 +342,15 @@ export function GoldTrading() {
     );
   }
 
-  if (selectedMetal === "silver") {
-    return <SilverTrading onBack={() => setSelectedMetal("gold")} />;
-  }
-  if (selectedMetal === "platinum") {
-    return <PlatinumTrading onBack={() => setSelectedMetal("gold")} />;
-  }
-
   return (
     <main className="gold-dashboard mx-auto w-full max-w-[520px] space-y-4">
       <AppHeader avatar={headerAvatar} title={t("goldTrading")} subtitle={t("goldSubtitle")} brandIcon={ChartNoAxesCombined} brandVariant="gold" />
       <div aria-label={t("silverChooseMetal")} className="silver-metal-tabs" role="group">
         <button aria-pressed="true" type="button">{t("goldTrading")}</button>
-        <button aria-pressed="false" onClick={() => setSelectedMetal("silver")} type="button">
+        <button aria-pressed="false" onClick={() => onSelectMetal("silver")} type="button">
           <Coins aria-hidden="true" size={16} />{t("silverTrading")}
         </button>
-        <button aria-pressed="false" onClick={() => setSelectedMetal("platinum")} type="button">
+        <button aria-pressed="false" onClick={() => onSelectMetal("platinum")} type="button">
           <Coins aria-hidden="true" size={16} />{t("platinumTrading")}
         </button>
       </div>
@@ -497,9 +510,12 @@ export function GoldTrading() {
               )}
               {overview.holdings.map((holding) => {
                 const unit = t(unitLabelKey(holding.unit));
-                const returnPercent = holding.profit_loss === null
-                  ? null
-                  : (Number(holding.profit_loss) / Number(holding.total_cost)) * 100;
+                const profitLoss = holding.profit_loss === null ? Number.NaN : Number(holding.profit_loss);
+                const totalCost = Number(holding.total_cost);
+                const returnPercent =
+                  Number.isFinite(profitLoss) && Number.isFinite(totalCost) && totalCost > 0
+                    ? (profitLoss / totalCost) * 100
+                    : null;
                 return (
                   <button
                     className="gold-holding-row"

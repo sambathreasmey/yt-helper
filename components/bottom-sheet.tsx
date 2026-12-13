@@ -35,8 +35,14 @@ export function BottomSheet({ open, onClose, title, description, icon, children 
   useEffect(() => {
     if (open) {
       setMounted(true);
-      const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(() => setVisible(true)));
-      return () => window.cancelAnimationFrame(frame);
+      let frame2 = 0;
+      const frame1 = window.requestAnimationFrame(() => {
+        frame2 = window.requestAnimationFrame(() => setVisible(true));
+      });
+      return () => {
+        window.cancelAnimationFrame(frame1);
+        window.cancelAnimationFrame(frame2);
+      };
     }
     setVisible(false);
     const timer = window.setTimeout(() => setMounted(false), EXIT_MS);

@@ -28,6 +28,7 @@ function GlobalSettingsForm({ onSaved }: { onSaved: (message: string) => void })
   const queryClient = useQueryClient();
   const settingsQuery = useGlobalAppSettings();
   const [settings, setSettings] = useState<GlobalAppSettingsData>(settingsQuery.data ?? DEFAULT_GLOBAL_APP_SETTINGS);
+  const [dirty, setDirty] = useState(false);
   const [tab, setTab] = useState<Tab>("maintenance");
   const saveMutation = useMutation({
     mutationFn: async (value: GlobalAppSettingsData) => {
@@ -38,6 +39,8 @@ function GlobalSettingsForm({ onSaved }: { onSaved: (message: string) => void })
       return response.data;
     },
     onSuccess: async (savedSettings) => {
+      setDirty(false);
+      setSettings(savedSettings);
       queryClient.setQueryData(GLOBAL_APP_SETTINGS_QUERY_KEY, savedSettings);
       await queryClient.invalidateQueries({ queryKey: GLOBAL_APP_SETTINGS_QUERY_KEY });
       onSaved("Global settings saved.");
@@ -57,8 +60,8 @@ function GlobalSettingsForm({ onSaved }: { onSaved: (message: string) => void })
   });
 
   useEffect(() => {
-    if (settingsQuery.data) setSettings(settingsQuery.data);
-  }, [settingsQuery.data]);
+    if (settingsQuery.data && !dirty) setSettings(settingsQuery.data);
+  }, [dirty, settingsQuery.data]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,7 +82,10 @@ function GlobalSettingsForm({ onSaved }: { onSaved: (message: string) => void })
   const savedSettings = settingsQuery.data;
   const draftIsSaved = Boolean(savedSettings) &&
     (Object.keys(settings) as (keyof GlobalAppSettingsData)[]).every((key) => settings[key] === savedSettings?.[key]);
-  const update = (patch: Partial<GlobalAppSettingsData>) => setSettings((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<GlobalAppSettingsData>) => {
+    setDirty(true);
+    setSettings((current) => ({ ...current, ...patch }));
+  };
 
   function sendBroadcast(kind: TelegramBroadcastKind) {
     const label = kind === "maintenance"

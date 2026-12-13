@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/lib/api-config";
+import { fetchWithTimeout } from "@/lib/api-client";
 
 export class BlockedUserError extends Error {
   constructor(message = "User is blocked") {
@@ -48,7 +49,7 @@ export async function registerTelegramUser(
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/telegram-user`, {
+    response = await fetchWithTimeout(`${API_BASE_URL}/telegram-user`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

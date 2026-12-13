@@ -26,11 +26,12 @@ export function GoldLiveMode(props: GoldLiveModeProps) {
 
   // Fetch the screen in a quiet moment, so the first tap opens it at once.
   useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 2_000));
-    const handle = idle(() => void loadLiveScreen());
-    return () => {
-      if (window.cancelIdleCallback && typeof handle === "number") window.cancelIdleCallback(handle);
-    };
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(() => void loadLiveScreen());
+      return () => window.cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(() => void loadLiveScreen(), 2_000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (

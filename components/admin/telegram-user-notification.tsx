@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Send, UserRound } from "lucide-react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,17 +11,25 @@ import { formatUserName, selectClass } from "@/components/admin/ui";
 
 function MessageUserForm({ onSaved }: { onSaved: (message: string) => void }) {
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [chatId, setChatId] = useState("");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const usersQuery = useQuery({
-    queryKey: ["admin", "notification-recipients", search],
+    queryKey: ["admin", "notification-recipients", debouncedSearch],
     queryFn: async () => {
-      const response = await listUsers({ search, status: "ACTIVE", page: 1, page_size: 100 });
+      const response = await listUsers({ search: debouncedSearch, status: "ACTIVE", page: 1, page_size: 100 });
       if (!response.ok || !response.data) {
         throw new Error(response.message || "Unable to search active users");
       }
       return response.data;
     },
+    placeholderData: keepPreviousData,
     retry: false,
   });
   const sendMutation = useMutation({

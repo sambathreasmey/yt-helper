@@ -134,11 +134,12 @@ export function AppFeatureShell() {
   // Download the gold page in the background so switching tabs is instant.
   useEffect(() => {
     if (!goldEnabled || maintenanceMode) return undefined;
-    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 2000));
-    const handle = idle(() => { void loadGoldTrading(); });
-    return () => {
-      if (window.cancelIdleCallback && typeof handle === "number") window.cancelIdleCallback(handle);
-    };
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(() => { void loadGoldTrading(); });
+      return () => window.cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(() => { void loadGoldTrading(); }, 2000);
+    return () => window.clearTimeout(timer);
   }, [goldEnabled, maintenanceMode]);
 
   useEffect(() => {

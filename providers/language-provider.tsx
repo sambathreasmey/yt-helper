@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useGlobalAppSettings } from "@/hooks/use-global-app-settings";
+import { isInsideTelegram } from "@/services/telegram-client";
 
 export type AppLanguage = "KH" | "EN" | "CN";
 
@@ -1342,9 +1343,10 @@ function isAppLanguage(value: string | null): value is AppLanguage {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<AppLanguage>("KH");
   const [ready, setReady] = useState(false);
+  const [shouldPollSettings, setShouldPollSettings] = useState(false);
   const hasSavedLanguage = useRef(false);
   const userSelectedLanguage = useRef(false);
-  const globalSettingsQuery = useGlobalAppSettings();
+  const globalSettingsQuery = useGlobalAppSettings(shouldPollSettings);
 
   useEffect(() => {
     try {
@@ -1356,6 +1358,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } catch {
       // The default language remains available for this session.
     }
+    const isAdminRoute = window.location.pathname.startsWith("/admin");
+    setShouldPollSettings(isAdminRoute || isInsideTelegram());
     setReady(true);
   }, []);
 

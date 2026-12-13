@@ -43,6 +43,7 @@ function GoldPriceForm({ onSaved }: { onSaved: (message: string) => void }) {
     github: globalSettingsQuery.data?.github_gold_price_updates_enabled ?? false,
     frontend: globalSettingsQuery.data?.frontend_gold_price_updates_enabled ?? true,
   });
+  const [dirty, setDirty] = useState(false);
   const saveMutation = useMutation({
     mutationFn: async (value: { github: boolean; frontend: boolean }) => {
       const current = globalSettingsQuery.data;
@@ -58,6 +59,11 @@ function GoldPriceForm({ onSaved }: { onSaved: (message: string) => void }) {
       return result.data;
     },
     onSuccess: async (settings) => {
+      setDirty(false);
+      setEnabled({
+        github: settings.github_gold_price_updates_enabled,
+        frontend: settings.frontend_gold_price_updates_enabled,
+      });
       queryClient.setQueryData(GLOBAL_APP_SETTINGS_QUERY_KEY, settings);
       await queryClient.invalidateQueries({ queryKey: GLOBAL_APP_SETTINGS_QUERY_KEY });
       onSaved("Price feed setting saved.");
@@ -65,13 +71,13 @@ function GoldPriceForm({ onSaved }: { onSaved: (message: string) => void }) {
   });
 
   useEffect(() => {
-    if (globalSettingsQuery.data) {
+    if (globalSettingsQuery.data && !dirty) {
       setEnabled({
         github: globalSettingsQuery.data.github_gold_price_updates_enabled,
         frontend: globalSettingsQuery.data.frontend_gold_price_updates_enabled,
       });
     }
-  }, [globalSettingsQuery.data]);
+  }, [dirty, globalSettingsQuery.data]);
 
   return (
     <div className="space-y-3">
@@ -90,10 +96,13 @@ function GoldPriceForm({ onSaved }: { onSaved: (message: string) => void }) {
         <input
           checked={enabled.frontend}
           disabled={globalSettingsQuery.isPending || globalSettingsQuery.isError}
-          onChange={(event) => setEnabled((current) => ({
-            frontend: event.target.checked,
-            github: event.target.checked ? false : current.github,
-          }))}
+          onChange={(event) => {
+            setDirty(true);
+            setEnabled((current) => ({
+              frontend: event.target.checked,
+              github: event.target.checked ? false : current.github,
+            }));
+          }}
           type="checkbox"
         />
         <span>Sync the live WebSocket price to the app database every 15 seconds</span>
@@ -102,10 +111,13 @@ function GoldPriceForm({ onSaved }: { onSaved: (message: string) => void }) {
         <input
           checked={enabled.github}
           disabled={globalSettingsQuery.isPending || globalSettingsQuery.isError}
-          onChange={(event) => setEnabled((current) => ({
-            github: event.target.checked,
-            frontend: event.target.checked ? false : current.frontend,
-          }))}
+          onChange={(event) => {
+            setDirty(true);
+            setEnabled((current) => ({
+              github: event.target.checked,
+              frontend: event.target.checked ? false : current.frontend,
+            }));
+          }}
           type="checkbox"
         />
         <span>Allow GitHub Actions to update the gold price every 15–20 seconds</span>

@@ -108,7 +108,7 @@ export function GoldPricePerformanceSummary({
   };
   const availablePeriods = periods.filter(({ key }) => {
     const change = performance[key];
-    if (change.amount === null || change.percentage === null) return false;
+    if (!change || change.amount === null || change.percentage === null) return false;
     return Number.isFinite(Number(change.amount)) && Number.isFinite(Number(change.percentage));
   });
 

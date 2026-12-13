@@ -27,15 +27,30 @@ export type ApiRequestOptions<TBody = unknown> = {
  * more. Waiting that long leaves the screen loading; failing fast lets it show an error and retry.
  */
 const REQUEST_TIMEOUT_MS = 15_000;
+export const ADMIN_TOKENS_CLEARED_EVENT = "admin:tokens-cleared";
 
-/** fetch() that is cancelled if the server does not answer in time. */
-async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+/** fetch() that is cancelled if the server does not answer in time or an external signal aborts. */
+export async function fetchWithTimeout(
+  input: string,
+  init: RequestInit = {},
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): Promise<Response> {
   const controller = new AbortController();
+  const externalSignal = init.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(input, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+    externalSignal?.removeEventListener("abort", onExternalAbort);
   }
 }
 
@@ -48,6 +63,7 @@ type TokenResponse = {
 type ApiErrorPayload = {
   message?: unknown;
   msg?: unknown;
+  result?: { message?: unknown } | null;
 };
 
 export function getStoredTokens(): StoredTokens {
@@ -68,36 +84,51 @@ export function clearTokens(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_KEY);
   window.localStorage.removeItem(REFRESH_KEY);
+  window.dispatchEvent(new Event(ADMIN_TOKENS_CLEARED_EVENT));
 }
 
-let refreshInFlight: Promise<string | null> | null = null;
+type RefreshOutcome =
+  | { status: "ok"; token: string }
+  | { status: "unauthorized" }
+  | { status: "transient" };
+
+let refreshInFlight: Promise<RefreshOutcome> | null = null;
 
 /** Several requests can discover an expired token at once: they all share one refresh call. */
-function refreshAccessToken(): Promise<string | null> {
+function refreshAccessToken(): Promise<RefreshOutcome> {
   refreshInFlight ??= requestNewAccessToken().finally(() => {
     refreshInFlight = null;
   });
   return refreshInFlight;
 }
 
-async function requestNewAccessToken(): Promise<string | null> {
+async function requestNewAccessToken(): Promise<RefreshOutcome> {
   const { refresh } = getStoredTokens();
-  if (!refresh) return null;
+  if (!refresh) return { status: "unauthorized" };
 
-  const response = await fetchWithTimeout(
-    `${API_BASE_URL}/api/refresh`,
-    { method: "POST", headers: { Authorization: `Bearer ${refresh}` } },
-    REQUEST_TIMEOUT_MS,
-  );
-  if (!response.ok) return null;
+  let response: Response;
+  try {
+    response = await fetchWithTimeout(
+      `${API_BASE_URL}/api/refresh`,
+      { method: "POST", headers: { Authorization: `Bearer ${refresh}` } },
+      REQUEST_TIMEOUT_MS,
+    );
+  } catch {
+    return { status: "transient" };
+  }
+
+  if (response.status === 401 || response.status === 403 || response.status === 422) {
+    return { status: "unauthorized" };
+  }
+  if (!response.ok) return { status: "transient" };
 
   const result: unknown = await response.json().catch(() => null);
-  if (!result || typeof result !== "object") return null;
+  if (!result || typeof result !== "object") return { status: "transient" };
   const accessToken = (result as TokenResponse).access_token;
-  if (typeof accessToken !== "string" || !accessToken) return null;
+  if (typeof accessToken !== "string" || !accessToken) return { status: "transient" };
 
   storeTokens({ access: accessToken });
-  return accessToken;
+  return { status: "ok", token: accessToken };
 }
 
 /**
@@ -137,25 +168,25 @@ export async function apiRequest<T = unknown, TBody = unknown>(
   }
 
   if (response.status === 401 && retry && useAuth) {
-    let fresh: string | null;
-    try {
-      fresh = await refreshAccessToken();
-    } catch {
+    const outcome = await refreshAccessToken();
+    if (outcome.status === "ok") {
+      return apiRequest<T, TBody>(path, {
+        method,
+        body,
+        query,
+        retry: false,
+        useAuth,
+        timeoutMs,
+      });
+    }
+    if (outcome.status === "transient") {
       return {
         ok: false,
         status: 0,
         data: null,
-        message: "Network error while refreshing session",
+        message: "Temporary server error while refreshing session. Please retry.",
       };
     }
-    if (fresh) return apiRequest<T, TBody>(path, {
-      method,
-      body,
-      query,
-      retry: false,
-      useAuth,
-      timeoutMs,
-    });
     clearTokens();
     return {
       ok: false,
@@ -170,7 +201,10 @@ export async function apiRequest<T = unknown, TBody = unknown>(
     json && typeof json === "object" && "data" in json ? json.data : json;
   const errorPayload =
     json && typeof json === "object" ? (json as ApiErrorPayload) : null;
-  const message = errorPayload?.message ?? errorPayload?.msg;
+  const message =
+    errorPayload?.message ??
+    errorPayload?.msg ??
+    errorPayload?.result?.message;
 
   if (!response.ok) {
     return {
