@@ -10,6 +10,8 @@ import "./redesign.css";
 import type { Metadata, Viewport } from "next";
 
 const siteUrl = "https://sambathreasmey.online";
+const bannerVersion = "20261213";
+const ogBannerUrl = `/banner.png?v=${bannerVersion}`;
 const siteTitle = "Helper — Live Gold, Silver & Platinum Market + YouTube Mini App";
 const siteDescription = "Track real-time Gold (ដំឡឹង), Silver & Platinum prices, calculate portfolio profit/loss, get instant Telegram price alerts, and launch YouTube in one tap — free inside Telegram in Khmer, English & Chinese.";
 
@@ -44,13 +46,13 @@ export const metadata: Metadata = {
     siteName: siteTitle,
     title: siteTitle,
     description: siteDescription,
-    images: [{ url: "/banner.png", width: 1200, height: 630, alt: siteTitle }],
+    images: [{ url: ogBannerUrl, width: 1200, height: 630, alt: siteTitle }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/banner.png"],
+    images: [ogBannerUrl],
   },
 };
 

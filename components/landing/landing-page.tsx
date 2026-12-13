@@ -638,7 +638,7 @@ function Showcase() {
       </div>
       <figure className="landing-banner reveal reveal-scale" style={{ "--d": "80ms" } as React.CSSProperties}>
         <div className="relative aspect-[1.9/1] w-full">
-          <Image alt="" className="object-cover" fill sizes="(max-width: 1024px) 100vw, 1024px" src="/banner.webp" />
+          <Image alt="" className="object-cover" fill sizes="(max-width: 1024px) 100vw, 1024px" src="/banner.webp?v=20261213" />
           <div aria-hidden="true" className="welcome-banner-shade absolute inset-0 bg-gradient-to-t from-[#07142c]/40 via-transparent to-transparent" />
           <figcaption className="landing-banner-caption">
             <Sparkles aria-hidden="true" size={13} />
