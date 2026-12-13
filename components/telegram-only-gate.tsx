@@ -76,7 +76,13 @@ export function TelegramOnlyGate({ children }: { children: ReactNode }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setAllowed(isInsideTelegram());
+    const inside = isInsideTelegram();
+    setAllowed(inside);
+    if (inside) {
+      document.documentElement.dataset.tg = "true";
+    } else {
+      delete document.documentElement.dataset.tg;
+    }
   }, []);
 
   // While checking, show the landing page: it is the server-rendered HTML (search engines, slow
