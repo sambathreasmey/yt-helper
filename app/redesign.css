@@ -381,6 +381,33 @@ button.landing-orbit-chip[data-active="true"] {
   box-shadow: 0 10px 26px rgb(var(--accent-rgb) / 22%);
 }
 
+/* On narrow phones, keep the PhoneMock screen 100% unobstructed by placing feature chips in a clean 2-col row below */
+@media (max-width: 639px) {
+  .landing-visual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 0.55rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .landing-visual > .landing-phone {
+    grid-column: 1 / -1;
+    margin-bottom: 0.4rem;
+  }
+
+  .landing-visual > button.landing-orbit-chip {
+    position: static;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    animation: none;
+    justify-content: flex-start;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.72rem;
+  }
+}
+
 /* 4-Pillar Trust & Value Metrics Strip */
 .landing-metrics {
   display: grid;
@@ -1245,8 +1272,8 @@ button.landing-orbit-chip[data-active="true"] {
 }
 
 .landing-menubar-v2[data-scrolled="true"] {
-  border-color: rgb(var(--accent-rgb) / 28%);
-  background: color-mix(in srgb, var(--popover-bg) 90%, transparent);
+  border-color: rgb(var(--accent-rgb) / 30%);
+  background: color-mix(in srgb, var(--popover-bg) 95%, #050914);
   box-shadow: var(--shadow-lg), inset 0 1px 0 rgb(255 255 255 / 12%);
 }
 

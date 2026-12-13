@@ -28,7 +28,8 @@ set("animationStyle",g("animationStyle"));set("layout",g("layout"));set("width",
 set("textSize",g("textSize"));set("motion",g("motion")===false?"off":"on");set("haptics",g("haptics")===false?"off":"on");
 set("bgDim",g("backgroundIntensity")<100?"true":"false");
 var ua=navigator.userAgent,mt=navigator.maxTouchPoints||0,cores=navigator.hardwareConcurrency,mem=navigator.deviceMemory;
-var low=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1)||(typeof mem==="number"&&mem<=2)||(typeof cores==="number"&&cores>0&&(cores<=2||(mt>0&&cores<=4)));
+var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&mt>1);
+var low=!ios&&((typeof mem==="number"&&mem<=2)||(typeof cores==="number"&&cores>0&&(cores<=2||(mt>0&&cores<=4))));
 var pf=g("performance");set("perf",pf==="lite"||(pf==="auto"&&low)?"lite":"full");
 r.style.setProperty("--accent",col);r.style.setProperty("--accent-rgb",((v>>16)&255)+" "+((v>>8)&255)+" "+(v&255));
 r.style.setProperty("--glass-blur",Math.min(g("blur")*0.32,12)+"px");r.style.setProperty("--speed",String(S[g("animationSpeed")]||1));

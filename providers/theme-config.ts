@@ -172,12 +172,13 @@ export function resolveAccentColor(appearance: Appearance, theme: "light" | "dar
 
 /**
  * Weak devices get the lighter rendering path when performance is "auto":
- * 2 GB of memory or less, 2 cores or fewer, or a touch device with 4 cores or fewer.
- * Desktop machines with 4 cores keep the full effects.
+ * 2 GB of memory or less, 2 cores or fewer, or a non-iOS touch device with 4 cores or fewer.
+ * iOS devices (iPhone/iPad) run Apple GPUs smoothly and WebKit caps `hardwareConcurrency` for
+ * fingerprinting protection, so they keep full animations unless the user explicitly selects "lite".
  */
 export function isLowEndDevice(): boolean {
   if (typeof navigator === "undefined") return false;
-  if (isIOSDevice()) return true;
+  if (isIOSDevice()) return false;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   const cores = navigator.hardwareConcurrency;
   const hasCores = typeof cores === "number" && cores > 0;
