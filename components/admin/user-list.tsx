@@ -67,8 +67,13 @@ export function UserList({ onSelect }: { onSelect: (chatId: string | number) => 
       <div className="admin-users-head">
         <div className="admin-users-title">
           <span className="admin-heading-icon admin-heading-violet" aria-hidden="true"><Users size={17} /></span>
-          <div className="min-w-0">
-            <h2 className="text-sm font-bold">Telegram users</h2>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-bold">Telegram users</h2>
+              {usersQuery.isFetching && !usersQuery.isPending && (
+                <span className="admin-sync-badge" role="status">Updating…</span>
+              )}
+            </div>
             <p className="text-[11px] text-muted">{data?.total ?? 0} accounts · tap one to manage</p>
           </div>
         </div>

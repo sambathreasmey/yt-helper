@@ -7,6 +7,7 @@ import {
   Clock3,
   Crown,
   Radio,
+  ShieldCheck,
   Smartphone,
   UserCheck,
   UserPlus,
@@ -48,10 +49,13 @@ export function AdminLogin({ onLoggedIn }: { onLoggedIn: () => void }) {
   }
 
   return (
-    <Card className="admin-login-card mx-auto mt-16 max-w-sm p-6 sm:p-7">
+    <Card className="admin-login-card mx-auto mt-14 max-w-sm overflow-hidden p-6 sm:p-7">
       <CardHeader className="p-0">
-        <CardTitle>Admin sign in</CardTitle>
-        <CardDescription>Dashboard access for Telegram user management.</CardDescription>
+        <span aria-hidden="true" className="admin-login-emblem mb-3">
+          <ShieldCheck size={24} />
+        </span>
+        <CardTitle className="text-xl font-extrabold tracking-tight">Helper Admin</CardTitle>
+        <CardDescription className="mt-1">Secure control center for Telegram users, alerts &amp; live feeds.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 p-0 pt-4">
         <form onSubmit={submit} className="space-y-3">

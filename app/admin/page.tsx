@@ -79,8 +79,19 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
           <div className="admin-toolbar-brand flex min-w-0 items-center gap-3">
             <span className="admin-toolbar-icon" aria-hidden="true"><LayoutDashboard size={21} /></span>
             <div className="min-w-0">
-              <h1 className="text-base font-semibold tracking-tight sm:text-lg">Helper Management</h1>
-              <p className="mt-0.5 text-[11px] text-muted sm:text-xs">Admin dashboard</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-base font-semibold tracking-tight sm:text-lg">Helper Management</h1>
+                {globalSettings && (
+                  <span
+                    className="admin-live-pill"
+                    data-state={globalSettings.maintenance_mode ? "warn" : "on"}
+                  >
+                    <i aria-hidden="true" />
+                    {globalSettings.maintenance_mode ? "Maintenance" : "System live"}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-[11px] text-muted sm:text-xs">Executive operations &amp; Telegram control center</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -91,8 +102,10 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
 
         {error && <p className="status-error flex items-center gap-2 rounded-xl px-3 py-2 text-xs" role="alert"><ShieldCheck aria-hidden="true" size={16} />{error}</p>}
 
+        <div className="admin-section-label">Live overview</div>
         <SummaryTiles onOpenActivity={() => open("activity")} summary={summary} />
 
+        <div className="admin-section-label">App controls</div>
         <section aria-label="Manage the app" className="admin-tiles">
           <AdminTile
             icon={GoldIcon}
@@ -145,6 +158,7 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
           <AdminTile icon={Send} onClick={() => open("message")} status="Private Telegram message" title="Message a user" tone="green" />
         </section>
 
+        <div className="admin-section-label">User directory</div>
         <UserList onSelect={(chatId) => { setSelectedChatId(chatId); open("user"); }} />
       </main>
 

@@ -1,12 +1,13 @@
 "use client";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bell, Coins, FileText, Plus, Trash2 } from "lucide-react";
+import { Bell, Coins, FileText, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AppHeader } from "@/components/app-header";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { GoldKeepAwake } from "@/components/gold-keep-awake";
 import { GoldLiveMode } from "@/components/gold-live-mode";
+import { GoldIcon } from "@/components/icons/gold-icon";
 import { LiveTicker, type TickerPoint } from "@/components/live-ticker";
 import { formatProfit, formatUsd } from "@/features/gold-trading/gold-format";
 import { GoldPricePerformanceSummary } from "@/features/gold-trading/gold-price-performance";
@@ -226,10 +227,13 @@ function useMetalHistory(price: number | null, updatedAt: number | null): Ticker
 export function PreciousMetalTrading({
   metal,
   onBack,
+  onSelectMetal,
 }: {
   metal: PreciousMetal;
   onBack: () => void;
+  onSelectMetal?: (metal: "gold" | "silver" | "platinum") => void;
 }) {
+  const selectMetal = onSelectMetal ?? ((next) => { if (next === "gold") onBack(); });
   const config = METAL_CONFIGS[metal];
   const { copy, api } = config;
   const { telegram } = useTelegram();
@@ -423,13 +427,21 @@ export function PreciousMetalTrading({
   const transactions = overview?.transactions ?? [];
 
   return (
-    <main className="gold-dashboard silver-dashboard mx-auto w-full max-w-[520px] space-y-4">
+    <main className="gold-dashboard silver-dashboard mx-auto w-full max-w-[520px] space-y-4" data-metal={metal}>
       <AppHeader brandIcon={Coins} brandVariant="gold" subtitle={t(copy.description)} title={t(copy.title)} />
-      <button className="silver-back-button" onClick={onBack} type="button">
-        <ArrowLeft aria-hidden="true" size={16} /> {t("goldTrading")}
-      </button>
+      <div aria-label={t("silverChooseMetal")} className="silver-metal-tabs metal-switcher" data-active-metal={metal} role="group">
+        <button aria-pressed="false" data-metal="gold" onClick={() => selectMetal("gold")} type="button">
+          <GoldIcon aria-hidden="true" size={15} />{t("goldTrading")}
+        </button>
+        <button aria-pressed={metal === "silver"} data-metal="silver" onClick={() => selectMetal("silver")} type="button">
+          <Coins aria-hidden="true" size={15} />{t("silverTrading")}
+        </button>
+        <button aria-pressed={metal === "platinum"} data-metal="platinum" onClick={() => selectMetal("platinum")} type="button">
+          <Coins aria-hidden="true" size={15} />{t("platinumTrading")}
+        </button>
+      </div>
 
-      <Card className="silver-price-card">
+      <Card className="silver-price-card" data-metal={metal}>
         <div className="silver-price-heading">
           <span className="silver-metal-mark"><Coins aria-hidden="true" size={22} /></span>
           <div>
@@ -527,7 +539,17 @@ export function PreciousMetalTrading({
         {deletePurchaseMutation.error && <p className="silver-form-error px-3 pt-2" role="alert">{deletePurchaseMutation.error.message}</p>}
         {activeTab === "holdings" ? (
           <div className="gold-list-body silver-record-list">
-            {holdings.length === 0 ? <p className="silver-empty">{t(copy.noHoldings)}</p> : holdings.map((holding) => {
+            {holdings.length === 0 ? (
+              <div className="empty-portfolio-card">
+                <span aria-hidden="true" className="empty-portfolio-icon" data-metal={metal}>
+                  <Coins size={24} strokeWidth={1.9} />
+                </span>
+                <p className="text-sm font-medium text-muted">{t(copy.noHoldings)}</p>
+                <Button className="empty-portfolio-cta" onClick={openBuySheet} size="sm" type="button" variant="primary">
+                  <Plus aria-hidden="true" size={15} /> {t("firstPurchaseCta")}
+                </Button>
+              </div>
+            ) : holdings.map((holding) => {
               const pl = holding.profit_loss === null ? Number.NaN : Number(holding.profit_loss);
               const totalCost = Number(holding.total_cost);
               const pct = Number.isFinite(pl) && Number.isFinite(totalCost) && totalCost > 0

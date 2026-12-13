@@ -9,11 +9,14 @@ import {
   Check,
   ChevronDown,
   CirclePlay,
+  Coins,
   LayoutGrid,
   Play,
   Send,
+  ShieldCheck,
   Smartphone,
   Sparkles,
+  Zap,
 } from "lucide-react";
 import { GoldIcon } from "@/components/icons/gold-icon";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -218,6 +221,30 @@ function Hero() {
   );
 }
 
+function ValueMetricsStrip() {
+  const { t } = useLanguage();
+  const metrics = [
+    { icon: <Coins aria-hidden="true" size={18} />, value: t("metricMetalsValue"), label: t("metricMetalsLabel"), tone: "gold" },
+    { icon: <Activity aria-hidden="true" size={18} />, value: t("metricLiveValue"), label: t("metricLiveLabel"), tone: "cyan" },
+    { icon: <BellRing aria-hidden="true" size={18} />, value: t("metricAlertsValue"), label: t("metricAlertsLabel"), tone: "violet" },
+    { icon: <ShieldCheck aria-hidden="true" size={18} />, value: t("metricFreeValue"), label: t("metricFreeLabel"), tone: "emerald" },
+  ];
+
+  return (
+    <section aria-label={t("navFeatures")} className="landing-metrics reveal">
+      {metrics.map((metric) => (
+        <div className="landing-metric-card glass" data-tone={metric.tone} key={metric.tone}>
+          <span className="landing-metric-icon">{metric.icon}</span>
+          <div className="min-w-0">
+            <strong className="landing-metric-value">{metric.value}</strong>
+            <span className="landing-metric-label">{metric.label}</span>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function FeatureCard({
   tone,
   icon,
@@ -283,17 +310,28 @@ function Features() {
             <span>{t("favorites")}</span>
             <span>{t("recent")}</span>
           </div>
+          {BOT_LINK && (
+            <a className="landing-feature-cta" href={BOT_LINK} rel="noreferrer" target="_blank">
+              <span>{t("openInTelegram")}</span>
+              <ArrowRight aria-hidden="true" size={15} />
+            </a>
+          )}
         </FeatureCard>
         <FeatureCard
           bullets={gold}
           delay="90ms"
           icon={<GoldIcon size={26} strokeWidth={1.9} />}
-          subtitle={t("goldSubtitle")}
+          subtitle={`${t("goldTrading")} · ${t("silverTrading")} · ${t("platinumTrading")}`}
           title={t("goldTrading")}
           tone="gold"
           newBulletIndex={4}
           newLabel={t("newFeature")}
         >
+          <div aria-hidden="true" className="landing-metal-pills">
+            <span data-metal="gold"><GoldIcon size={13} />{t("goldTrading")}</span>
+            <span data-metal="silver"><Coins size={13} />{t("silverTrading")}</span>
+            <span data-metal="platinum"><Coins size={13} />{t("platinumTrading")}</span>
+          </div>
           <div aria-hidden="true" className="landing-mini landing-mini-gold">
             <span className="landing-live"><i />{t("liveBadge")}</span>
             <svg preserveAspectRatio="none" viewBox="0 0 120 36">
@@ -307,6 +345,12 @@ function Features() {
               <path d="M0 28 L14 24 L26 27 L40 18 L54 21 L68 12 L82 15 L96 8 L120 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
             </svg>
           </div>
+          {BOT_LINK && (
+            <a className="landing-feature-cta" href={BOT_LINK} rel="noreferrer" target="_blank">
+              <span>{t("openInTelegram")}</span>
+              <ArrowRight aria-hidden="true" size={15} />
+            </a>
+          )}
         </FeatureCard>
       </div>
     </section>
@@ -390,9 +434,18 @@ function FinalCta() {
   return (
     <section aria-labelledby="final-title" className="landing-final reveal">
       <div aria-hidden="true" className="landing-final-glow" />
+      <p className="landing-final-badge">
+        <Zap aria-hidden="true" size={13} />
+        {t("welcomeEyebrow")}
+      </p>
       <h2 id="final-title">{t("finalCtaTitle")}</h2>
       <p>{t("finalCtaText")}</p>
       <TelegramCta className="mx-auto max-w-sm" hint id="landing-final-cta" />
+      <ul className="landing-final-perks">
+        <li><Check aria-hidden="true" size={13} />{t("trustTelegram")}</li>
+        <li><Check aria-hidden="true" size={13} />{t("trustNoInstall")}</li>
+        <li><Check aria-hidden="true" size={13} />{t("trustLanguages")}</li>
+      </ul>
       <p className="landing-telegram-only">{t("telegramOnly")}</p>
     </section>
   );
@@ -440,6 +493,7 @@ export function LandingPage() {
       <LandingHeader />
       <div className="landing-body">
         <Hero />
+        <ValueMetricsStrip />
         <LandingMarket />
         <Features />
         <Steps />

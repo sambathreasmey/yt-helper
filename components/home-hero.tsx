@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Play, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/providers/language-provider";
@@ -41,20 +41,24 @@ function HomeHeroImpl({ countdown, countdownDurationSeconds, loading = false, on
           <span className="absolute -bottom-1 rounded-full border border-white/10 bg-black/40 px-1.5 py-0.5 text-[8px] uppercase tracking-widest text-white/70">{t("seconds")}</span>
         </span>
       )}
+      <span className="youtube-hero-eyebrow relative z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/90">
+        <Sparkles aria-hidden="true" size={11} />
+        YouTube · 1-Tap
+      </span>
       <span className="youtube-hero-copy relative z-10 flex min-w-0 items-center gap-3">
         <span className="youtube-hero-logo grid size-[4.25rem] shrink-0 place-items-center rounded-[1.35rem]">
           <Play aria-hidden="true" className="fill-current" size={39} strokeWidth={1.7} />
         </span>
         <span className="min-w-0">
           <span className="block text-xl font-extrabold tracking-tight">{t("openYouTube")}</span>
-          <span className={`mt-1 block min-h-4 text-xs font-medium leading-relaxed text-white/75 ${countdown !== null ? "pr-14" : ""}`}>
+          <span className={`mt-1 block min-h-4 text-xs font-medium leading-relaxed text-white/80 ${countdown !== null ? "pr-14" : ""}`}>
             {loading ? <Skeleton className="mt-0.5 h-3 w-40 rounded-full bg-white/15" /> : subtitle}
           </span>
         </span>
       </span>
       <span className="youtube-hero-action relative z-10 ml-[4.9rem] inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold">
-        <Play aria-hidden="true" className="fill-current" size={17} />
-        <span>{t("openYouTube")}</span>
+        <Play aria-hidden="true" className="fill-current" size={16} />
+        <span>{t("launchNow")}</span>
         <ArrowRight aria-hidden="true" size={16} />
       </span>
       <span aria-hidden="true" className="youtube-hero-decoration">

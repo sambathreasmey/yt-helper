@@ -6,18 +6,29 @@ import { QueryProvider } from "@/providers/query-provider";
 import { TelegramHapticFeedback } from "@/components/telegram-haptic-feedback";
 import "./globals.css";
 import "./performance.css";
+import "./redesign.css";
 import type { Metadata, Viewport } from "next";
 
 const siteUrl = "https://sambathreasmey.online";
-const siteTitle = "Helper";
-const siteDescription = "A Telegram Mini App for YouTube and gold trading: open YouTube in one tap, track live gold prices, record purchases and sales, and get price alerts. Available in Khmer, English and Chinese.";
+const siteTitle = "Helper — Live Gold, Silver & Platinum Market + YouTube Mini App";
+const siteDescription = "Track real-time Gold (ដំឡឹង), Silver & Platinum prices, calculate portfolio profit/loss, get instant Telegram price alerts, and launch YouTube in one tap — free inside Telegram in Khmer, English & Chinese.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: siteTitle,
   description: siteDescription,
-  applicationName: siteTitle,
-  keywords: ["Telegram Mini App", "YouTube helper", "gold trading", "gold price", "Cambodia", "Khmer"],
+  applicationName: "Helper",
+  keywords: [
+    "Telegram Mini App",
+    "Cambodia gold price",
+    "live gold price damlung",
+    "silver trading",
+    "platinum price",
+    "gold price alert Telegram",
+    "YouTube helper",
+    "Cambodia",
+    "Khmer",
+  ],
   alternates: { canonical: siteUrl },
   icons: {
     icon: [

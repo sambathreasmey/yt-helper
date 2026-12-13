@@ -74,15 +74,15 @@ const TOAST_MS = 3400;
 
 export function GoldTrading() {
   const [selectedMetal, setSelectedMetal] = useState<"gold" | "silver" | "platinum">("gold");
-  const handleBackToGold = useCallback(() => setSelectedMetal("gold"), []);
+  const handleSelectMetal = useCallback((metal: "gold" | "silver" | "platinum") => setSelectedMetal(metal), []);
 
   if (selectedMetal === "silver") {
-    return <SilverTrading onBack={handleBackToGold} />;
+    return <SilverTrading onBack={() => setSelectedMetal("gold")} onSelectMetal={handleSelectMetal} />;
   }
   if (selectedMetal === "platinum") {
-    return <PlatinumTrading onBack={handleBackToGold} />;
+    return <PlatinumTrading onBack={() => setSelectedMetal("gold")} onSelectMetal={handleSelectMetal} />;
   }
-  return <GoldTradingView onSelectMetal={setSelectedMetal} />;
+  return <GoldTradingView onSelectMetal={handleSelectMetal} />;
 }
 
 function GoldTradingView({
@@ -345,13 +345,15 @@ function GoldTradingView({
   return (
     <main className="gold-dashboard mx-auto w-full max-w-[520px] space-y-4">
       <AppHeader avatar={headerAvatar} title={t("goldTrading")} subtitle={t("goldSubtitle")} brandIcon={ChartNoAxesCombined} brandVariant="gold" />
-      <div aria-label={t("silverChooseMetal")} className="silver-metal-tabs" role="group">
-        <button aria-pressed="true" type="button">{t("goldTrading")}</button>
-        <button aria-pressed="false" onClick={() => onSelectMetal("silver")} type="button">
-          <Coins aria-hidden="true" size={16} />{t("silverTrading")}
+      <div aria-label={t("silverChooseMetal")} className="silver-metal-tabs metal-switcher" data-active-metal="gold" role="group">
+        <button aria-pressed="true" data-metal="gold" type="button">
+          <GoldIcon aria-hidden="true" size={15} />{t("goldTrading")}
         </button>
-        <button aria-pressed="false" onClick={() => onSelectMetal("platinum")} type="button">
-          <Coins aria-hidden="true" size={16} />{t("platinumTrading")}
+        <button aria-pressed="false" data-metal="silver" onClick={() => onSelectMetal("silver")} type="button">
+          <Coins aria-hidden="true" size={15} />{t("silverTrading")}
+        </button>
+        <button aria-pressed="false" data-metal="platinum" onClick={() => onSelectMetal("platinum")} type="button">
+          <Coins aria-hidden="true" size={15} />{t("platinumTrading")}
         </button>
       </div>
       <GoldNewsBar
@@ -506,7 +508,15 @@ function GoldTradingView({
           {tab === "holdings" && overview && (
             <>
               {overview.holdings.length === 0 && (
-                <p className="gold-empty-state text-sm text-muted">{t("noPurchases")}</p>
+                <div className="empty-portfolio-card">
+                  <span aria-hidden="true" className="empty-portfolio-icon">
+                    <GoldIcon size={24} strokeWidth={1.9} />
+                  </span>
+                  <p className="text-sm font-medium text-muted">{t("noPurchases")}</p>
+                  <Button className="empty-portfolio-cta" onClick={() => openSheet("buy")} size="sm" type="button" variant="primary">
+                    <Plus aria-hidden="true" size={15} /> {t("firstPurchaseCta")}
+                  </Button>
+                </div>
               )}
               {overview.holdings.map((holding) => {
                 const unit = t(unitLabelKey(holding.unit));
