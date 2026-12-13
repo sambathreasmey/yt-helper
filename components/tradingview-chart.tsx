@@ -139,14 +139,14 @@ export function TradingViewChart({
   );
   const rsi14 = useMemo(() => computeRSI(closes, 14), [closes]);
 
-  const axisWidth = size.width < 460 ? 64 : 78;
-  const timeAxisHeight = 26;
-  const rsiHeight = indicators.rsi ? Math.min(92, Math.max(66, Math.round(size.height * 0.22))) : 0;
-  const plotLeft = 10;
-  const plotTop = 14;
+  const axisWidth = size.width < 460 ? 78 : 88;
+  const timeAxisHeight = 30;
+  const rsiHeight = indicators.rsi ? Math.min(92, Math.max(68, Math.round(size.height * 0.22))) : 0;
+  const plotLeft = 14;
+  const plotTop = 16;
   const plotRight = Math.max(plotLeft + 40, size.width - axisWidth);
   const plotWidth = Math.max(1, plotRight - plotLeft);
-  const mainBottom = Math.max(plotTop + 60, size.height - timeAxisHeight - rsiHeight - (indicators.rsi ? 8 : 0));
+  const mainBottom = Math.max(plotTop + 60, size.height - timeAxisHeight - rsiHeight - (indicators.rsi ? 10 : 0));
   const mainHeight = Math.max(1, mainBottom - plotTop);
 
   // Compute vertical domain covering visible candles, bands, baseline, pinned line, and live price.
@@ -251,7 +251,8 @@ export function TradingViewChart({
 
     // 1. Horizontal price grid + Y-axis labels
     const yTicks = size.height < 320 ? 4 : 6;
-    ctx.font = "600 11px Inter, system-ui, sans-serif";
+    const axisFontSize = size.width < 460 ? 10 : 11;
+    ctx.font = `600 ${axisFontSize}px Inter, system-ui, sans-serif`;
     ctx.textBaseline = "middle";
     for (let i = 0; i <= yTicks; i += 1) {
       const ratio = i / yTicks;
@@ -269,9 +270,11 @@ export function TradingViewChart({
       ctx.fillText(formatPrice(val), plotRight + 8, y);
     }
 
-    // 2. Vertical time grid + X-axis labels
-    const xTicks = Math.min(count, size.width < 460 ? 4 : 6);
+    // 2. Vertical time grid + non-overlapping X-axis labels
+    const maxLabels = Math.max(2, Math.min(6, Math.floor(plotWidth / 76)));
+    const xTicks = Math.min(count, maxLabels);
     if (count > 0 && xTicks > 0) {
+      let lastLabelRight = -Infinity;
       for (let t = 0; t < xTicks; t += 1) {
         const idx = xTicks === 1 ? 0 : Math.round((t / (xTicks - 1)) * (count - 1));
         const x = indexToX(idx);
@@ -283,9 +286,16 @@ export function TradingViewChart({
         ctx.stroke();
 
         const label = formatAxisTime(visibleCandles[idx].t, windowSeconds, locale);
+        const labelW = ctx.measureText(label).width;
+        const align: CanvasTextAlign = t === 0 ? "left" : t === xTicks - 1 ? "right" : "center";
+        const drawX = t === 0 ? Math.max(plotLeft, x) : t === xTicks - 1 ? Math.min(plotRight - 2, x) : x;
+        const leftEdge = align === "left" ? drawX : align === "right" ? drawX - labelW : drawX - labelW / 2;
+        if (leftEdge < lastLabelRight + 10) continue;
+
         ctx.fillStyle = axisText;
-        ctx.textAlign = t === 0 ? "left" : t === xTicks - 1 ? "right" : "center";
-        ctx.fillText(label, x, size.height - timeAxisHeight / 2);
+        ctx.textAlign = align;
+        ctx.fillText(label, drawX, size.height - timeAxisHeight / 2);
+        lastLabelRight = leftEdge + labelW;
       }
     }
 
@@ -488,25 +498,28 @@ export function TradingViewChart({
     ctx.restore(); // End main plot clip
 
     // 9. Pinned Price Tag on Right Axis
+    const pillMarginX = 4;
+    const pillWidth = Math.max(40, axisWidth - pillMarginX * 2);
+    const pillFontSize = size.width < 460 ? 10 : 10.5;
     if (pinnedPrice !== null && Number.isFinite(pinnedPrice)) {
       const py = Math.max(plotTop + 10, Math.min(mainBottom - 10, priceToY(pinnedPrice)));
-      drawRoundedRect(ctx, plotRight + 3, py - 10, axisWidth - 6, 20, 5);
+      drawRoundedRect(ctx, plotRight + pillMarginX, py - 10, pillWidth, 20, 5);
       ctx.fillStyle = PIN_COLOR;
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(formatPrice(pinnedPrice), plotRight + 8, py + 0.5);
+      ctx.font = `700 ${pillFontSize}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(formatPrice(pinnedPrice), plotRight + pillMarginX + pillWidth / 2, py + 0.5);
     }
 
     // 10. Live Price Tag on Right Axis
-    drawRoundedRect(ctx, plotRight + 3, liveY - 11, axisWidth - 6, 22, 6);
+    drawRoundedRect(ctx, plotRight + pillMarginX, liveY - 11, pillWidth, 22, 6);
     ctx.fillStyle = liveColor;
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 11px Inter, system-ui, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText(formatPrice(effectiveLive), plotRight + 8, liveY + 0.5);
+    ctx.font = `700 ${pillFontSize}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(formatPrice(effectiveLive), plotRight + pillMarginX + pillWidth / 2, liveY + 0.5);
 
     // 11. RSI(14) Sub-Pane (if active)
     if (indicators.rsi && rsiHeight > 0) {
@@ -593,24 +606,24 @@ export function TradingViewChart({
       ctx.restore();
 
       // Crosshair Y-axis price pill
-      drawRoundedRect(ctx, plotRight + 3, cy - 10, axisWidth - 6, 20, 5);
+      drawRoundedRect(ctx, plotRight + pillMarginX, cy - 10, pillWidth, 20, 5);
       ctx.fillStyle = isLight ? "#0f172a" : "#e2e8f0";
       ctx.fill();
       ctx.fillStyle = isLight ? "#ffffff" : "#0f172a";
-      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(formatPrice(cPrice), plotRight + 8, cy + 0.5);
+      ctx.font = `700 ${pillFontSize}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(formatPrice(cPrice), plotRight + pillMarginX + pillWidth / 2, cy + 0.5);
 
       // Crosshair X-axis time pill
       const timeLabel = formatAxisTime(visibleCandles[activeIndex].t, windowSeconds, locale);
-      const pillW = Math.max(66, ctx.measureText(timeLabel).width + 16);
+      const pillW = Math.max(62, ctx.measureText(timeLabel).width + 16);
       const pillX = Math.max(plotLeft, Math.min(plotRight - pillW, cx - pillW / 2));
-      drawRoundedRect(ctx, pillX, size.height - timeAxisHeight + 3, pillW, 20, 5);
+      drawRoundedRect(ctx, pillX, size.height - timeAxisHeight + 5, pillW, 20, 5);
       ctx.fillStyle = isLight ? "#0f172a" : "#e2e8f0";
       ctx.fill();
       ctx.fillStyle = isLight ? "#ffffff" : "#0f172a";
       ctx.textAlign = "center";
-      ctx.fillText(timeLabel, pillX + pillW / 2, size.height - timeAxisHeight + 13.5);
+      ctx.fillText(timeLabel, pillX + pillW / 2, size.height - timeAxisHeight + 15.5);
     }
   }, [
     activeIndex,

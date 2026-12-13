@@ -213,8 +213,8 @@ export function computeTechnicalSentiment(
 
 export function formatAxisTime(timestamp: number, windowSeconds: number, locale: string): string {
   const date = new Date(timestamp);
-  if (windowSeconds >= 14_400) {
-    return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  if (windowSeconds >= 900) {
+    return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
   }
-  return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 }
