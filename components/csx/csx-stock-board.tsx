@@ -118,10 +118,10 @@ export function CsxStockBoard() {
   const snapshotQuery = useQuery({
     queryKey: ["csx-live-stock-price"],
     queryFn: ({ signal }) => fetchCsxStockSnapshot(signal),
-    refetchInterval: AUTO_REFRESH_MS,
+    refetchInterval: (query) => (query.state.status === "error" ? false : AUTO_REFRESH_MS),
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
-    retry: 1,
+    refetchOnWindowFocus: false,
+    retry: 0,
     staleTime: 8_000,
   });
 

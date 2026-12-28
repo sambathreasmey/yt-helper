@@ -159,35 +159,11 @@ function parseSnapshot(payload: CsxApiPayload, source: "direct" | "proxy"): CsxM
 }
 
 /**
- * Fetches live CSX Main & Growth Board stock prices directly from CSX first,
- * falling back cleanly to the stateless Flask pass-through endpoint if CORS blocks direct fetch.
+ * Fetches live CSX Main & Growth Board stock prices via the stateless backend endpoint
+ * (zero DB storage). Direct browser XHR to api.csx.com.kh is blocked by CSX's Cloudflare
+ * same-origin policy, so routing through the backend avoids guaranteed CORS/403 errors.
  */
 export async function fetchCsxStockSnapshot(signal?: AbortSignal): Promise<CsxMarketSnapshot> {
-  let directError: unknown = null;
-
-  // 1. Try direct browser fetch to CSX API first (no middleman needed when CORS allows).
-  try {
-    const directRes = await fetchWithTimeout(
-      CSX_DIRECT_API_URL,
-      {
-        method: "GET",
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-        signal,
-      },
-      7_500,
-    );
-    if (directRes.ok) {
-      const json = (await directRes.json()) as CsxApiPayload;
-      return parseSnapshot(json, "direct");
-    }
-    directError = new Error(`CSX direct feed returned HTTP ${directRes.status}`);
-  } catch (err) {
-    if (signal?.aborted) throw err;
-    directError = err;
-  }
-
-  // 2. Fallback to stateless backend pass-through (zero DB storage).
   const proxyRes = await fetchWithTimeout(
     `${API_BASE_URL}/api/csx/live-stock-price?lang=en`,
     {
@@ -201,7 +177,7 @@ export async function fetchCsxStockSnapshot(signal?: AbortSignal): Promise<CsxMa
 
   if (!proxyRes.ok) {
     const errJson = (await proxyRes.json().catch(() => null)) as { message?: string } | null;
-    const detail = errJson?.message || (directError instanceof Error ? directError.message : "CSX feed unavailable");
+    const detail = errJson?.message || `CSX relay returned HTTP ${proxyRes.status}`;
     throw new Error(detail);
   }
 
