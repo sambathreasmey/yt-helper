@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Globe2, LayoutDashboard, LogOut, Megaphone, Send, ShieldCheck, Timer } from "@/components/icons";
+import { Download, Globe2, LayoutDashboard, LogOut, Megaphone, Send, ShieldCheck, Timer } from "@/components/icons";
 import { GoldIcon } from "@/components/icons/gold-icon";
 import { AdminBackButton } from "@/components/admin/admin-back-button";
 import { AppToast } from "@/components/app-toast";
@@ -19,9 +19,10 @@ import { GoldPriceSheet, formatPrice, useAdminGoldPriceQuery } from "@/component
 import { AutoRedirectSheet, useAutoRedirectQuery } from "@/components/admin/auto-redirect-setting";
 import { AdvertisementSheet, useAdvertisementQuery } from "@/components/admin/advertisement-setting";
 import { GlobalSettingsSheet } from "@/components/admin/global-app-settings";
+import { DatabaseBackupSheet, formatBytes, useDatabaseInventoryQuery } from "@/components/admin/database-backup";
 import { MessageUserSheet } from "@/components/admin/telegram-user-notification";
 
-type AdminSheetKind = "gold" | "redirect" | "ad" | "global" | "message" | "activity" | "user";
+type AdminSheetKind = "gold" | "redirect" | "ad" | "global" | "message" | "backup" | "activity" | "user";
 
 interface AdminTileProps {
   icon: ComponentType<{ size?: number }>;
@@ -59,6 +60,7 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
   const globalQuery = useGlobalAppSettings();
   const redirectQuery = useAutoRedirectQuery();
   const adQuery = useAdvertisementQuery();
+  const backupQuery = useDatabaseInventoryQuery();
 
   const open = useCallback((kind: AdminSheetKind) => { setSheet(kind); setSheetOpen(true); }, []);
   const close = useCallback(() => setSheetOpen(false), []);
@@ -161,6 +163,20 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
             tone="blue"
           />
           <AdminTile icon={Send} onClick={() => open("message")} status="Private Telegram message" title="Message a user" tone="green" />
+          <AdminTile
+            icon={Download}
+            onClick={() => open("backup")}
+            state={backupQuery.data ? "on" : backupQuery.isError ? "warn" : undefined}
+            status={
+              backupQuery.data
+                ? `${backupQuery.data.table_count} tables · ${formatBytes(backupQuery.data.total_size_bytes)}`
+                : backupQuery.isError
+                  ? "Inspect failed"
+                  : "Export all MySQL tables"
+            }
+            title="Database backup"
+            tone="cyan"
+          />
         </section>
 
         <div className="admin-section-label" id="admin-users">User directory</div>
@@ -171,6 +187,7 @@ function AdminDashboard({ onSignOut }: { onSignOut: () => void }) {
       <AutoRedirectSheet {...sheetProps} open={sheetOpen && sheet === "redirect"} />
       <AdvertisementSheet {...sheetProps} open={sheetOpen && sheet === "ad"} />
       <GlobalSettingsSheet {...sheetProps} open={sheetOpen && sheet === "global"} />
+      <DatabaseBackupSheet {...sheetProps} open={sheetOpen && sheet === "backup"} />
       <MessageUserSheet {...sheetProps} open={sheetOpen && sheet === "message"} />
       <ActivitySheet onClose={close} open={sheetOpen && sheet === "activity"} summary={summary} />
       <UserDetailSheet chatId={selectedChatId} onClose={close} open={sheetOpen && sheet === "user"} />

@@ -1,4 +1,5 @@
-import { apiRequest, type ApiResult } from "@/lib/api-client";
+import { apiRequest, fetchWithTimeout, getStoredTokens, type ApiResult } from "@/lib/api-client";
+import { API_BASE_URL } from "@/lib/api-config";
 
 const BASE = "/api/telegram/dashboard";
 
@@ -338,3 +339,269 @@ export const deleteSetting = (
     `${BASE}/users/${encodeURIComponent(String(chatId))}/settings/${encodeURIComponent(key)}`,
     { method: "DELETE" },
   );
+
+export type BackupFormat = "zip.enc" | "zip" | "sql.gz" | "sql" | "json.gz" | "json";
+
+export type DatabaseTableInfo = {
+  name: string;
+  rows: number;
+  size_bytes: number;
+  engine: string;
+  updated_at?: string | null;
+};
+
+export type DatabaseInventory = {
+  database: string;
+  table_count: number;
+  total_rows: number;
+  total_size_bytes: number;
+  encryption_key_configured?: boolean;
+  tables: DatabaseTableInfo[];
+};
+
+export type BackupDownloadMeta = {
+  filename: string;
+  sizeBytes: number;
+  tableCount: number;
+  totalRows: number;
+  sha256: string;
+  encrypted: boolean;
+};
+
+export type BackupTelegramResult = {
+  database: string;
+  format: BackupFormat;
+  encrypted: boolean;
+  filename: string;
+  exported_at_utc: string;
+  table_count: number;
+  total_rows: number;
+  size_bytes: number;
+  sha256: string;
+  chat_id: string;
+};
+
+export type BackupVerifyReport = {
+  valid: boolean;
+  encrypted: boolean;
+  checksums_verified: boolean;
+  statement_count: number;
+  database: string | null;
+  exported_at_utc: string | null;
+  table_count: number | null;
+  total_rows: number | null;
+  tables: Array<{ name: string; rows: number }>;
+  sha256: string;
+};
+
+export type BackupRestoreResult = {
+  restored: boolean;
+  encrypted: boolean;
+  checksums_verified: boolean;
+  statements_executed: number;
+  verified_exact_match: boolean;
+  tables_verified: Array<{
+    name: string;
+    expected_rows: number;
+    actual_rows: number;
+    match: boolean;
+  }>;
+  safety_backup?: BackupTelegramResult | null;
+};
+
+export const getDatabaseBackupTables = (): Promise<ApiResult<DatabaseInventory>> =>
+  apiRequest(`${BASE}/backup/tables`);
+
+export const sendDatabaseBackupToTelegram = (body: {
+  format: BackupFormat;
+  tables?: string[];
+  chat_id?: string;
+  passphrase?: string;
+}): Promise<ApiResult<BackupTelegramResult>> =>
+  apiRequest(`${BASE}/backup/send-telegram`, {
+    method: "POST",
+    body,
+    timeoutMs: 60_000,
+  });
+
+function parseFilenameFromDisposition(header: string | null, fallback: string): string {
+  if (!header) return fallback;
+  const match = /filename="?([^";]+)"?/i.exec(header);
+  return match?.[1]?.trim() || fallback;
+}
+
+async function fetchAdminMultipart<T>(
+  path: string,
+  formData: FormData,
+  timeoutMs = 90_000,
+): Promise<ApiResult<T>> {
+  const perform = async () => {
+    const { access } = getStoredTokens();
+    return fetchWithTimeout(
+      `${API_BASE_URL}${path}`,
+      {
+        method: "POST",
+        headers: access ? { Authorization: `Bearer ${access}` } : {},
+        body: formData,
+      },
+      timeoutMs,
+    );
+  };
+
+  let response: Response;
+  try {
+    response = await perform();
+    if (response.status === 401) {
+      const probe = await getDatabaseBackupTables();
+      if (!probe.ok) {
+        return { ok: false, status: probe.status, data: null, message: probe.message };
+      }
+      response = await perform();
+    }
+  } catch (error) {
+    const message = error instanceof DOMException && error.name === "AbortError"
+      ? "Operation timed out. Please retry."
+      : "Network error while communicating with server.";
+    return { ok: false, status: 0, data: null, message };
+  }
+
+  const json = (await response.json().catch(() => null)) as {
+    data?: T;
+    message?: string;
+    msg?: string;
+  } | null;
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      status: response.status,
+      data: null,
+      message: json?.message || json?.msg || `Request failed (${response.status})`,
+    };
+  }
+
+  return {
+    ok: true,
+    status: response.status,
+    data: (json?.data ?? null) as T | null,
+    message: json?.message || "",
+  };
+}
+
+export const verifyDatabaseBackupFile = (
+  file: File,
+  passphrase?: string,
+): Promise<ApiResult<BackupVerifyReport>> => {
+  const form = new FormData();
+  form.append("file", file);
+  if (passphrase?.trim()) form.append("passphrase", passphrase.trim());
+  return fetchAdminMultipart<BackupVerifyReport>(`${BASE}/backup/verify`, form, 60_000);
+};
+
+export const restoreDatabaseBackupFile = ({
+  file,
+  passphrase,
+  confirm,
+  safetyBackupTelegram,
+  safetyChatId,
+}: {
+  file: File;
+  passphrase?: string;
+  confirm: string;
+  safetyBackupTelegram: boolean;
+  safetyChatId?: string;
+}): Promise<ApiResult<BackupRestoreResult>> => {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("confirm", confirm);
+  form.append("safety_backup_telegram", safetyBackupTelegram ? "true" : "false");
+  if (passphrase?.trim()) form.append("passphrase", passphrase.trim());
+  if (safetyChatId?.trim()) form.append("safety_chat_id", safetyChatId.trim());
+  return fetchAdminMultipart<BackupRestoreResult>(`${BASE}/backup/restore`, form, 120_000);
+};
+
+export async function downloadDatabaseBackupFile(
+  format: BackupFormat,
+  tables?: string[],
+  passphrase?: string,
+): Promise<ApiResult<BackupDownloadMeta>> {
+  const performDownload = async () => {
+    const { access } = getStoredTokens();
+    return fetchWithTimeout(
+      `${API_BASE_URL}${BASE}/backup/download`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(access ? { Authorization: `Bearer ${access}` } : {}),
+        },
+        body: JSON.stringify({
+          format,
+          ...(tables && tables.length > 0 ? { tables } : {}),
+          ...(passphrase?.trim() ? { passphrase: passphrase.trim() } : {}),
+        }),
+      },
+      60_000,
+    );
+  };
+
+  let response: Response;
+  try {
+    response = await performDownload();
+    if (response.status === 401) {
+      const probe = await getDatabaseBackupTables();
+      if (!probe.ok) {
+        return { ok: false, status: probe.status, data: null, message: probe.message };
+      }
+      response = await performDownload();
+    }
+  } catch (error) {
+    const message = error instanceof DOMException && error.name === "AbortError"
+      ? "Backup timed out. Try compressing as .zip.enc or selecting fewer tables."
+      : "Network error while downloading backup.";
+    return { ok: false, status: 0, data: null, message };
+  }
+
+  if (!response.ok) {
+    const errJson = (await response.json().catch(() => null)) as { message?: string; msg?: string } | null;
+    return {
+      ok: false,
+      status: response.status,
+      data: null,
+      message: errJson?.message || errJson?.msg || `Backup download failed (${response.status})`,
+    };
+  }
+
+  const blob = await response.blob();
+  const fallbackName = `database_backup.${format}`;
+  const filename = parseFilenameFromDisposition(response.headers.get("Content-Disposition"), fallbackName);
+  const tableCount = Number(response.headers.get("X-Backup-Tables") || 0);
+  const totalRows = Number(response.headers.get("X-Backup-Rows") || 0);
+  const sha256 = response.headers.get("X-Backup-Sha256") || "";
+  const encrypted = response.headers.get("X-Backup-Encrypted") === "true";
+
+  if (typeof window !== "undefined") {
+    const objectUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 10_000);
+  }
+
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      filename,
+      sizeBytes: blob.size,
+      tableCount,
+      totalRows,
+      sha256,
+      encrypted,
+    },
+    message: "Backup downloaded",
+  };
+}

@@ -1201,6 +1201,7 @@ button.landing-orbit-chip[data-active="true"] {
 .admin-tiles .admin-tile:nth-child(3) { animation-delay: 100ms; }
 .admin-tiles .admin-tile:nth-child(4) { animation-delay: 135ms; }
 .admin-tiles .admin-tile:nth-child(5) { animation-delay: 170ms; }
+.admin-tiles .admin-tile:nth-child(6) { animation-delay: 205ms; }
 
 .admin-tile::before {
   content: "";
@@ -2506,6 +2507,155 @@ button.landing-orbit-chip[data-active="true"] {
   .tv-gauge-needle {
     transition: none !important;
   }
+}
+
+/* Admin Database Backup Sheet */
+.admin-backup-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (min-width: 460px) {
+  .admin-backup-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.admin-backup-summary > div {
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  padding: 0.55rem 0.7rem;
+}
+
+.admin-backup-summary span {
+  display: block;
+  color: var(--mut);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-backup-summary strong {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-backup-receipt {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid rgb(52 211 153 / 34%);
+  border-radius: 0.85rem;
+  background: rgb(52 211 153 / 10%);
+  padding: 0.55rem 0.75rem;
+  color: var(--tx);
+}
+
+.admin-backup-receipt > svg {
+  color: #34d399;
+  flex-shrink: 0;
+}
+
+.admin-backup-formats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.admin-backup-format-btn {
+  min-height: 2.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  padding: 0.3rem 0.5rem;
+  color: var(--mut);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.admin-backup-format-btn[data-active="true"] {
+  border-color: rgb(var(--accent-rgb) / 48%);
+  background: rgb(var(--accent-rgb) / 18%);
+  color: var(--tx);
+}
+
+.admin-backup-refresh {
+  display: inline-grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--mut);
+}
+
+.admin-backup-table-list {
+  max-height: 11.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+.admin-backup-table-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgb(148 163 184 / 10%);
+  cursor: pointer;
+}
+
+.admin-backup-table-row:last-child {
+  border-bottom: 0;
+}
+
+.admin-backup-table-row:hover {
+  background: rgb(var(--accent-rgb) / 8%);
+}
+
+.admin-backup-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  border: 1px solid rgb(251 191 36 / 36%);
+  border-radius: 0.85rem;
+  background: rgb(251 191 36 / 10%);
+  padding: 0.65rem 0.75rem;
+  color: var(--tx);
+}
+
+.admin-backup-warning > svg {
+  color: #fbbf24;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.admin-backup-file-input {
+  width: 100%;
+  border: 1px dashed var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  padding: 0.65rem 0.75rem;
+  color: var(--tx);
+  font-size: 0.78rem;
+}
+
+.admin-backup-verify-card {
+  border: 1px solid rgb(52 211 153 / 36%);
+  border-radius: 0.95rem;
+  background: rgb(52 211 153 / 8%);
+  padding: 0.75rem 0.85rem;
 }
 
 /* ---------- 7. Reduced Motion, Lite Performance & Background Pause Guards ---------- */
